@@ -311,6 +311,26 @@ html[data-theme="dark"] .ct-cat{color:#B7C7BE}
 .ct-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:6px 16px}
 .ct-sw{height:78px;border-radius:14px;border:1px solid rgba(0,0,0,.07);position:relative;overflow:hidden;padding:0}
 .ct-pair{height:78px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 9px;border:1px solid rgba(0,0,0,.07);position:relative}
+.ct-foot{padding:10px 16px calc(12px + var(--sab, env(safe-area-inset-bottom)));border-top:1px solid var(--line);background:#fff}
+html[data-theme="dark"] .ct-foot{background:#0B141A;border-top-color:#1B2A32}
+.ct-done{width:100%;height:50px;border:0;border-radius:16px;background:linear-gradient(160deg,#3ED97E,#0F9A57);color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px -10px rgba(15,154,87,.8)}
+.ct-done svg{width:20px;height:20px}
+/* 3D group: parallax wall + raised bubbles */
+.ct-par{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.ct-pl{position:absolute;inset:-14%;display:block;will-change:transform;transition:transform .12s linear}
+.chat[data-3d] .bub{box-shadow:0 8px 18px -8px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.42) inset,0 -1px 0 rgba(0,0,0,.10) inset}
+.chat[data-3d] .bub:active{transform:translateY(1.5px) scale(.995);box-shadow:0 2px 6px -4px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.3) inset}
+.chat[data-3d] .msgs.wall{background-color:transparent}
+.chat[data-ct] .msgs.wall{background-position:center center}
+.chat[data-lv3] #ct-par .ct-pl{transition:none}
+@keyframes ctlvA{0%{transform:translate3d(-4%,-3%,0) scale(1.28) rotate(0deg)}100%{transform:translate3d(4%,3%,0) scale(1.4) rotate(7deg)}}
+@keyframes ctlvB{0%{transform:translate3d(5%,-4%,0) scale(1.32) rotate(0deg)}100%{transform:translate3d(-5%,4%,0) scale(1.44) rotate(-8deg)}}
+@keyframes ctlvC{0%{transform:translate3d(-3%,4%,0) scale(1.22)}100%{transform:translate3d(3%,-4%,0) scale(1.34)}}
+@keyframes ctlvhueP{0%{filter:blur(20px) saturate(1.15) hue-rotate(-8deg)}50%{filter:blur(24px) saturate(1.3) hue-rotate(26deg)}100%{filter:blur(20px) saturate(1.15) hue-rotate(-8deg)}}
+@keyframes ctlvhue{0%{filter:blur(22px) saturate(1.55) hue-rotate(0deg)}50%{filter:blur(26px) saturate(1.8) hue-rotate(70deg)}100%{filter:blur(22px) saturate(1.55) hue-rotate(0deg)}}
+.chat[data-lv3] .chat-head,.chat[data-lv3] .composer{background:rgba(255,255,255,.94)}
+
+
 
 
 /* ---------- emoji + media ---------- */
@@ -1013,7 +1033,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-49"
+  version: "whatsappi-50"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1874,7 +1894,7 @@ window.WHATSAPPI_CONFIG = {
   }
   function chatScreen() {
     var c = S.chat;
-    return '<div class="chat"><div class="chat-head">' +
+    return '<div class="chat"><div class="ct-par" id="ct-par" hidden></div><div class="chat-head">' +
       '<button class="tb-btn back-btn" data-act="close-chat" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
       av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'sm') +
       '<div class="who"><div class="n">' + esc(c.other_name) + '</div><div class="st">' + esc(lastSeen(c.other_last_seen)) + '</div></div>' +
@@ -2134,43 +2154,139 @@ window.WHATSAPPI_CONFIG = {
   /* ---------- chat themes: سمة الدردشة ---------- */
   var CT_KEY = 'wa_chat_themes';
   var CT_MODE = '';
+  var CT_PREVIEW = null;
   var CT_TICK = '<span class="ct-tick"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-  var CT_CATS = ['مميزة', 'الطبيعة', 'خلفيات حية', 'بسيطة'];
+  var CT_CATS = ['مميزة', 'الطبيعة', 'خلفيات حية', 'بسيطة', 'ثلاثية الأبعاد'];
   var CTHEMES = [
     { id: 'night',  cat: 0, name: 'ليلي',  wall: '#0E1B2A', img: 'radial-gradient(120% 90% at 78% 0%, #1D3A63 0%, #0E1B2A 62%)', out: '#1F6FEB', in: '#22303F', outtx: '#FFFFFF', intx: '#E6EEF6', foot: 'rgba(255,255,255,.62)' },
     { id: 'mint',   cat: 0, name: 'نعناع', wall: '#F1F7F2', img: 'radial-gradient(90% 70% at 20% 10%, #DFF3E4 0%, #F1F7F2 70%)', out: '#D6F6DF', in: '#FFFFFF' },
     { id: 'sea',    cat: 0, name: 'بحر',   wall: '#0A2E3B', img: 'linear-gradient(165deg,#0E5468 0%,#0A2E3B 70%)', out: '#1C8FA8', in: '#123540', outtx: '#FFFFFF', intx: '#DCEEF3', foot: 'rgba(255,255,255,.6)' },
     { id: 'paper',  cat: 0, name: 'ورقي',  wall: '#F7F2E6', img: 'repeating-linear-gradient(0deg,rgba(0,0,0,.022) 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,rgba(0,0,0,.022) 0 1px,transparent 1px 26px)', out: '#E4F6D6', in: '#FFFDF7' },
-    { id: 'dunes',  cat: 1, name: 'صحراء', wall: '#F3D9A4', img: 'radial-gradient(80% 60% at 15% 100%, #E0B063 0%, transparent 60%),radial-gradient(70% 50% at 85% 85%, #D79B4E 0%, transparent 62%),linear-gradient(#F7E7C4,#EFD3A0)', out: '#F0C070', in: '#FFF6E4', outtx: '#4A3212', intx: '#4A3212', foot: 'rgba(74,50,18,.55)' },
-    { id: 'peaks',  cat: 1, name: 'جبال',  wall: '#DDE8EA', img: 'linear-gradient(180deg,#F3F7F8 0 44%,transparent 44%),linear-gradient(155deg,transparent 46%,#9DB4B8 46% 62%,transparent 62%),linear-gradient(205deg,transparent 50%,#7C979C 50% 68%,transparent 68%)', out: '#CFE8D8', in: '#FFFFFF' },
-    { id: 'forest', cat: 1, name: 'غابة',  wall: '#0C2A1E', img: 'radial-gradient(90% 70% at 20% 0%, #1B4A33 0%, #0C2A1E 65%)', out: '#2E8B5F', in: '#123526', outtx: '#FFFFFF', intx: '#DCF2E5', foot: 'rgba(255,255,255,.6)' },
-    { id: 'sunset', cat: 1, name: 'غروب',  wall: '#F6C8A0', img: 'linear-gradient(180deg,#F7B58A 0%,#F6C8A0 45%,#E9A8A0 100%)', out: '#FFB27A', in: '#FFF1E8', outtx: '#5A2E14', intx: '#5A2E14', foot: 'rgba(90,46,20,.55)' },
-    { id: 'aurora', cat: 2, name: 'شفق',   wall: '#101A2E', img: 'linear-gradient(115deg,#1B2A4A 0%,#3B2B63 35%,#0F4A55 65%,#1B2A4A 100%)', out: '#7C4DFF', in: '#1E2A44', outtx: '#FFFFFF', intx: '#E3E8F6', foot: 'rgba(255,255,255,.6)', anim: 1, size: '260px 260px' },
-    { id: 'waves',  cat: 2, name: 'أمواج', wall: '#E8F3EF', img: 'repeating-linear-gradient(115deg,rgba(15,154,87,.16) 0 14px,transparent 14px 46px)', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF', anim: 1, size: '120px 120px' },
-    { id: 'stars',  cat: 2, name: 'نجوم',  wall: '#0A1020', img: 'radial-gradient(1.4px 1.4px at 24px 30px,#9FB6FF 99%,transparent),radial-gradient(1.4px 1.4px at 88px 76px,#C9D6FF 99%,transparent),radial-gradient(1.2px 1.2px at 140px 40px,#8FA6F0 99%,transparent),radial-gradient(1.2px 1.2px at 60px 120px,#B9C8FF 99%,transparent)', out: '#3B4C7A', in: '#1B2438', outtx: '#FFFFFF', intx: '#D8E2FF', foot: 'rgba(255,255,255,.55)', anim: 1, size: '180px 180px' },
-    { id: 'glow',   cat: 2, name: 'وهج',   wall: '#0B1A16', img: 'radial-gradient(60% 50% at 30% 30%, rgba(15,154,87,.45) 0%, transparent 65%),radial-gradient(55% 45% at 75% 70%, rgba(31,111,235,.35) 0%, transparent 65%)', out: '#0F9A57', in: '#16302A', outtx: '#FFFFFF', intx: '#DCF3E8', foot: 'rgba(255,255,255,.55)', anim: 1, size: '220px 220px' },
+    { id: 'pdesert', cat: 1, name: 'صحراء', photo: 1, wall: '#D9A55E', img: 'linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),url(wall/desert.jpg)', size: 'cover', thumb: 'url(wall/desert.jpg) center/cover', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF' },
+    { id: 'pfall',   cat: 1, name: 'شلال', photo: 1, wall: '#1C4630', img: 'linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),url(wall/waterfall.jpg)', size: 'cover', thumb: 'url(wall/waterfall.jpg) center/cover', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF' },
+    { id: 'ppalms',  cat: 1, name: 'نخيل', photo: 1, wall: '#8FB6C8', img: 'linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),url(wall/palms.jpg)', size: 'cover', thumb: 'url(wall/palms.jpg) center/cover', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF' },
+    { id: 'psky',    cat: 1, name: 'سحاب', photo: 1, wall: '#2A5C8C', img: 'linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),url(wall/sky.jpg)', size: 'cover', thumb: 'url(wall/sky.jpg) center/cover', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF' },
+    { id: 'pcity',   cat: 1, name: 'مدينة', photo: 1, wall: '#101822', img: 'linear-gradient(rgba(4,8,14,.10),rgba(4,8,14,.10)),url(wall/city.jpg)', size: 'cover', thumb: 'url(wall/city.jpg) center/cover', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF' },
+    { id: 'pstone',  cat: 1, name: 'حجر', photo: 1, wall: '#B9AE9B', img: 'linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),url(wall/stone.jpg)', size: 'cover', thumb: 'url(wall/stone.jpg) center/cover', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF' },
+    { id: 'lvoil', cat: 2, name: 'زيتي', wall: 'transparent', img: 'none', out: '#0F9A57', in: '#123B33', outtx: '#FFFFFF', intx: '#EAFBF3', foot: 'rgba(255,255,255,.62)',
+      thumb: 'conic-gradient(from 200deg at 50% 45%,#0b2b3a,#0e6a7a,#39e0c8,#7b6bff,#e04fd0,#ffb35c,#0b2b3a)',
+      lv3: { base: '#050A10', an: ['ctlvA 30s ease-in-out infinite alternate, ctlvhue 26s linear infinite', 'ctlvB 40s ease-in-out infinite alternate', 'ctlvC 24s ease-in-out infinite alternate'], layers: [
+        'conic-gradient(from 200deg at 50% 45%,#0b2b3a,#0e6a7a,#39e0c8,#7b6bff,#e04fd0,#ffb35c,#0b2b3a)',
+        'radial-gradient(62% 44% at 30% 28%,rgba(60,230,200,.34),transparent 70%),radial-gradient(56% 46% at 76% 66%,rgba(230,80,220,.30),transparent 70%)',
+        'radial-gradient(125% 82% at 50% 120%,rgba(0,0,0,.88),transparent 72%)' ] } },
+    { id: 'lvsilk', cat: 2, name: 'رخام', wall: 'transparent', img: 'none', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF', intx: '#17251E', foot: 'rgba(0,0,0,.45)',
+      thumb: 'conic-gradient(from 200deg at 50% 45%,#F7E7F2,#E4E1FA,#D8F3EC,#FBE9DC,#F7E7F2)',
+      lv3: { base: '#F4F1FA', an: ['ctlvA 34s ease-in-out infinite alternate, ctlvhueP 30s linear infinite', 'ctlvB 44s ease-in-out infinite alternate', 'ctlvC 26s ease-in-out infinite alternate'], layers: [
+        'conic-gradient(from 200deg at 50% 45%,#F7E7F2,#E4E1FA,#D8F3EC,#FBE9DC,#EFE6FB,#F7E7F2)',
+        'radial-gradient(58% 42% at 28% 26%,rgba(190,170,255,.45),transparent 70%),radial-gradient(54% 44% at 76% 70%,rgba(150,235,210,.42),transparent 72%)',
+        'radial-gradient(120% 78% at 50% 118%,rgba(120,110,150,.22),transparent 74%),linear-gradient(180deg,rgba(255,255,255,.35),transparent 60%)' ] } },
+    { id: 'lvaura', cat: 2, name: 'شفق', wall: 'transparent', img: 'none', out: '#0F9A57', in: '#1A2440', outtx: '#FFFFFF', intx: '#E7ECFF', foot: 'rgba(255,255,255,.62)',
+      thumb: 'linear-gradient(105deg,transparent 12%,#7B50FF 34%,#28DCB4 58%,transparent 82%),#070B18',
+      lv3: { base: '#070B18', an: ['ctlvA 36s ease-in-out infinite alternate', 'ctlvB 28s ease-in-out infinite alternate', 'ctlvC 22s ease-in-out infinite alternate'], layers: [
+        'linear-gradient(105deg,transparent 8%,rgba(123,80,255,.6) 30%,rgba(40,220,180,.5) 56%,transparent 84%)',
+        'linear-gradient(72deg,transparent 18%,rgba(255,90,180,.4) 46%,transparent 72%)',
+        'radial-gradient(125% 82% at 50% 120%,rgba(3,5,12,.88),transparent 72%)' ] } },
+    { id: 'lvsky', cat: 2, name: 'تدرج', wall: 'transparent', img: 'none', out: '#0F9A57', in: '#FFFFFF', outtx: '#FFFFFF', intx: '#17251E', foot: 'rgba(0,0,0,.45)',
+      thumb: 'linear-gradient(180deg,#8FB6E8 0%,#CFE0F2 45%,#F6F1E2 100%)',
+      lv3: { base: '#CFE0F2', an: ['ctlvC 28s ease-in-out infinite alternate', 'ctlvA 38s ease-in-out infinite alternate', 'ctlvB 32s ease-in-out infinite alternate'], layers: [
+        'radial-gradient(90% 55% at 50% 0%,rgba(96,150,225,.85),transparent 72%)',
+        'radial-gradient(85% 55% at 50% 100%,rgba(252,244,222,.95),transparent 74%)',
+        'radial-gradient(60% 40% at 30% 55%,rgba(255,255,255,.35),transparent 70%)' ] } },
     { id: 'plain',  cat: 3, name: 'أبيض',  wall: '#F2F5F3', img: 'none', out: '#E4FBD8', in: '#FFFFFF' },
     { id: 'grey',   cat: 3, name: 'رمادي', wall: '#E9ECEA', img: 'none', out: '#D6E2DC', in: '#FFFFFF' },
     { id: 'green',  cat: 3, name: 'أخضر',  wall: '#E7F3E9', img: 'none', out: '#CDEFD3', in: '#FFFFFF' },
-    { id: 'rose',   cat: 3, name: 'وردي',  wall: '#F8ECEF', img: 'none', out: '#FBD9E2', in: '#FFFFFF' }
+    { id: 'rose',   cat: 3, name: 'وردي',  wall: '#F8ECEF', img: 'none', out: '#FBD9E2', in: '#FFFFFF' },
+    { id: 'd3space', cat: 4, name: 'فضاء', wall: 'transparent', img: 'none', out: '#4B5CF0', in: '#1B2340', outtx: '#FFFFFF', intx: '#E7ECFF', foot: 'rgba(255,255,255,.62)',
+      thumb: 'radial-gradient(60% 45% at 70% 25%,#5865F2 0%,transparent 70%),radial-gradient(50% 40% at 25% 70%,#8C54FF 0%,transparent 70%),#070B18',
+      par3: { base: '#070B18', layers: [
+        'radial-gradient(1.2px 1.2px at 30px 40px,#8FA6FF 99%,transparent) 0 0/240px 240px repeat,radial-gradient(1.2px 1.2px at 120px 90px,#C9D6FF 99%,transparent) 0 0/240px 240px repeat,radial-gradient(1px 1px at 200px 30px,#7F95E8 99%,transparent) 0 0/240px 240px repeat',
+        'radial-gradient(60% 45% at 70% 22%,rgba(88,101,242,.55),transparent 70%),radial-gradient(55% 45% at 22% 72%,rgba(140,84,255,.42),transparent 70%)',
+        'radial-gradient(120% 80% at 50% 120%,rgba(4,6,16,.9),transparent 70%),linear-gradient(180deg,rgba(7,11,24,.1),rgba(7,11,24,.55))' ] } },
+    { id: 'd3dunes', cat: 4, name: 'كثبان', wall: 'transparent', img: 'none', out: '#D99A46', in: '#FFF3DC', outtx: '#3B2409', intx: '#3B2409', foot: 'rgba(59,36,9,.5)',
+      thumb: 'radial-gradient(120% 55% at 50% 110%,#C98F45 0 45%,transparent 46%),radial-gradient(120% 45% at 20% 100%,#E3B36A 0 50%,transparent 51%),#F2DDB6',
+      par3: { base: '#F2DDB6', layers: [
+        'radial-gradient(120% 50% at 50% 118%,#C98F45 0 44%,transparent 45%)',
+        'radial-gradient(120% 46% at 18% 112%,#DFAC62 0 48%,transparent 49%)',
+        'radial-gradient(120% 40% at 82% 108%,#B87F35 0 46%,transparent 47%),linear-gradient(180deg,rgba(242,221,182,.25),rgba(214,180,128,.5))' ] } },
+    { id: 'd3forest', cat: 4, name: 'ضباب', wall: 'transparent', img: 'none', out: '#2F7D5A', in: '#12291F', outtx: '#FFFFFF', intx: '#DCF2E5', foot: 'rgba(255,255,255,.6)',
+      thumb: 'radial-gradient(70% 40% at 50% 100%,#06301F 0 55%,transparent 56%),linear-gradient(180deg,transparent 40%,rgba(12,60,40,.7) 70%),#0A2018',
+      par3: { base: '#0A2018', layers: [
+        'repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 18px,transparent 18px 38px)',
+        'linear-gradient(180deg,transparent 42%,rgba(12,60,40,.6) 62%,transparent 88%)',
+        'radial-gradient(75% 42% at 50% 104%,rgba(6,40,26,.92),transparent 72%),linear-gradient(180deg,rgba(10,32,24,.15),rgba(6,20,14,.6))' ] } },
+    { id: 'd3neon', cat: 4, name: 'نيون', wall: 'transparent', img: 'none', out: '#B33CFF', in: '#221030', outtx: '#FFFFFF', intx: '#F0DEFF', foot: 'rgba(255,255,255,.6)',
+      thumb: 'radial-gradient(45% 35% at 30% 30%,#FF40A0 0%,transparent 65%),radial-gradient(50% 40% at 75% 65%,#40DCFF 0%,transparent 65%),#0B0716',
+      par3: { base: '#0B0716', layers: [
+        'repeating-linear-gradient(0deg,rgba(64,220,255,.06) 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,rgba(255,64,160,.06) 0 1px,transparent 1px 34px)',
+        'radial-gradient(45% 35% at 28% 28%,rgba(255,64,160,.45),transparent 66%),radial-gradient(50% 40% at 74% 66%,rgba(64,220,255,.4),transparent 66%)',
+        'radial-gradient(120% 80% at 50% 120%,rgba(6,3,12,.92),transparent 70%)' ] } }
   ];
   function ctAll() { try { return JSON.parse(localStorage.getItem(CT_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function ctGet(id) { var a = ctAll(); return (id && a[id]) ? a[id] : null; }
   function ctPut(id, th) { var a = ctAll(); if (th) a[id] = th; else delete a[id]; try { localStorage.setItem(CT_KEY, JSON.stringify(a)); } catch (e) { } }
   function ctById(id) { for (var i = 0; i < CTHEMES.length; i++) if (CTHEMES[i].id === id) return CTHEMES[i]; return null; }
   function ctStyleOf(t) {
+    if (t.par3 || t.lv3) return '--ct-wall:transparent;--ct-img:none;--ct-size:auto' +
+      ';--ct-out:' + t.out + ';--ct-in:' + t.in + ';--ct-outtx:' + (t.outtx || '#17251E') + ';--ct-intx:' + (t.intx || '#17251E') + ';--ct-foot:' + (t.foot || 'rgba(0,0,0,.45)');
     return '--ct-wall:' + (t.wall || '#EFF4EC') + ';--ct-img:' + (t.img || 'none') + ';--ct-size:' + (t.size || 'auto') +
       ';--ct-out:' + (t.out || '#E4FBD8') + ';--ct-in:' + (t.in || '#FFFFFF') +
       ';--ct-outtx:' + (t.outtx || '#17251E') + ';--ct-intx:' + (t.intx || '#17251E') +
       ';--ct-foot:' + (t.foot || 'rgba(0,0,0,.45)');
   }
+  function ctCurTheme() {
+    if (CT_PREVIEW === 'DEFAULT') return null;
+    if (CT_PREVIEW) return CT_PREVIEW;
+    return S.chat ? ctGet(S.chat.chat_id) : null;
+  }
   function ctApply() {
     var el = document.querySelector('.chat'); if (!el) return;
-    var t = S.chat ? ctGet(S.chat.chat_id) : null;
+    var t = ctCurTheme();
     if (!t) { el.removeAttribute('data-ct'); el.removeAttribute('data-live'); el.removeAttribute('style'); return; }
     el.setAttribute('data-ct', t.id || 'custom');
     if (t.anim) el.setAttribute('data-live', '1'); else el.removeAttribute('data-live');
+    if (t.par3) el.setAttribute('data-3d', '1'); else el.removeAttribute('data-3d');
+    if (t.lv3) el.setAttribute('data-lv3', '1'); else el.removeAttribute('data-lv3');
+    if (t.photo) el.setAttribute('data-photo', '1'); else el.removeAttribute('data-photo');
     el.setAttribute('style', ctStyleOf(t));
+    ctPaintPar(t);
+    ctParWire();
+  }
+  function ctPaintPar(t) {
+    var host = document.getElementById('ct-par'); if (!host) return;
+    var spec = t && (t.par3 || t.lv3);
+    if (!spec) { host.innerHTML = ''; host.hidden = true; host.style.background = 'transparent'; host.removeAttribute('data-lv'); return; }
+    host.hidden = false;
+    host.style.background = spec.base;
+    if (t.lv3) host.setAttribute('data-lv', '1'); else host.removeAttribute('data-lv');
+    var AN = ['ctlvA 28s ease-in-out infinite alternate', 'ctlvB 36s ease-in-out infinite alternate', 'ctlvC 22s ease-in-out infinite alternate'];
+    var h = '';
+    for (var i = 0; i < spec.layers.length; i++) {
+      var st = 'background:' + spec.layers[i];
+      if (t.lv3) st += ';animation:' + ((spec.an && spec.an[i]) || AN[i] || AN[0]);
+      h += '<i class="ct-pl" style="' + st + '"></i>';
+    }
+    host.innerHTML = h;
+    if (!t.lv3) ctParShift(0, 0);
+  }
+  function ctParShift(dy, dx) {
+    var host = document.getElementById('ct-par'); if (!host || host.hidden) return;
+    if (host.getAttribute('data-lv')) return;
+    var ls = host.querySelectorAll('.ct-pl'), f = [0.05, 0.12, 0.22];
+    for (var i = 0; i < ls.length; i++) {
+      var k = f[i] || 0.1;
+      ls[i].style.transform = 'translate3d(' + (-(dx || 0) * k).toFixed(2) + 'px,' + (-(dy || 0) * k).toFixed(2) + 'px,0) scale(' + (1.08 + i * 0.05) + ')';
+    }
+  }
+  function ctParWire() {
+    var box = document.getElementById('msgs'); if (!box || box.__parWired) return;
+    box.__parWired = true;
+    var y0 = null, x0 = null;
+    box.addEventListener('scroll', function () { ctParShift(box.scrollTop, 0); }, { passive: true });
+    box.addEventListener('touchstart', function (e) { if (e.touches[0]) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (y0 == null || !e.touches[0]) return;
+      ctParShift(box.scrollTop + (y0 - e.touches[0].clientY), e.touches[0].clientX - x0);
+    }, { passive: true });
   }
   function ctMenu() {
     sheet('<div class="sheet-body" style="padding-top:8px">' +
@@ -2179,7 +2295,7 @@ window.WHATSAPPI_CONFIG = {
       '</div>', 'sheet-chatmenu');
   }
   function ctScreenHtml(mode) {
-    var cur = S.chat ? ctGet(S.chat.chat_id) : null;
+    var cur = ctCurTheme();
     var h = '<div class="ct-head"><button class="tb-btn" data-act="ct-close" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
       '<h2>سمة الدردشة</h2><div class="spacer"></div></div><div class="ct-body">';
     h += '<div class="ct-short">' +
@@ -2210,24 +2326,46 @@ window.WHATSAPPI_CONFIG = {
         CTHEMES.forEach(function (t) {
           if (t.cat !== ci) return;
           var on = cur && cur.id === t.id;
+          var thStyle = t.thumb ? ('background:' + t.thumb) : ('background-color:' + t.wall + ';background-image:' + (t.img || 'none') + ';background-size:' + (t.size || 'auto'));
           h += '<button class="ct-th' + (on ? ' on' : '') + '" data-act="ct-pick" data-v="' + t.id + '" aria-label="' + esc(t.name) + '">' +
-            '<span class="ct-th-bg" style="background-color:' + t.wall + ';background-image:' + (t.img || 'none') + ';background-size:' + (t.size || 'auto') + '">' +
+            '<span class="ct-th-bg" style="' + thStyle + '">' +
             '<i class="ct-b in" style="background:' + t.in + '"></i><i class="ct-b out" style="background:' + t.out + '"></i>' +
             (on ? CT_TICK : '') + '</span><span class="ct-nm">' + esc(t.name) + '</span></button>';
         });
         h += '</div>';
       });
     }
+    h += '</div><div class="ct-foot"><button class="ct-done" data-act="ct-done"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تم</span></button></div>';
     return h + '</div>';
   }
   function ctOpen(mode) {
     CT_MODE = mode || '';
+    CT_PREVIEW = null;
     var old = document.getElementById('ct-screen'); if (old) old.remove();
     var d = document.createElement('div'); d.className = 'ct-screen'; d.id = 'ct-screen';
     d.innerHTML = ctScreenHtml(CT_MODE);
     document.body.appendChild(d);
     localize(d);
+    var hd = d.querySelector('.ct-head'), y0 = null;
+    if (hd) {
+      hd.addEventListener('touchstart', function (e) { y0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+      hd.addEventListener('touchmove', function (e) {
+        if (y0 == null || !e.touches[0]) return;
+        if (e.touches[0].clientY - y0 > 90) { y0 = null; ctCancel(); }
+      }, { passive: true });
+    }
     navPush('sheet');
+  }
+  function ctCloseScreen() { var d = document.getElementById('ct-screen'); if (d) d.remove(); }
+  function ctCommit() {
+    if (S.chat && CT_PREVIEW === 'DEFAULT') ctPut(S.chat.chat_id, null);
+    else if (S.chat && CT_PREVIEW) ctPut(S.chat.chat_id, CT_PREVIEW);
+    CT_PREVIEW = null;
+    ctApply(); ctCloseScreen();
+  }
+  function ctCancel() {
+    CT_PREVIEW = null;
+    ctApply(); ctCloseScreen();
   }
   function ctRefresh() {
     var d = document.getElementById('ct-screen'); if (!d) return;
@@ -2236,24 +2374,24 @@ window.WHATSAPPI_CONFIG = {
   }
   function ctPick(id) {
     if (!S.chat) return;
-    var cid = S.chat.chat_id;
-    if (!id) { ctPut(cid, null); ctApply(); ctRefresh(); toast('رجعت السمة الافتراضية'); return; }
+    if (!id) { CT_PREVIEW = 'DEFAULT'; ctApply(); ctRefresh(); return; }
     var t = ctById(id); if (!t) return;
-    ctPut(cid, { id: t.id, wall: t.wall, img: t.img || 'none', size: t.size || 'auto', anim: t.anim || 0, out: t.out, in: t.in, outtx: t.outtx, intx: t.intx, foot: t.foot });
+    CT_PREVIEW = JSON.parse(JSON.stringify(t));
     ctApply(); ctRefresh();
   }
   function ctPickWall(id) {
     var t = ctById(id); if (!t || !S.chat) return;
-    var cur = ctGet(S.chat.chat_id) || {};
-    ctPut(S.chat.chat_id, { id: 'w-' + t.id, wall: t.wall, img: t.img || 'none', size: t.size || 'auto', anim: t.anim || 0,
-      out: cur.out || t.out, in: cur.in || t.in, outtx: cur.outtx || t.outtx, intx: cur.intx || t.intx, foot: cur.foot || t.foot });
+    var cur = ctCurTheme() || {};
+    CT_PREVIEW = { id: 'w-' + t.id, wall: t.par3 ? 'transparent' : t.wall, img: t.img || 'none', size: t.size || 'auto', anim: t.anim || 0,
+      out: cur.out || t.out, in: cur.in || t.in, outtx: cur.outtx || t.outtx, intx: cur.intx || t.intx, foot: cur.foot || t.foot,
+      par3: t.par3 || null, lv3: t.lv3 || null, thumb: t.thumb || cur.thumb };
     ctApply(); ctRefresh();
   }
   function ctPickBub(id) {
     var t = ctById(id); if (!t || !S.chat) return;
-    var cur = ctGet(S.chat.chat_id) || {};
-    ctPut(S.chat.chat_id, { id: 'b-' + t.id, wall: cur.wall || '#EFF4EC', img: cur.img || 'none', size: cur.size || 'auto', anim: cur.anim || 0,
-      out: t.out, in: t.in, outtx: t.outtx, intx: t.intx, foot: t.foot });
+    var cur = ctCurTheme() || {};
+    CT_PREVIEW = { id: 'b-' + t.id, wall: cur.wall || '#EFF4EC', img: cur.img || 'none', size: cur.size || 'auto', anim: cur.anim || 0,
+      out: t.out, in: t.in, outtx: t.outtx, intx: t.intx, foot: t.foot, par3: cur.par3 || null, lv3: cur.lv3 || null, thumb: cur.thumb };
     ctApply(); ctRefresh();
   }
 
@@ -2294,6 +2432,7 @@ window.WHATSAPPI_CONFIG = {
     navPush('sheet');
   }
   function closeSheets() {
+    if (document.getElementById('ct-screen')) { CT_PREVIEW = null; ctCloseScreen(); ctApply(); }
     document.querySelectorAll('.sheet.bottom').forEach(function (x) { x.remove(); });
     document.querySelectorAll('.sheet-dim').forEach(function (x) { x.remove(); });
     setTimeout(syncBack, 0);
@@ -2419,7 +2558,8 @@ window.WHATSAPPI_CONFIG = {
       case 'mic': break;
       case 'chat-menu': ctMenu(); break;
       case 'chat-theme': closeSheets(); setTimeout(function () { ctOpen(''); }, 60); break;
-      case 'ct-close': { var cts = document.getElementById('ct-screen'); if (cts) cts.remove(); break; }
+      case 'ct-close': ctCancel(); break;
+      case 'ct-done': ctCommit(); break;
       case 'ct-pick': ctPick(val); break;
       case 'ct-wall': ctPickWall(val); break;
       case 'ct-bub': ctPickBub(val); break;
@@ -2514,6 +2654,7 @@ window.WHATSAPPI_CONFIG = {
   window.addEventListener('error', function (e) { elog((e && e.message) || 'error'); });
   window.addEventListener('unhandledrejection', function (e) { elog('promise: ' + ((e && e.reason && (e.reason.message || e.reason)) || '?')); });
   function backTarget() {
+    if (document.getElementById('ct-screen')) return 'ct';
     if (S.viewer) return 'viewer';
     if (document.querySelector('.sheet.bottom')) return 'sheet';
     if (S.screen) return 'screen';
@@ -2526,6 +2667,7 @@ window.WHATSAPPI_CONFIG = {
   function unwind() {
     var t = backTarget();
     elog('back press -> ' + (t ? 'closing ' + t : 'nothing to close (root)'));
+    if (t === 'ct') { ctCancel(); return true; }
     if (t === 'viewer') { closeViewer(); return true; }
     if (t === 'sheet') { closeSheets(); return true; }
     if (t === 'screen') { S.screen = (S.screen === 'settings') ? null : 'settings'; S.screenVal = null; render(); return true; }
@@ -2573,10 +2715,10 @@ window.WHATSAPPI_CONFIG = {
 
   /* ---------- language ---------- */
   var EN = {
-    'سمة الدردشة':'Chat theme','خلفية الشاشة':'Wallpaper','فقاعة الدردشة':'Bubble colour','الافتراضي':'Default',
+    'تم':'Done','سمة الدردشة':'Chat theme','خلفية الشاشة':'Wallpaper','فقاعة الدردشة':'Bubble colour','الافتراضي':'Default',
     'خلفيات':'Wallpapers','لون الفقاعات':'Bubble colours','مميزة':'Featured','الطبيعة':'Nature','خلفيات حية':'Live wallpapers','بسيطة':'Simple',
     'ليلي':'Night','نعناع':'Mint','بحر':'Sea','ورقي':'Paper','صحراء':'Desert','جبال':'Mountains','غابة':'Forest','غروب':'Sunset',
-    'شفق':'Aurora','أمواج':'Waves','نجوم':'Stars','وهج':'Glow','أبيض':'White','رمادي':'Grey','أخضر':'Green','وردي':'Rose',
+    'شفق':'Aurora','ثلاثية الأبعاد':'3D','فضاء':'Space','كثبان':'Dunes','ضباب':'Mist','نيون':'Neon','أمواج':'Waves','نجوم':'Stars','وهج':'Glow','أبيض':'White','رمادي':'Grey','أخضر':'Green','وردي':'Rose',
     'خلفية الشاشة ولون الفقاعات':'Wallpaper and bubble colours','رجعت السمة الافتراضية':'Theme reset to default',
     'المحادثات':'Chats','التحديثات':'Updates','المجتمعات':'Communities','المكالمات':'Calls',
     'الحالة':'Status','حالتي':'My status','أضف حالة':'Add status','شارك فكرة':'Share a thought',
