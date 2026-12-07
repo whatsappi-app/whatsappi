@@ -405,18 +405,69 @@ html[data-theme="dark"] .tabbar button.on{background:#123A2E;color:#B6F0CE}
 
 /* ---------- attachment sheet (tile grid) ---------- */
 .sheet-backdrop{position:fixed;inset:0;background:rgba(6,20,14,.28);z-index:74;backdrop-filter:blur(1px)}
-.attach-sheet{position:fixed;left:0;right:0;bottom:0;z-index:76;background:#fff;border-radius:24px 24px 0 0;
-  padding:18px 12px calc(18px + var(--sab, env(safe-area-inset-bottom)));box-shadow:0 -20px 44px -22px rgba(0,0,0,.45);
-  animation:up .18s ease-out}
-.attach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
-.attach-grid .tile{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 2px;border-radius:16px}
-.attach-grid .tile:active{background:var(--soft)}
-.attach-grid .sq{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;
-  background:var(--tc,#0B7A5A);box-shadow:0 10px 18px -10px var(--tc,#0B7A5A), inset 0 1.5px 0 rgba(255,255,255,.45)}
-.attach-grid .sq svg{width:25px;height:25px;stroke-width:2}
-.attach-grid .tl{font-size:12px;font-weight:600;color:#2A3B33;text-align:center}
-html[data-theme="dark"] .attach-sheet{background:#0F1E25}
-html[data-theme="dark"] .attach-grid .tl{color:#D6E4DC}
+#sheet-attach{padding:10px 0 calc(8px + var(--sab, env(safe-area-inset-bottom)));border-radius:22px 22px 0 0}
+html.desk #sheet-attach{inset-inline:0;width:452px;margin-inline:auto;bottom:18px;border-radius:22px;
+  box-shadow:0 24px 60px -24px rgba(0,0,0,.45)}
+.at-handle{width:38px;height:4px;border-radius:3px;background:#C9CFD4;margin:2px auto 18px}
+.at-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px;padding:0 12px}
+.at-tile{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.at-tile:active .at-sq{background:#F2F5F4}
+.at-sq{width:100%;height:54px;border-radius:999px;background:#fff;border:1px solid #E7EAEC;display:grid;place-items:center;
+  color:var(--tc,#0B7A5A);box-shadow:0 1px 2px rgba(11,31,26,.05);transition:background .12s}
+.at-sq svg{width:24px;height:24px;stroke-width:1.9}
+.at-tl{font-size:12px;font-weight:500;color:#5B6B65;text-align:center;line-height:1.25;white-space:nowrap}
+.at-recent{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:16px}
+.at-recent button{padding:0;border:0;background:#EDEFEF;aspect-ratio:1;overflow:hidden;cursor:pointer;display:block}
+.at-recent img,.at-recent video{width:100%;height:100%;object-fit:cover;display:block}
+html[data-theme="dark"] #sheet-attach{background:#0F1E25}
+html[data-theme="dark"] .at-sq{background:#16262E;border-color:#23333B}
+html[data-theme="dark"] .at-tl{color:#C9D8D0}
+html[data-theme="dark"] .at-handle{background:#2C3D45}
+html[data-theme="dark"] .at-recent button{background:#16262E}
+
+/* ---------- camera screen ---------- */
+#cam-screen{position:fixed;inset:0;z-index:230;background:#000;color:#fff;overflow:hidden;display:block}
+#cam-screen .cam-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#cam-screen .cam-v.mirror{transform:scaleX(-1)}
+#cam-screen .cam-top{position:absolute;inset-inline:0;top:0;display:flex;align-items:center;justify-content:flex-start;gap:10px;
+  direction:ltr;padding:calc(12px + var(--sat, env(safe-area-inset-top))) 14px 0;z-index:3}
+#cam-screen .cam-top .spacer{flex:1}
+#cam-screen .cam-round{width:44px;height:44px;border-radius:50%;border:0;background:rgba(12,18,16,.5);color:#fff;
+  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
+#cam-screen .cam-round svg{width:21px;height:21px}
+#cam-screen .cam-round.light{background:rgba(255,255,255,.94);color:#141B18}
+#cam-screen .cam-round.on{background:#fff;color:#141B18}
+#cam-screen .cam-bottom{position:absolute;inset-inline:0;bottom:0;background:#000;z-index:3;display:block;
+  padding-bottom:calc(4px + var(--sab, env(safe-area-inset-bottom)))}
+#cam-screen .cam-strip{display:flex;gap:3px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+#cam-screen .cam-strip::-webkit-scrollbar{display:none}
+#cam-screen .cam-th{width:66px;height:66px;flex:0 0 auto;padding:0;border:0;background:#151515;overflow:hidden;cursor:pointer}
+#cam-screen .cam-th img,#cam-screen .cam-th video{width:100%;height:100%;object-fit:cover;display:block}
+#cam-screen .cam-ctl{position:relative;display:flex;align-items:center;justify-content:space-between;direction:ltr;padding:4px 26px 12px}
+#cam-screen .cam-right{display:flex;align-items:center;gap:14px}
+#cam-screen .cam-ic{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;
+  display:grid;place-items:center;cursor:pointer}
+#cam-screen .cam-ic svg{width:22px;height:22px}
+#cam-screen .cam-ic.on{background:#fff;color:#141B18}
+#cam-screen .cam-shutter{position:absolute;left:50%;transform:translateX(-50%);width:82px;height:82px;border-radius:50%;
+  border:3px solid #fff;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+#cam-screen .cam-shutter i{width:64px;height:64px;border-radius:50%;background:#fff;display:block}
+#cam-screen .cam-shutter:active i{transform:scale(.94)}
+#cam-screen .cam-modes{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 0 12px}
+#cam-screen .cam-mode{border:0;background:transparent;color:#AEB8BC;font-size:13.5px;font-weight:600;
+  padding:8px 18px;border-radius:999px;cursor:pointer;font-family:inherit}
+#cam-screen .cam-mode.on{background:#3B4145;color:#fff}
+#cam-screen .cam-fb{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:26px;pointer-events:none}
+#cam-screen .cam-fb[hidden]{display:none}
+#cam-screen .cam-fb-in{max-width:320px;text-align:center;color:#DCE7E2;background:rgba(10,17,15,.88);border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;padding:22px 20px;pointer-events:auto;backdrop-filter:blur(8px)}
+#cam-screen .cam-fb-in svg{width:44px;height:44px;opacity:.75;margin-bottom:14px}
+#cam-screen .cam-fb-in b{display:block;font-size:16px;margin-bottom:8px;color:#fff}
+#cam-screen .cam-fb-in p{font-size:13.5px;line-height:1.7;margin:0 0 20px;opacity:.85}
+#cam-screen .cam-fb-btns{display:flex;gap:10px;justify-content:center}
+#cam-screen .cam-fb-b{border:0;background:#25D366;color:#062B1B;font-weight:700;font-size:14px;padding:11px 20px;
+  border-radius:999px;cursor:pointer;font-family:inherit}
+#cam-screen .cam-fb-b.ghost{background:rgba(255,255,255,.14);color:#fff}
 
 /* ---------- document bubble ---------- */
 .filemsg{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;min-width:190px}
@@ -894,6 +945,26 @@ html[data-theme="dark"] .chat-row .name{color:#EAF4EE}
 .st-title{display:flex;align-items:center;gap:8px}
 .st-lock{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#EFF3F1;color:#5C7268}
 .st-label{font-size:12.5px;font-weight:700;color:#6C8279;padding:16px 16px 6px}
+.st-card{display:flex;align-items:center;gap:14px;margin:8px 12px 2px;padding:10px;background:#F4F6F5;border-radius:16px;cursor:pointer}
+.st-card:active{background:#EBEFED}
+.st-card .ring{width:52px;height:52px;padding:0;background:none;box-shadow:none}
+.st-card .ring .av{width:52px;height:52px}
+.st-sec{font-size:13px;font-weight:700;color:#5B6B65;padding:20px 16px 8px}
+.st-sec:first-child{padding-top:10px}
+.st-menu{position:absolute;top:calc(100% - 4px);inset-inline-end:8px;z-index:80;min-width:186px;background:#fff;border-radius:14px;
+  box-shadow:0 12px 34px -10px rgba(11,31,26,.38),0 2px 8px rgba(11,31,26,.12);padding:6px;animation:pop .14s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.stm-row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:12px 14px;border-radius:10px;
+  font:inherit;font-size:14.5px;color:#1E2B26;cursor:pointer;text-align:start}
+.stm-row:active{background:#F1F4F3}
+.stm-row svg{width:21px;height:21px;color:#4A5A53}
+.topbar .tb-round-plus{width:34px;height:34px;border-radius:50%;border:1.6px solid #46574F;background:transparent;color:#2E3D37;
+  display:grid;place-items:center;cursor:pointer;margin-inline-start:2px;box-shadow:none}
+.tb-round-plus svg{width:18px;height:18px}
+html[data-theme="dark"] .st-card{background:#132A24}
+html[data-theme="dark"] .st-menu{background:#12242C}
+html[data-theme="dark"] .stm-row{color:#DCE9E2}
+html[data-theme="dark"] .tb-round-plus{border-color:#7E948C;color:#DCE9E2}
 .fab.cam{background:#25D366;display:grid;place-items:center;position:fixed}
 .fab.cam svg{width:26px;height:26px;color:#fff}
 .fab-plus{position:absolute;top:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:#fff;color:#128C7E;font-style:normal;
@@ -978,6 +1049,112 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 
 
 </style>
+
+<style id="desk-css">
+/* ===== Desktop (laptop / wide window) layout: WhatsApp-Web-style panes ===== */
+html.desk body{background:#E6EDE7;overflow:hidden}
+
+/* --- vertical icon rail, far left --- */
+html.desk .tabbar{position:fixed;top:0;bottom:0;left:auto;right:auto;inset-inline-start:0;width:72px;max-width:none;transform:none;
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;background:#fff;
+  border-inline-end:1px solid var(--line);box-shadow:none;backdrop-filter:none;z-index:8}
+html.desk .tabbar button{flex:0 0 auto;width:52px;height:48px;border-radius:14px;display:grid;place-items:center;padding:0}
+html.desk .tabbar button .ticon{width:26px;height:26px}
+html.desk .tabbar button svg{width:24px;height:24px}
+html.desk .tabbar button .tlabel{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0}
+html.desk .tabbar .rail-foot{margin-top:auto;color:#54655C}
+html.desk .tabbar .rail-foot:hover{background:#F1F7F3;color:#0B5E4A}
+
+/* --- chat list pane --- */
+html.desk .app{position:fixed;top:0;bottom:0;left:auto;right:auto;inset-inline-start:72px;width:400px;max-width:400px;margin:0;
+  border-inline-end:1px solid var(--line);background:#fff;z-index:6}
+html[dir="ltr"].desk .app{box-shadow:14px 0 40px -34px rgba(11,31,26,.45)}
+html[dir="rtl"].desk .app{box-shadow:-14px 0 40px -34px rgba(11,31,26,.45)}
+html.desk .app .body{padding-bottom:8px;flex:1;min-height:0}
+html.desk .topbar{padding-top:14px}
+html.desk .fab{display:none}
+html.desk .tb-newchat{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(160deg,#3ED97E,#0F9A57);box-shadow:0 8px 18px -10px rgba(15,154,87,.9)}
+html.desk .tb-newchat svg{width:20px;height:20px}
+html.desk .tb-newchat:hover{filter:brightness(1.06)}
+
+/* --- conversation pane, right --- */
+html.desk .chat{position:fixed;top:0;bottom:0;left:auto;right:auto;inset-inline-start:472px;inset-inline-end:0;
+  max-width:none;margin:0;box-shadow:none;z-index:2}
+html.desk .chat-head{padding-top:12px;padding-bottom:12px}
+html.desk .msgs{padding:22px 6% 14px}
+html.desk .bub{max-width:min(64%,540px)}
+html.desk .msgs > *:first-child{margin-top:auto}
+html.desk .composer{padding-bottom:12px}
+
+/* --- empty state --- */
+html.desk .deskpane{position:fixed;top:0;bottom:0;left:auto;right:auto;inset-inline-start:472px;inset-inline-end:0;
+  z-index:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:12px;padding:32px;background:var(--chatbg);color:#3F554A}
+html.desk .deskpane .dp-art{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+  background:#fff;color:#25D366;box-shadow:0 14px 34px -20px rgba(11,94,84,.55)}
+html.desk .deskpane .dp-art svg{width:46px;height:46px}
+html.desk .deskpane h2{margin:6px 0 0;font-size:22px;font-weight:700;color:#0B5E4A}
+html.desk .deskpane p{margin:0;font-size:15px;max-width:430px;line-height:1.7}
+html.desk .deskpane small{font-size:12.5px;color:#6B7C74}
+
+/* --- panels that open over the app --- */
+html.desk .sheet{left:0;right:0;transform:none;width:520px;max-width:520px;margin:0 auto;
+  box-shadow:0 0 0 1px var(--line),0 30px 80px -40px rgba(11,31,26,.5)}
+html.desk .sheet .chat-row,html.desk .sheet .set-row{text-align:start}
+html.desk .set-screen,html.desk .sub-screen{max-width:560px;margin:0 auto;left:0;right:0;
+  border-inline:1px solid var(--line);box-shadow:0 0 0 1px rgba(11,31,26,.03),0 30px 70px -50px rgba(11,31,26,.4)}
+html.desk .auth{max-width:470px;margin:0 auto;justify-content:center;background:#fff;
+  box-shadow:0 30px 80px -50px rgba(11,31,26,.45)}
+html.desk .auth-logo{margin-top:0}
+
+/* --- pointer affordances --- */
+html.desk .chat-row:hover{background:#F3F9F5}
+html.desk .set-item:hover,html.desk .set-row:hover,html.desk .set-group:hover{background:#F3F9F5}
+html.desk .tabbar button:hover{background:#F1F7F3}
+html.desk .tb-btn:hover{background:#EAF4EC}
+html.desk .chat-row{cursor:pointer}
+html.desk .sheet .chat-row,html.desk .sheet .set-row,html.desk .sheet .pick-row{width:100%}
+html.desk .chat-row.on{background:#F5F6F6}
+/* chat three-dot menu */
+.ct-menu{position:absolute;top:calc(100% + 6px);inset-inline-end:10px;z-index:4;min-width:246px;max-width:78vw;
+  background:#fff;border-radius:16px;padding:6px 0;overflow:hidden;
+  box-shadow:0 18px 40px -14px rgba(11,31,26,.38),0 0 0 1px rgba(11,31,26,.06)}
+.ct-menu .ctm-row{display:block;width:100%;text-align:start;padding:13px 18px;font-size:14.5px;color:var(--ink);
+  border-bottom:1px solid #EDF3EF;background:none}
+.ct-menu .ctm-row:last-child{border-bottom:0}
+.ct-menu .ctm-row:hover{background:#F5FAF6}
+html[data-theme="dark"] .ct-menu{background:#0F1E25;box-shadow:0 18px 40px -14px rgba(0,0,0,.6),0 0 0 1px #1B2A32}
+html[data-theme="dark"] .ct-menu .ctm-row{color:#E6EFEA;border-bottom-color:#1B2A32}
+html[data-theme="dark"] .ct-menu .ctm-row:hover{background:#152730}
+/* in-chat search */
+.chat-head.csearch{gap:8px}
+.chat-head.csearch .cs-field{flex:1;min-width:0;display:flex}
+.chat-head.csearch .cs-field input{width:100%;border:0;outline:0;background:#F1F6F2;border-radius:14px;padding:9px 14px;font-size:15px;color:inherit}
+.chat-head.csearch .cs-count{font-size:12.5px;color:var(--muted);min-width:38px;text-align:center;flex:0 0 auto}
+mark.hit{background:#FFE58A;color:inherit;border-radius:3px;padding:0 1px}
+mark.hit.cur{background:#FFC24B;box-shadow:0 0 0 2px rgba(255,194,75,.45)}
+html[data-theme="dark"] .chat-head.csearch .cs-field input{background:#16242C}
+html[data-theme="dark"] mark.hit{background:#7A5B10;color:#FFF3D0}
+html[data-theme="dark"] mark.hit.cur{background:#B07C0F}
+@media (max-width:520px){.chat-head{gap:6px}.chat-head .tb-btn{width:34px;height:34px}}
+html.desk .msgs::-webkit-scrollbar,html.desk .body::-webkit-scrollbar,
+html.desk .sub-screen::-webkit-scrollbar,html.desk .set-screen::-webkit-scrollbar{width:9px}
+html.desk .msgs::-webkit-scrollbar-thumb,html.desk .body::-webkit-scrollbar-thumb,
+html.desk .sub-screen::-webkit-scrollbar-thumb,html.desk .set-screen::-webkit-scrollbar-thumb{
+  background:#CBDDD2;border-radius:9px;border:2px solid transparent;background-clip:content-box}
+html.desk .msgs::-webkit-scrollbar-thumb:hover{background:#A9C7B7;background-clip:content-box}
+
+/* --- dark --- */
+html[data-theme="dark"].desk .app,html[data-theme="dark"].desk .tabbar{background:#0D1A20}
+html[data-theme="dark"].desk .deskpane{background:#09131A;color:#B6C9BF}
+html[data-theme="dark"].desk .deskpane .dp-art{background:#12242C}
+html[data-theme="dark"].desk .deskpane h2{color:#B6F0CE}
+html[data-theme="dark"].desk .sheet{background:#0F1E25}
+html[data-theme="dark"].desk .chat-row:hover,html[data-theme="dark"].desk .set-item:hover{background:#12242C}
+html[data-theme="dark"].desk .chat-row.on{background:#12301F}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1041,7 +1218,16 @@ window.WHATSAPPI_CONFIG = {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.15 (build 61)';
+  var APP_VER = '3.19 (build 80) · الويب';
+  var DESK_MIN = 1000;
+  function isDesk() { return window.innerWidth >= DESK_MIN; }
+  function syncDesk() {
+    var on = isDesk(), cur = document.documentElement.classList.contains('desk');
+    if (on !== cur) { document.documentElement.classList.toggle('desk', on); try { render(); } catch (e) { } }
+  }
+  window.addEventListener('resize', function () { syncDesk(); });
+  window.addEventListener('orientationchange', function () { setTimeout(syncDesk, 200); });
+  try { syncDesk(); } catch (e) { }
   var API = CFG.url, ANON = CFG.anon;
   /* push: hand the FCM token to the server once the user is signed in */
   function pushRegister() {
@@ -1137,13 +1323,23 @@ window.WHATSAPPI_CONFIG = {
     update: '<rect x="6" y="2.6" width="12" height="18.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.4 15.6l2 2 3.4-3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     qr: '<rect x="3.6" y="3.6" width="6.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3.6" width="6.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.6" y="14" width="6.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M14 14h2.6v2.6H14zM17.8 17.8h2.6v2.6h-2.6z" fill="currentColor"/>',
     edit: '<path d="M4 20l.9-4 11-11a2 2 0 012.8 0l.3.3a2 2 0 010 2.8l-11 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
-    chev: '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'
+    chev: '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    pin: '<path d="M12 2.4c-4.1 0-7.4 3.2-7.4 7.2 0 5.4 7.4 12 7.4 12s7.4-6.6 7.4-12c0-4-3.3-7.2-7.4-7.2zm0 10.1a2.9 2.9 0 110-5.8 2.9 2.9 0 010 5.8z" fill="currentColor"/>',
+    doc: '<path d="M6.4 2.8h6.8l4.6 4.6v13.8H6.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.2 2.8v4.8h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.4 16.6v-4.2l2.8-.7v4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.4" cy="16.7" r="1.2" fill="currentColor"/>',
+    poll: '<rect x="3.6" y="5" width="16.8" height="3.2" rx="1.6" fill="currentColor"/><rect x="3.6" y="10.4" width="11.4" height="3.2" rx="1.6" fill="currentColor"/><rect x="3.6" y="15.8" width="7.4" height="3.2" rx="1.6" fill="currentColor"/>',
+    ai: '<rect x="2.8" y="6.6" width="14" height="11.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="10.6" r="1.4" fill="currentColor"/><path d="M3.4 16.4l3.9-3.6 2.8 2.4 2.6-2.2 3.7 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.8 3.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="currentColor"/>',
+    flash: '<path d="M13.2 2.4L5.2 13.6h5.1l-1.1 8 8.2-11.6h-5.1z" fill="currentColor"/>',
+    flashOff: '<path d="M13.2 2.4L5.2 13.6h5.1l-1.1 8 8.2-11.6h-5.1z" fill="currentColor" opacity=".55"/><path d="M3.4 2.6l17.2 18.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    rotate: '<path d="M4.4 12a7.6 7.6 0 0112.9-5.4l2.3 2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.8 4.4v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 12a7.6 7.6 0 01-12.9 5.4l-2.3-2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.2 19.6v-4.6h4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
   });
   function svg(p, cls) { return '<svg class="' + (cls || 'icon') + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + p + '</svg>'; }
   IC.smile = '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.15" fill="currentColor"/><circle cx="15" cy="10" r="1.15" fill="currentColor"/><path d="M8.2 14.2c1 1.6 2.3 2.4 3.8 2.4s2.8-.8 3.8-2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
   IC.play = '<path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor"/>';
   IC.pause = '<rect x="7" y="5.4" width="3.6" height="13.2" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.4" width="3.6" height="13.2" rx="1.2" fill="currentColor"/>';
   IC.down = '<path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  IC.video = '<rect x="2.8" y="6.4" width="12.8" height="11.2" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 12.2l5.6-3.5v6.6z" fill="currentColor"/>';
+  IC.up = '<path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  IC.gear = '<circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.3 14.9a1.5 1.5 0 00.3 1.7l.1.1a1.9 1.9 0 11-2.7 2.7l-.1-.1a1.5 1.5 0 00-1.7-.3 1.5 1.5 0 00-.9 1.4v.2a1.9 1.9 0 11-3.8 0v-.1a1.5 1.5 0 00-1-1.4 1.5 1.5 0 00-1.7.3l-.1.1a1.9 1.9 0 11-2.7-2.7l.1-.1a1.5 1.5 0 00.3-1.7 1.5 1.5 0 00-1.4-.9h-.2a1.9 1.9 0 110-3.8h.1a1.5 1.5 0 001.4-1 1.5 1.5 0 00-.3-1.7l-.1-.1a1.9 1.9 0 112.7-2.7l.1.1a1.5 1.5 0 001.7.3h.1a1.5 1.5 0 00.9-1.4v-.2a1.9 1.9 0 113.8 0v.1a1.5 1.5 0 00.9 1.4 1.5 1.5 0 001.7-.3l.1-.1a1.9 1.9 0 112.7 2.7l-.1.1a1.5 1.5 0 00-.3 1.7v.1a1.5 1.5 0 001.4.9h.2a1.9 1.9 0 110 3.8h-.1a1.5 1.5 0 00-1.4.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
   IC.trash = '<path d="M4.6 7.4h14.8M9.4 7.4V5.2h5.2v2.2M6.6 7.4l.9 12.2h9l.9-12.2M10.2 11v5.4M13.8 11v5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
   function av(o, cls) {
     var initial = (o.name || '?').trim().charAt(0);
@@ -1285,7 +1481,10 @@ window.WHATSAPPI_CONFIG = {
     try { S.chats = (await api('my_chats', { p_token: S.token })) || []; } catch (e) { S.chats = []; }
     await signMedia(S.chats);
     S.chatsLoaded = true;
-    if (!S.chat) render();
+    if (!S.chat) {
+      if (isDesk() && !S.deskAuto && S.chats.length && !S.screen) { S.deskAuto = true; openChat(S.chats[0]); return; }
+      render();
+    }
   }
   function startChatsPoll() { stopChatsPoll(); S.chatsPoll = setInterval(function () { if (!S.chat) loadChats(); }, 8000); }
   function stopChatsPoll() { if (S.chatsPoll) { clearInterval(S.chatsPoll); S.chatsPoll = null; } }
@@ -1298,7 +1497,7 @@ window.WHATSAPPI_CONFIG = {
     if (!S.chat && !S.demo) render();
   }
   async function openChat(row) {
-    S.chat = row; S.msgs = []; S.lastAt = null; render();
+    S.chat = row; S.msgs = []; S.lastAt = null; S.chatSearch = null; S.ctMenuOpen = false; render();
     if (row && row.demo) { loadMsgs(); return; }
     await loadMsgs();
     if (S.chat) api('mark_read', { p_token: S.token, p_chat: row.chat_id }).catch(function () { });
@@ -1419,7 +1618,11 @@ window.WHATSAPPI_CONFIG = {
     }
     if (S.viewer) { root.innerHTML = shell(); renderViewer(); localize(root); return; }
     if (S.screen) { root.innerHTML = screenHtml(); localize(root); return; }
-    if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); ctApply(); localize(root); return; }
+    if (S.chat) {
+      if (isDesk()) { root.innerHTML = shell() + chatScreen(); wireHome(); }
+      else { root.innerHTML = chatScreen(); }
+      renderMsgs(); wireComposer(); ctApply(); localize(root); return;
+    }
     root.innerHTML = shell();
     if (S.tab === 'chats' && !S.screen) wireHome();
     localize(root);
@@ -1436,29 +1639,42 @@ window.WHATSAPPI_CONFIG = {
       if (keep.s != null && el.setSelectionRange) el.setSelectionRange(keep.s, keep.e);
     } catch (e) { }
   }
+  function deskPane() {
+    return '<div class="deskpane"><div class="dp-art">' + svg(IC.chats, 'icon') + '</div>' +
+      '<h2>WhatsAppi على اللاب توب</h2>' +
+      '<p>اختار محادثة من القايمة عشان تفتحها هنا.</p>' +
+      '<small>رسايلك بتتزامن مع الموبايل في نفس اللحظة.</small></div>';
+  }
   function shell() {
-    var title = { chats: 'WhatsAppi', status: 'التحديثات', communities: 'المجتمعات', calls: 'المكالمات', me: 'الإعدادات' }[S.tab] || 'WhatsAppi';
+    var title = { chats: isDesk() ? 'الدردشات' : 'WhatsAppi', status: 'الحالة', communities: 'المجتمعات', calls: 'المكالمات', me: 'الإعدادات' }[S.tab] || 'WhatsAppi';
+    var dotsBtn = '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button>';
+    var newChatBtn = '<button class="tb-newchat" data-act="new-chat" aria-label="محادثة جديدة" title="محادثة جديدة">' + svg(IC.plus, 'icon sm') + '</button>';
     var right = '';
-    if (S.tab === 'chats') right = '<button class="tb-btn" data-act="tab-camera" aria-label="الكاميرا">' + svg(IC.camera, 'icon sm') + '</button>';
+    if (S.tab === 'chats' && !isDesk()) right = '<button class="tb-btn" data-act="tab-camera" aria-label="الكاميرا">' + svg(IC.camera, 'icon sm') + '</button>';
     if (S.tab === 'calls') right = '<button class="tb-btn" data-act="new-chat" aria-label="مكالمة جديدة">' + svg(IC.plus, 'icon sm') + '</button>';
-    var head = '<div class="topbar' + (S.tab === 'chats' ? ' home-top' : '') + '"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right +
-      '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>';
+    if (S.tab === 'status') {
+      right = '<button class="tb-btn" data-act="st-menu" data-v="dots" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button>' +
+        '<button class="tb-round-plus" data-act="st-menu" data-v="add" aria-label="حالة جديدة">' + svg(IC.plus, 'icon sm') + '</button>' + stMenuHtml();
+    } else if (isDesk()) right += dotsBtn + (S.tab === 'chats' ? newChatBtn : '');
+    else right += dotsBtn;
+    var head = '<div class="topbar st-top' + (S.tab === 'chats' ? ' home-top' : '') + '"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right + '</div>';
     var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? statusTab() :
       S.tab === 'communities' ? soonTab('communities') :
       S.tab === 'calls' ? soonTab('calls') : settingsTab();
-    var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' :
-      S.tab === 'status' ? '<button class="fab cam" data-act="post-status" aria-label="حالة جديدة">' + svg(IC.camera) + '<i class="fab-plus">+</i></button>' : '';
-    return '<div class="app">' + head + '<div class="body">' + body + '</div>' + fab + tabbar() + '</div>';
+    var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' : '';
+    var pane = (isDesk() && !S.chat) ? deskPane() : '';
+    return '<div class="app">' + head + '<div class="body">' + body + '</div>' + fab + tabbar() + '</div>' + pane;
   }
   function tabbar() {
     var unread = (S.chats || []).reduce(function (n, c) { return n + (Number(c.unread) || 0); }, 0);
     function b(id, label, icon) {
       var badge = (id === 'chats' && unread > 0) ? '<i class="tbadge">' + (unread > 99 ? '99+' : unread) + '</i>' : '';
-      return '<button data-act="tab" data-v="' + id + '" class="' + (S.tab === id ? 'on' : '') + '"><span class="ticon">' + svg(icon, 'icon lg') + badge + '</span><span class="tlabel">' + label + '</span></button>';
+      return '<button data-act="tab" data-v="' + id + '" class="' + (S.tab === id ? 'on' : '') + '" title="' + esc(label) + '"><span class="ticon">' + svg(icon, 'icon lg') + badge + '</span><span class="tlabel">' + label + '</span></button>';
     }
+    var foot = isDesk() ? '<button class="rail-foot" data-act="go-settings" aria-label="الإعدادات" title="الإعدادات">' + svg(IC.gear, 'icon lg') + '</button>' : '';
     return '<div class="tabbar">' + b('chats', 'المحادثات', IC.chats) + b('status', 'التحديثات', IC.status) +
       (FEATURES.communities ? b('communities', 'المجتمعات', IC.comm) : '') +
-      (FEATURES.calls ? b('calls', 'المكالمات', IC.calls) : '') + '</div>';
+      (FEATURES.calls ? b('calls', 'المكالمات', IC.calls) : '') + foot + '</div>';
   }
   function chatsTab() {
     var q = (S.q || '').trim().toLowerCase();
@@ -1492,7 +1708,8 @@ window.WHATSAPPI_CONFIG = {
         var isG = c.kind === 'group';
         if (isG && !mine && c.last_sender_name) last = c.last_sender_name + ': ' + last;
         var ghue = isG ? ((String(c.chat_id).charCodeAt(0) * 7 + String(c.chat_id).charCodeAt(1)) % 360) : c.other_hue;
-        return '<div class="chat-row" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
+        var onCls = (S.chat && String(S.chat.chat_id) === String(c.chat_id)) ? ' on' : '';
+        return '<div class="chat-row' + onCls + '" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
           av({ name: c.other_name, hue: ghue, avatar_path: c.other_avatar }, 'md') +
           '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div>' +
           '<div class="time' + (un ? ' un' : '') + '">' + when + '</div></div>' +
@@ -1530,21 +1747,41 @@ window.WHATSAPPI_CONFIG = {
     if (m.kind === 'video') return '<span class="st-thumb"><video src="' + esc(m.media_path) + '" muted playsinline preload="metadata"></video><i class="st-play">▶</i></span>';
     return '<span class="st-thumb"><img src="' + esc(m.media_path) + '" alt=""></span>';
   }
+  function stWhen(t) {
+    try {
+      var d = new Date(t), n = new Date();
+      var same = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+      return (same ? 'اليوم ' : '') + timeShort(d);
+    } catch (e) { return ''; }
+  }
+  function stMenuHtml() {
+    if (S.stMenu === 'add') return '<div class="st-menu">' +
+      '<button class="stm-row" data-act="st-menu-photos">' + svg(IC.image, 'icon') + 'صور وفيديوهات</button>' +
+      '<button class="stm-row" data-act="st-menu-text">' + svg(IC.edit, 'icon') + 'نص</button></div>';
+    if (S.stMenu === 'dots') return '<div class="st-menu">' +
+      '<button class="stm-row" data-act="st-menu-privacy">' + svg(IC.lock, 'icon') + 'خصوصية الحالة</button></div>';
+    return '';
+  }
   function statusTab() {
     var mine = S.stories.filter(function (g) { return g.mine; })[0];
     var others = S.stories.filter(function (g) { return !g.mine; });
-    var mineRow = '<div class="status-row" data-act="' + (mine ? 'open-status-mine' : 'post-status') + '">' +
+    var recent = others.filter(function (g) { return g.unseen; });
+    var viewed = others.filter(function (g) { return !g.unseen; });
+    var card = '<div class="st-card" data-act="' + (mine ? 'open-status-mine' : 'post-status') + '">' +
       '<span class="ring ' + (mine ? 'has' : 'add') + '">' + av(S.me || {}, 'md') + (mine ? '' : '<i class="plus-badge">+</i>') + '</span>' +
-      '<div class="st-meta"><b>' + (mine ? 'حالتي' : 'أضف حالة') + '</b><small>' + (mine ? (mine.count + ' تحديث · ' + timeShort(new Date(mine.last_at))) : 'شارك فكرة') + '</small></div></div>';
-    var list = others.length ? others.map(function (g) {
+      '<div class="st-meta"><b>حالتي</b><small>' +
+        (mine ? (mine.count + ' تحديث · ' + stWhen(mine.last_at)) : 'اضغط لإضافة تحديث الحالة') +
+      '</small></div></div>';
+    function row(g) {
       return '<div class="status-row" data-act="open-status" data-v="' + esc(g.account_id) + '">' +
         '<span class="ring ' + (g.unseen ? 'unseen' : 'seen') + '">' + av({ name: g.name, hue: g.hue, avatar_path: g.avatar_path }, 'md') + '</span>' +
-        '<div class="st-meta"><b>' + esc(g.name) + '</b><small>' + g.count + ' تحديث · ' + timeShort(new Date(g.last_at)) + '</small></div>' +
-        stThumb(g) + '</div>';
-    }).join('') : '<div class="empty" style="margin-top:24px"><b>مفيش حالات جديدة</b>حالات أصحابك هتظهر هنا.</div>';
-    return '<div class="status-wrap">' +
-      '<div class="st-title">الحالة<span class="spacer"></span><span class="st-lock">' + svg(IC.lock, 'icon xs') + '</span></div>' + mineRow +
-      '<div class="st-label">آخر التحديثات</div>' + list + '</div>';
+        '<div class="st-meta"><b>' + esc(g.name) + '</b><small>' + esc(stWhen(g.last_at)) + '</small></div></div>';
+    }
+    var body = '';
+    if (recent.length) body += '<div class="st-sec">التحديثات الأخيرة</div>' + recent.map(row).join('');
+    if (viewed.length) body += '<div class="st-sec">المشاهدة</div>' + viewed.map(row).join('');
+    if (!recent.length && !viewed.length) body += '<div class="empty" style="margin-top:28px"><b>مفيش تحديثات لسه</b>تحديثات أصحابك هتظهر هنا.</div>';
+    return '<div class="status-wrap">' + card + body + '</div>';
   }
 
   /* ---------- settings screens ---------- */
@@ -1587,6 +1824,19 @@ window.WHATSAPPI_CONFIG = {
     storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
     accessibility: [['إمكانية الوصول', 'هنا تكبّر الخط وتزوّد التباين. جاي في تحديث. لحد ساعتها تقدر تكبّر الخط من إعدادات الموبايل.'], ['Accessibility', 'This is where text size and contrast will be set. It arrives in an update; for now you can enlarge text from the phone settings.']],
     help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
+    ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
+    ctmedia: [['وسائط وروابط ومستندات', 'هنا هتلاقي كل الصور والفيديوهات والروابط والمستندات اللي اتبعتت في المحادثة دي. بنجهزها وهتوصلك في تحديث.'], ['Media, links and docs', 'This is where every photo, video, link and document shared in this chat will live. It is being built and arrives in an update.']],
+    ctmute: [['كتم الإشعارات', 'هنا تكتم إشعارات المحادثة دي لمدة أو للأبد. جاي في تحديث.'], ['Mute notifications', 'This is where you will mute this chat for a while or for good. It arrives in an update.']],
+    ctvanish: [['الرسائل ذاتية الاختفاء', 'هنا تخلي الرسايل تختفي لوحدها بعد مدة تختارها. جاي في تحديث.'], ['Disappearing messages', 'This is where messages will disappear on their own after a time you pick. It arrives in an update.']],
+    ctmore: [['المزيد', 'هنا خيارات زيادة للمحادثة زي مسح المحادثة والأرشفة. جاية في تحديث.'], ['More', 'This is where the rest of the chat options will live, like clear chat and archive. It arrives in an update.']],
+    atcontact: [['جهة اتصال', 'هنا تختار جهة اتصال من أرقامك وتبعتها في المحادثة. بنجهزها وهتوصلك في تحديث.'], ['Contact', 'This is where you pick a contact to share in the chat. It is being built and arrives in an update.']],
+    atdocument: [['مستند', 'هنا تختار ملف من جهازك وتبعته في المحادثة. إرسال المستندات جاي في تحديث.'], ['Document', 'This is where you pick a file from your device and send it in the chat. Sending documents arrives in an update.']],
+    atlocation: [['الموقع', 'هنا تبعت موقعك الحالي على الخريطة. جاي في تحديث.'], ['Location', 'This is where you share your location on a map. It arrives in an update.']],
+    atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
+    atai: [['صور الذكاء الاصطناعي', 'هنا تعمل صور بالذكاء الاصطناعي وتبعتها في المحادثة. جاي في تحديث.'], ['AI images', 'This is where you create AI images and send them in the chat. It arrives in an update.']],
+    camvideo: [['فيديو', 'هنا تصور فيديو وتبعته في المحادثة. جاي في تحديث.'], ['Video', 'This is where you record a video and send it in the chat. It arrives in an update.']],
+    camnote: [['ملاحظة فيديو', 'هنا تصور ملاحظة فيديو قصيرة وتبعتها. جاية في تحديث.'], ['Video note', 'This is where you record a short video note and send it. It arrives in an update.']],
+    stprivacy: [['خصوصية الحالة', 'هنا تختار مين يشوف حالتك. جاية في تحديث.'], ['Status privacy', 'This is where you choose who sees your status. It arrives in an update.']],
     qr: [['كود QR', 'هنا كود QR لربط جهاز تاني بحسابك. جاي في تحديث.'], ['QR code', 'This is where a QR code links another device to your account. It arrives in an update.']]
   };
   function soonCard(key) {
@@ -1967,17 +2217,31 @@ window.WHATSAPPI_CONFIG = {
       document.body.appendChild(d);
     });
   }
+  function csHead() {
+    return '<div class="chat-head csearch">' +
+      '<button class="tb-btn back-btn" data-act="chat-search-close" aria-label="إغلاق البحث">' + svg(IC.back, 'icon') + '</button>' +
+      '<div class="cs-field"><input id="cs-input" placeholder="ابحث في المحادثة" autocomplete="off" value="' + esc((S.chatSearch && S.chatSearch.q) || '') + '"></div>' +
+      '<span class="cs-count" id="cs-count"></span>' +
+      '<button class="tb-btn" data-act="cs-prev" aria-label="النتيجة السابقة">' + svg(IC.up, 'icon sm') + '</button>' +
+      '<button class="tb-btn" data-act="cs-next" aria-label="النتيجة اللي بعدها">' + svg(IC.down, 'icon sm') + '</button>' +
+      '</div>';
+  }
   function chatScreen() {
     var c = S.chat;
-    return '<div class="chat"><div class="ct-par" id="ct-par" hidden></div><div class="chat-head">' +
+    var head = S.chatSearch ? csHead() :
+      '<div class="chat-head">' +
       '<button class="tb-btn back-btn" data-act="close-chat" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
       (c.kind === 'group' ? '<button class="hd-who" data-act="group-info" aria-label="بيانات المجموعة">' : '<div class="hd-who">') +
       av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'sm') +
       '<div class="who"><div class="n">' + esc(c.other_name) + '</div><div class="st">' + esc(c.kind === 'group' ? ((Number(c.member_count) || 1) + ' مشاركين') : lastSeen(c.other_last_seen)) + '</div></div>' +
       (c.kind === 'group' ? '</button>' : '</div>') +
-      (FEATURES.calls ? '<button class="tb-btn" data-act="call-voice" aria-label="مكالمة صوتية">' + svg(IC.calls, 'icon sm') + '</button>' : '') +
+      '<button class="tb-btn" data-act="call-video" aria-label="مكالمة فيديو">' + svg(IC.video, 'icon sm') + '</button>' +
+      '<button class="tb-btn" data-act="call-voice" aria-label="مكالمة صوتية">' + svg(IC.calls, 'icon sm') + '</button>' +
+      '<button class="tb-btn" data-act="chat-search" aria-label="بحث في المحادثة">' + svg(IC.search, 'icon sm') + '</button>' +
       '<button class="tb-btn" data-act="chat-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button>' +
-      '</div>' +
+      (S.ctMenuOpen ? ctMenu() : '') +
+      '</div>';
+    return '<div class="chat"><div class="ct-par" id="ct-par" hidden></div>' + head +
       '<div class="msgs wall" id="msgs"></div>' +
       '<button class="to-bottom" data-act="to-bottom" aria-label="آخر الرسائل" hidden>' + svg(IC.down, 'icon sm') + '</button>' +
       '<div class="composer" id="composer">' +
@@ -2034,6 +2298,39 @@ window.WHATSAPPI_CONFIG = {
       })(els[i]);
     }
   }
+  function applySearchHighlight() {
+    var box = $('#msgs'); if (!box) return;
+    var cnt = $('#cs-count');
+    var q = ((S.chatSearch && S.chatSearch.q) || '').trim();
+    if (!q) { S.hits = []; if (cnt) cnt.textContent = ''; return; }
+    var ql = q.toLowerCase();
+    box.querySelectorAll('.bub .txt').forEach(function (t) {
+      var txt = t.textContent || '';
+      if (txt.toLowerCase().indexOf(ql) === -1) return;
+      var low = txt.toLowerCase(), out = '', i = 0, p;
+      while ((p = low.indexOf(ql, i)) !== -1) {
+        out += esc(txt.slice(i, p)) + '<mark class="hit">' + esc(txt.slice(p, p + q.length)) + '</mark>';
+        i = p + q.length;
+      }
+      out += esc(txt.slice(i));
+      t.innerHTML = out;
+    });
+    var marks = [].slice.call(box.querySelectorAll('mark.hit'));
+    S.hits = marks;
+    if (!marks.length) { if (cnt) cnt.textContent = '0/0'; return; }
+    if (S.chatSearch.idx >= marks.length) S.chatSearch.idx = 0;
+    if (S.chatSearch.idx < 0) S.chatSearch.idx = marks.length - 1;
+    marks.forEach(function (m, i) { m.className = 'hit' + (i === S.chatSearch.idx ? ' cur' : ''); });
+    if (cnt) cnt.textContent = (S.chatSearch.idx + 1) + '/' + marks.length;
+    try { marks[S.chatSearch.idx].scrollIntoView({ block: 'center' }); } catch (e) { }
+  }
+  function csMove(dir) {
+    if (!S.chatSearch) return;
+    var n = (S.hits || []).length;
+    if (!n) return;
+    S.chatSearch.idx = (S.chatSearch.idx + dir + n) % n;
+    applySearchHighlight();
+  }
   function renderMsgs() {
     var box = $('#msgs'); if (!box) return;
     if (!S.msgs.length) { box.innerHTML = '<div class="empty" style="margin:auto"><b>ابدأ المحادثة</b>ابعت أول رسالة، وهيظهر هنا على طول.</div>'; return; }
@@ -2073,8 +2370,22 @@ window.WHATSAPPI_CONFIG = {
     fillVoiceDurs();
     box.scrollTop = box.scrollHeight;
     wireMsgs();
+    try { localize(box); } catch (e) { }
+    try { if (S.chatSearch) applySearchHighlight(); } catch (e) { }
   }
   function wireComposer() {
+    var cs = $('#cs-input');
+    if (cs) {
+      if (S.chatSearch && S.chatSearch.focus) { S.chatSearch.focus = false; try { cs.focus(); cs.setSelectionRange(cs.value.length, cs.value.length); } catch (e) { } }
+      cs.addEventListener('input', function () {
+        if (!S.chatSearch) return;
+        S.chatSearch.q = cs.value; S.chatSearch.idx = 0; renderMsgs();
+      });
+      cs.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); csMove(e.shiftKey ? -1 : 1); }
+        else if (e.key === 'Escape') { e.preventDefault(); S.chatSearch = null; render(); }
+      });
+    }
     var fi = $('#media-in');
     if (fi) fi.addEventListener('change', function () { if (fi.files && fi.files[0]) sendMedia(fi.files[0]); fi.value = ''; });
     var ci = $('#cam-in');
@@ -2462,10 +2773,21 @@ window.WHATSAPPI_CONFIG = {
     }, { passive: true });
   }
   function ctMenu() {
-    sheet('<div class="sheet-body" style="padding-top:8px">' +
-      '<button class="set-row" data-act="chat-theme"><span class="tx"><b>سمة الدردشة</b>' +
-      '<small style="display:block;color:#6C8279;font-size:12px">خلفية الشاشة ولون الفقاعات</small></span></button>' +
-      '</div>', 'sheet-chatmenu');
+    var items = [
+      ['new-group', null, 'مجموعة جديدة'],
+      ['ct-contact', null, 'عرض جهة الاتصال'],
+      ['chat-search', null, 'بحث'],
+      ['ct-soon', 'ctmedia', 'وسائط وروابط ومستندات'],
+      ['ct-soon', 'ctmute', 'كتم الإشعارات'],
+      ['ct-soon', 'ctvanish', 'الرسائل ذاتية الاختفاء'],
+      ['chat-theme', null, 'سمة الدردشة'],
+      ['ct-soon', 'ctmore', 'المزيد']
+    ];
+    var h = '';
+    items.forEach(function (it) {
+      h += '<button class="ctm-row" data-act="' + it[0] + '"' + (it[1] ? ' data-v="' + it[1] + '"' : '') + '>' + esc(it[2]) + '</button>';
+    });
+    return '<div class="ct-menu">' + h + '</div>';
   }
   function ctScreenHtml(mode) {
     var cur = ctCurTheme();
@@ -2596,6 +2918,181 @@ window.WHATSAPPI_CONFIG = {
     box.onscroll();
   }
 
+  /* ---------- attach sheet ---------- */
+  function chatMedia() {
+    var out = [];
+    (S.msgs || []).forEach(function (m) {
+      if (!m) return;
+      if ((m.kind === 'image' || m.kind === 'video') && m.media_path) out.push({ u: murl(m.media_path), v: m.kind === 'video' });
+    });
+    return out.slice(-8).reverse();
+  }
+  var AT_TILES = [
+    { k: 'gallery', ic: 'image', c: '#2F7BF6', ar: 'المعرض' },
+    { k: 'camera', ic: 'camera', c: '#E8447C', ar: 'الكاميرا' },
+    { k: 'location', ic: 'pin', c: '#12B76A', ar: 'الموقع' },
+    { k: 'contact', ic: 'me', c: '#2F7BF6', ar: 'جهة اتصال' },
+    { k: 'document', ic: 'doc', c: '#7C4DFF', ar: 'مستند' },
+    { k: 'poll', ic: 'poll', c: '#F5A623', ar: 'استطلاع رأي' },
+    { k: 'ai', ic: 'ai', c: '#7C4DFF', ar: 'صور الذكاء الاصطناعي' }
+  ];
+  function attachSheet() {
+    var g = AT_TILES.map(function (t) {
+      return '<button class="at-tile" data-act="at" data-v="' + t.k + '">' +
+        '<span class="at-sq" style="--tc:' + t.c + '">' + svg(IC[t.ic], 'icon') + '</span>' +
+        '<span class="at-tl">' + t.ar + '</span></button>';
+    }).join('');
+    var med = chatMedia();
+    var recent = med.length ? '<div class="at-recent">' + med.map(function (m) {
+      return '<button data-act="at-media" data-v="' + esc(m.u) + '">' +
+        (m.v ? '<video src="' + esc(m.u) + '" muted playsinline preload="metadata"></video>' : '<img src="' + esc(m.u) + '" alt="">') +
+        '</button>';
+    }).join('') + '</div>' : '';
+    sheet('<div class="at-handle"></div><div class="at-grid">' + g + '</div>' + recent, 'sheet-attach');
+  }
+  function pickFromInput(id) {
+    setTimeout(function () { var f = document.getElementById(id); if (f) { f.value = ''; f.click(); } }, 140);
+  }
+  function atTile(k) {
+    if (k === 'camera') { closeSheets(); setTimeout(camOpen, 80); return; }
+    if (k === 'gallery') { closeSheets(); pickFromInput('media-in'); return; }
+    if (k === 'document') { closeSheets(); setTimeout(function () { openScreen('soon', 'atdocument'); }, 70); return; }
+    var key = { location: 'atlocation', contact: 'atcontact', poll: 'atpoll', ai: 'atai' }[k] || 'ctmore';
+    closeSheets(); setTimeout(function () { openScreen('soon', key); }, 70);
+  }
+
+  /* ---------- camera ---------- */
+  var CAM = { stream: null, facing: 'environment', flash: false, busy: false };
+  function camEl() { return document.getElementById('cam-screen'); }
+  function camTrack() { try { return CAM.stream.getVideoTracks()[0] || null; } catch (e) { return null; } }
+  function camScreenHtml() {
+    var med = chatMedia().slice(0, 8);
+    var strip = med.length ? '<div class="cam-strip">' + med.map(function (m) {
+      return '<button class="cam-th" data-act="cam-media" data-v="' + esc(m.u) + '">' +
+        (m.v ? '<video src="' + esc(m.u) + '" muted playsinline preload="metadata"></video>' : '<img src="' + esc(m.u) + '" alt="">') +
+        '</button>';
+    }).join('') + '</div>' : '';
+    return '<div class="cam-screen" id="cam-screen">' +
+      '<video class="cam-v" id="cam-v" autoplay playsinline muted></video>' +
+      '<div class="cam-fb" id="cam-fb" hidden><div class="cam-fb-in">' + svg(IC.camera, 'icon ln') +
+        '<b id="cam-fb-t">الكاميرا مش متاحة</b><p id="cam-fb-p">اسمح للمتصفح يستخدم الكاميرا، أو اختار صورة من المعرض.</p>' +
+        '<div class="cam-fb-btns"><button class="cam-fb-b" data-act="cam-gallery">المعرض</button>' +
+        '<button class="cam-fb-b ghost" data-act="cam-close">رجوع</button></div></div></div>' +
+      '<div class="cam-top"><button class="cam-round" data-act="cam-flash" id="cam-flash" aria-label="الفلاش">' + svg(IC.flashOff, 'icon') + '</button>' +
+        '<div class="spacer"></div>' +
+        '<button class="cam-round light" data-act="cam-close" aria-label="إغلاق">' + svg(IC.close, 'icon') + '</button></div>' +
+      '<div class="cam-bottom">' + strip +
+        '<div class="cam-ctl">' +
+          '<button class="cam-ic" data-act="cam-rotate" aria-label="تبديل الكاميرا">' + svg(IC.rotate, 'icon') + '</button>' +
+          '<button class="cam-shutter" data-act="cam-shot" aria-label="التقاط صورة"><i></i></button>' +
+          '<span class="cam-right">' +
+            '<button class="cam-ic" data-act="cam-flash" id="cam-flash2" aria-label="الفلاش">' + svg(IC.flashOff, 'icon') + '</button>' +
+            '<button class="cam-ic" data-act="cam-gallery" aria-label="المعرض">' + svg(IC.image, 'icon') + '</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="cam-modes">' +
+          '<button class="cam-mode" data-act="cam-mode" data-v="video">فيديو</button>' +
+          '<button class="cam-mode on" data-act="cam-mode" data-v="photo">صورة</button>' +
+          '<button class="cam-mode" data-act="cam-mode" data-v="note">ملاحظة فيديو</button>' +
+        '</div>' +
+      '</div></div>';
+  }
+  function camPaint() {
+    var on = CAM.flash;
+    ['cam-flash', 'cam-flash2'].forEach(function (id) {
+      var b = document.getElementById(id); if (!b) return;
+      b.innerHTML = svg(on ? IC.flash : IC.flashOff, 'icon');
+      b.classList.toggle('on', !!on);
+    });
+    var v = document.getElementById('cam-v');
+    if (v) v.classList.toggle('mirror', CAM.facing === 'user');
+  }
+  function camFail(t, p) {
+    var fb = document.getElementById('cam-fb');
+    var bt = document.getElementById('cam-fb-t'), bp = document.getElementById('cam-fb-p');
+    if (bt) bt.textContent = t; if (bp) bp.textContent = p;
+    if (fb) fb.hidden = false;
+    camStop();
+  }
+  function camStop() {
+    try { if (CAM.stream) CAM.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+    CAM.stream = null;
+    var v = document.getElementById('cam-v'); if (v) { try { v.srcObject = null; } catch (e) { } }
+  }
+  function camClose() {
+    camStop();
+    var el = camEl(); if (el) el.remove();
+    if (CAM.nav) { CAM.nav = false; }
+  }
+  function camOpen() {
+    if (camEl()) return;
+    var d = document.createElement('div'); d.innerHTML = camScreenHtml();
+    var el = d.firstChild; document.body.appendChild(el);
+    localize(el);
+    CAM.facing = isDesk() ? 'user' : 'environment';
+    CAM.flash = false;
+    camPaint();
+    camStart();
+  }
+  async function camStart() {
+    camStop();
+    var v = document.getElementById('cam-v');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camFail('المتصفح مش بيسمح بالكاميرا هنا', 'افتح التطبيق من لينك https أو من تطبيق الأندرويد، أو اختار صورة من المعرض.'); return;
+    }
+    try {
+      CAM.stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: CAM.facing, width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      if (v) { v.srcObject = CAM.stream; try { await v.play(); } catch (e) { } }
+      var fb = document.getElementById('cam-fb'); if (fb) fb.hidden = true;
+      camPaint();
+    } catch (e) {
+      var t = 'الكاميرا مش متاحة';
+      var p = 'اسمح للمتصفح يستخدم الكاميرا من إعدادات الموقع، أو اختار صورة من المعرض.';
+      if (e && (e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError')) { t = 'مفيش كاميرا على الجهاز ده'; p = 'الجهاز ده مش فيه كاميرا متاحة، اختار صورة من المعرض.'; }
+      else if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { t = 'الإذن مرفوض'; p = 'الكاميرا محتاجة إذن. اسمح بيها من إعدادات المتصفح، أو اختار صورة من المعرض.'; }
+      camFail(t, p);
+    }
+  }
+  async function camFlashToggle() {
+    var t = camTrack();
+    if (!t) { toast('الكاميرا مش شغالة'); return; }
+    var caps = null; try { caps = t.getCapabilities ? t.getCapabilities() : null; } catch (e) { caps = null; }
+    if (!caps || !caps.torch) { toast('الفلاش مش مدعوم على الجهاز ده'); return; }
+    var want = !CAM.flash;
+    try {
+      await t.applyConstraints({ advanced: [{ torch: want }] });
+      CAM.flash = want;
+    } catch (e) { toast('الفلاش مش اشتغل على الجهاز ده'); return; }
+    camPaint();
+  }
+  async function camRotate() {
+    CAM.facing = CAM.facing === 'user' ? 'environment' : 'user';
+    camPaint();
+    await camStart();
+  }
+  async function camShot() {
+    if (CAM.busy) return;
+    var v = document.getElementById('cam-v');
+    if (!v || !v.videoWidth) { toast(CAM.stream ? 'الكاميرا لسه بتفتح' : 'الكاميرا مش متاحة على الجهاز ده'); return; }
+    CAM.busy = true;
+    try {
+      var w = v.videoWidth, h = v.videoHeight;
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var cx = c.getContext('2d');
+      if (CAM.facing === 'user') { cx.translate(w, 0); cx.scale(-1, 1); }
+      cx.drawImage(v, 0, 0, w, h);
+      var blob = await new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.9); });
+      if (!blob) throw new Error('shot');
+      var f = new File([blob], 'cam-' + Date.now() + '.jpg', { type: 'image/jpeg' });
+      camClose();
+      await sendMedia(f);
+    } catch (e) { toast('الصورة ماخدتش، جرب تاني'); }
+    CAM.busy = false;
+  }
+
   /* ---------- sheets ---------- */
   function sheet(html, id) {
     var d = document.createElement('div'); d.className = 'sheet-dim'; d.setAttribute('data-act', 'sheet-close');
@@ -2677,12 +3174,25 @@ window.WHATSAPPI_CONFIG = {
   }
 
   /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    if (S.stMenu) {
+      try {
+        if (!(e.target.closest && (e.target.closest('.st-menu') || e.target.closest('[data-act="st-menu"]')))) { S.stMenu = null; render(); return; }
+      } catch (x) { }
+    }
+    if (!S.ctMenuOpen) return;
+    try {
+      if (e.target.closest && (e.target.closest('.ct-menu') || e.target.closest('[data-act="chat-menu"]'))) return;
+      S.ctMenuOpen = false; render();
+    } catch (x) { }
+  });
   document.addEventListener('click', async function (e) {
     var t = e.target.closest('[data-act]'); if (!t) return;
     try { await handleAct(t, e); } catch (err) { elog('act ' + t.getAttribute('data-act') + ': ' + ((err && err.message) || err)); toast('حصلت مشكلة، جرب تاني'); }
   });
   async function handleAct(t, e) {
     var act = t.getAttribute('data-act'), val = t.getAttribute('data-v');
+    try { if (t.closest && t.closest('.ct-menu') && act !== 'chat-menu') { S.ctMenuOpen = false; render(); } } catch (e2) { }
     switch (act) {
       case 'auth-mode': S.authMode = val; render(); break;
       case 'auth-go': doAuth(); break;
@@ -2806,7 +3316,16 @@ window.WHATSAPPI_CONFIG = {
       case 'close-chat': uiBack(); break;
       case 'send': sendMsg(); break;
       case 'mic': break;
-      case 'chat-menu': ctMenu(); break;
+      case 'chat-menu': S.ctMenuOpen = !S.ctMenuOpen; render(); break;
+      case 'ct-menu-close': S.ctMenuOpen = false; render(); break;
+      case 'ct-contact': S.ctMenuOpen = false; openScreen('soon', 'ctcontact'); break;
+      case 'ct-soon': S.ctMenuOpen = false; openScreen('soon', val); break;
+      case 'chat-search': S.chatSearch = { q: '', idx: 0, focus: true }; S.hits = []; render(); break;
+      case 'chat-search-close': S.chatSearch = null; S.hits = []; render(); break;
+      case 'cs-prev': csMove(-1); break;
+      case 'cs-next': csMove(1); break;
+      case 'call-video': openScreen('soon', 'calls'); break;
+      case 'call-voice': openScreen('soon', 'calls'); break;
       case 'chat-theme': closeSheets(); setTimeout(function () { ctOpen(''); }, 60); break;
       case 'ct-close': ctCancel(); break;
       case 'ct-done': ctCommit(); break;
@@ -2816,8 +3335,20 @@ window.WHATSAPPI_CONFIG = {
       case 'ct-walls': ctOpen('walls'); break;
       case 'ct-bubs': ctOpen('bubs'); break;
       case 'ct-reset': ctPick(null); break;
-      case 'attach': { var fi = document.querySelector('#media-in'); if (fi) { fi.value = ''; fi.click(); } break; }
-      case 'cam': { var ci2 = document.querySelector('#cam-in'); if (ci2) { ci2.value = ''; ci2.click(); } break; }
+      case 'attach': attachSheet(); break;
+      case 'at': atTile(val); break;
+      case 'at-media': closeSheets(); setTimeout(function () { openLightbox(val); }, 90); break;
+      case 'cam': camOpen(); break;
+      case 'cam-close': camClose(); break;
+      case 'cam-shot': camShot(); break;
+      case 'cam-rotate': camRotate(); break;
+      case 'cam-flash': camFlashToggle(); break;
+      case 'cam-gallery': camClose(); pickFromInput('media-in'); break;
+      case 'cam-media': camClose(); setTimeout(function () { openLightbox(val); }, 90); break;
+      case 'cam-mode': {
+        if (val === 'photo') break;
+        camClose(); setTimeout(function () { openScreen('soon', val === 'video' ? 'camvideo' : 'camnote'); }, 80); break;
+      }
       case 'emoji': emojiPanel(); break;
       case 'emoji-ins': { var inp2 = document.querySelector('#m-input'); if (inp2) { inp2.value += val; inp2.dispatchEvent(new Event('input')); inp2.focus(); } break; }
       case 'voice-play': voiceToggle(val); break;
@@ -2826,6 +3357,18 @@ window.WHATSAPPI_CONFIG = {
       case 'open-img': openLightbox(val); break;
       case 'lb-close': { document.querySelectorAll('.lightbox').forEach(function (x) { x.remove(); }); break; }
       case 'post-status': postStatusSheet(); break;
+      case 'st-menu': S.stMenu = (S.stMenu === val ? null : val); render(); break;
+      case 'st-menu-photos': {
+        S.stMenu = null; render();
+        setTimeout(function () { postStatusSheet(); setTimeout(function () { pickFromInput('st-gal-in'); }, 140); }, 90);
+        break;
+      }
+      case 'st-menu-text': {
+        S.stMenu = null; render();
+        setTimeout(function () { postStatusSheet(); setTimeout(function () { var t = document.getElementById('st-body'); if (t) t.focus(); }, 160); }, 90);
+        break;
+      }
+      case 'st-menu-privacy': S.stMenu = null; render(); openScreen('soon', 'stprivacy'); break;
       case 'st-cam': { var ci = document.getElementById('st-cam-in'); if (ci) { ci.value = ''; ci.click(); } break; }
       case 'st-gal': { var gi = document.getElementById('st-gal-in'); if (gi) { gi.value = ''; gi.click(); } break; }
       case 'st-prev-close': closePreview(); break;
@@ -2904,6 +3447,7 @@ window.WHATSAPPI_CONFIG = {
   window.addEventListener('error', function (e) { elog((e && e.message) || 'error'); });
   window.addEventListener('unhandledrejection', function (e) { elog('promise: ' + ((e && e.reason && (e.reason.message || e.reason)) || '?')); });
   function backTarget() {
+    if (document.getElementById('cam-screen')) return 'cam';
     if (document.getElementById('ct-screen')) return 'ct';
     if (S.viewer) return 'viewer';
     if (document.querySelector('.sheet.bottom')) return 'sheet';
@@ -2916,12 +3460,13 @@ window.WHATSAPPI_CONFIG = {
   function closeViewer() { stopViewerTicker(); S.viewer = null; render(); loadStories(); }
   function unwind() {
     var t = backTarget();
+    if (t === 'cam') { camClose(); return true; }
     if (t === 'ct') { ctCancel(); return true; }
     if (t === 'viewer') { closeViewer(); return true; }
     if (t === 'sheet') { closeSheets(); return true; }
     if (t === 'screen') { S.screen = (S.screen === 'settings') ? null : 'settings'; S.screenVal = null; render(); return true; }
     if (t === 'demo') { S.demo = null; render(); return true; }
-    if (t === 'chat') { S.chat = null; stopPolls(); startChatsPoll(); loadChats(); render(); return true; }
+    if (t === 'chat') { S.chat = null; S.chatSearch = null; S.ctMenuOpen = false; stopPolls(); startChatsPoll(); loadChats(); render(); return true; }
     if (t === 'tab') { S.tab = 'chats'; render(); return true; }
     return false;
   }
@@ -2958,7 +3503,11 @@ window.WHATSAPPI_CONFIG = {
 
   /* ---------- language ---------- */
   var EN = {
-    'تم':'Done','سمة الدردشة':'Chat theme','خلفية الشاشة':'Wallpaper','فقاعة الدردشة':'Bubble colour','الافتراضي':'Default',
+    'تم':'Done',
+    'الحالة':'Status','حالتي':'My status','اضغط لإضافة تحديث الحالة':'Click to add status update','التحديثات الأخيرة':'Recent updates',
+    'المشاهدة':'Viewed','صور وفيديوهات':'Photos & videos','نص':'Text','خصوصية الحالة':'Status privacy','اليوم':'Today',
+    'الموقع':'Location','جهة اتصال':'Contact','مستند':'Document','استطلاع رأي':'Poll','صور الذكاء الاصطناعي':'AI images',
+    'فيديو':'Video','صورة':'Photo','ملاحظة فيديو':'Video note','التقاط صورة':'Take photo','تبديل الكاميرا':'Switch camera','الفلاش':'Flash','إغلاق':'Close','سمة الدردشة':'Chat theme','خلفية الشاشة':'Wallpaper','فقاعة الدردشة':'Bubble colour','الافتراضي':'Default',
     'خلفيات':'Wallpapers','لون الفقاعات':'Bubble colours','مميزة':'Featured','الطبيعة':'Nature','خلفيات حية':'Live wallpapers','بسيطة':'Simple',
     'ليلي':'Night','نعناع':'Mint','بحر':'Sea','ورقي':'Paper','صحراء':'Desert','جبال':'Mountains','غابة':'Forest','غروب':'Sunset',
     'شفق':'Aurora','ثلاثية الأبعاد':'3D','فضاء':'Space','كثبان':'Dunes','ضباب':'Mist','نيون':'Neon','أمواج':'Waves','نجوم':'Stars','وهج':'Glow','أبيض':'White','رمادي':'Grey','أخضر':'Green','وردي':'Rose',
@@ -3011,7 +3560,9 @@ window.WHATSAPPI_CONFIG = {
     'مفيش محادثات لسه':'No chats yet','اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.':'Tap the green button and start a chat with anyone on WhatsAppi.',
     'محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.':'Demo chats for display, not real data. Start a real chat from the green button.',
     'تجريبي':'Demo','دي محادثة تجريبية. ابدأ شات حقيقي من الزرار الأخضر.':'This is a demo chat. Start a real chat from the green button.',
-    'ابدأ المحادثة':'Start the conversation','ابعت أول رسالة، وهيظهر هنا على طول.':'Send the first message and it shows up here.',
+    'ابدأ المحادثة':'Start the conversation','ابعت أول رسالة، وهيظهر هنا على طول.':'Send the first message and it shows up here.','الدردشات':'Chats','مجموعة جديدة':'New group','عرض جهة الاتصال':'View contact','بحث':'Search','وسائط وروابط ومستندات':'Media, links and docs','كتم الإشعارات':'Mute notifications','الرسائل ذاتية الاختفاء':'Disappearing messages','مكالمة فيديو':'Video call','مكالمة صوتية':'Voice call','بحث في المحادثة':'Search in chat','ابحث في المحادثة':'Search in chat','إغلاق البحث':'Close search','النتيجة السابقة':'Previous result','النتيجة اللي بعدها':'Next result',
+    'WhatsAppi على اللاب توب':'WhatsAppi on your laptop','اختار محادثة من القايمة عشان تفتحها هنا.':'Pick a chat from the list to open it here.',
+    'رسايلك بتتزامن مع الموبايل في نفس اللحظة.':'Your messages stay in sync with your phone.',
     'مفيش حد مسجل غيرك':'Nobody else is registered','لما حد يعمل حساب في WhatsAppi هيظهر هنا.':'When someone signs up for WhatsAppi they show up here.',
     'رسالة':'Message','متصل الآن':'online','آخر ظهور مش معروف':'last seen unknown',
     'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.':'Communities are still being built. Use normal chats until then.',
