@@ -964,7 +964,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-41"
+  version: "whatsappi-42"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1838,9 +1838,7 @@ window.WHATSAPPI_CONFIG = {
       '<input id="m-input" placeholder="رسالة" autocomplete="off"></div>' +
       '<button class="cb out" data-act="attach" aria-label="إرفاق">' + svg(IC.clip) + '</button>' +
       '<button class="cb out" data-act="cam" aria-label="كاميرا">' + svg(IC.camera) + '</button>' +
-      '<button class="send mic" data-act="mic" id="send-btn" aria-label="تسجيل صوتي">' + svg(IC.mic) + '</button>' +
-      '<div class="rec-bar" id="rec-bar" hidden><button class="rec-x" data-act="rec-cancel" aria-label="إلغاء">' + svg(IC.close, 'icon sm') + '</button>' +
-      '<span class="rec-dot"></span><span id="rec-t">0:00</span></div>' +
+      '<button class="send" data-act="send" id="send-btn" aria-label="إرسال" style="display:none">' + svg(IC.send) + '</button>' +
       '<input type="file" id="media-in" accept="image/*,video/*" hidden>' +
       '<input type="file" id="cam-in" accept="image/*" capture="environment" hidden>' +
       '</div></div>';
@@ -1907,27 +1905,18 @@ window.WHATSAPPI_CONFIG = {
     function syncSend() {
       if (!sb) return;
       var has = inp.value.trim().length > 0;
-      sb.setAttribute('data-act', has ? 'send' : 'mic');
-      sb.setAttribute('aria-label', has ? 'إرسال' : 'تسجيل صوتي');
-      sb.classList.toggle('mic', !has);
-      sb.innerHTML = has ? svg(IC.send) : svg(IC.mic);
+      /* voice notes are off until the recorder can be cancelled reliably:
+         no mic state, nothing to get stuck in */
+      sb.setAttribute('data-act', 'send');
+      sb.setAttribute('aria-label', 'إرسال');
+      sb.classList.remove('mic');
+      sb.innerHTML = svg(IC.send);
+      sb.style.display = has ? '' : 'none';
     }
     inp.addEventListener('input', syncSend);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendMsg(); } });
     syncSend();
-    if (sb) {
-      sb.addEventListener('pointerdown', function (e) {
-        if (sb.getAttribute('data-act') !== 'mic') return;
-        e.preventDefault(); startRec();
-      });
-      ['pointerup', 'pointercancel'].forEach(function (ev) {
-        sb.addEventListener(ev, function (e) {
-          if (!REC.mr) return;
-          e.preventDefault();
-          stopRec(ev === 'pointercancel');
-        });
-      });
-    }
+
   }
 
   /* ---------- voice notes ---------- */
@@ -2187,13 +2176,11 @@ window.WHATSAPPI_CONFIG = {
       case 'cam': { var ci2 = document.querySelector('#cam-in'); if (ci2) { ci2.value = ''; ci2.click(); } break; }
       case 'emoji': emojiPanel(); break;
       case 'emoji-ins': { var inp2 = document.querySelector('#m-input'); if (inp2) { inp2.value += val; inp2.dispatchEvent(new Event('input')); inp2.focus(); } break; }
-      case 'mic': startRec(); break;
       case 'voice-play': voiceToggle(val); break;
       case 'voice-speed': voiceSpeed(val); break;
       case 'to-bottom': scrollBottom(); break;
       case 'open-img': openLightbox(val); break;
       case 'lb-close': { document.querySelectorAll('.lightbox').forEach(function (x) { x.remove(); }); break; }
-      case 'rec-cancel': stopRec(true); break;
       case 'post-status': postStatusSheet(); break;
       case 'st-cam': { var ci = document.getElementById('st-cam-in'); if (ci) { ci.value = ''; ci.click(); } break; }
       case 'st-gal': { var gi = document.getElementById('st-gal-in'); if (gi) { gi.value = ''; gi.click(); } break; }
