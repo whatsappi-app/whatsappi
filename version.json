@@ -1,7 +1,7 @@
 {
- "versionCode": 35,
- "versionName": "3.14",
- "apk": "WhatsAppi-3.14.apk",
- "sha256": "3c804d586d658f8121b23494c47a186a2d13010e959422ce1d815020cdcf582c",
- "notes": "الإشعارات: تصحيح مفتاح Firebase، والتطبيق شغال عادي لو الإشعارات مش متاحة"
+ "versionCode": 36,
+ "versionName": "3.15",
+ "apk": "WhatsAppi-3.15.apk",
+ "sha256": "1dfc4d3675b88cbfda1a3a7242ca2a3707a10d2bd96b0fd898033c77c37ae320",
+ "notes": "الإشعارات: التطبيق بيسجل الجهاز للإشعارات وبيطلب الإذن على أندرويد 13+"
 }

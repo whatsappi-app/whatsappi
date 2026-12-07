@@ -1027,7 +1027,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-60"
+  version: "whatsappi-61"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1041,8 +1041,28 @@ window.WHATSAPPI_CONFIG = {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.14 (build 60)';
+  var APP_VER = '3.15 (build 61)';
   var API = CFG.url, ANON = CFG.anon;
+  /* push: hand the FCM token to the server once the user is signed in */
+  function pushRegister() {
+    try {
+      if (!window.WaPush || !S.token) return;
+      var st = null;
+      try { st = JSON.parse(window.WaPush.status()); } catch (e) { return; }
+      if (!st || !st.token || st.token.length < 20) return;
+      var last = null;
+      try { last = localStorage.getItem('wa_push_tok'); } catch (e) { }
+      if (last === st.token) return;
+      fetch(API + '/functions/v1/push-token', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + S.token, 'apikey': ANON },
+        body: JSON.stringify({ token: st.token, platform: 'android' })
+      }).then(function (r) {
+        if (r.ok) { try { localStorage.setItem('wa_push_tok', st.token); } catch (e) { } elog('push token registered'); }
+      }).catch(function () { });
+    } catch (e) { }
+  }
+  setInterval(pushRegister, 20000);
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
 
