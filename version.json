@@ -1,7 +1,7 @@
 {
- "versionCode": 21,
- "versionName": "3.0",
- "apk": "WhatsAppi-3.0.apk",
- "sha256": "47821f1d8bb1307b055b3075833c70261650889933d440c967019963c00c6b47",
- "notes": "تحديث التطبيق نفسه من جوه التطبيق"
+ "versionCode": 22,
+ "versionName": "3.1",
+ "apk": "WhatsAppi-3.1.apk",
+ "sha256": "31d54fa597c6e0ad9ed58f649e4ee9a88c25dba7930bd8030eeaf66fbaa3207d",
+ "notes": "فتح الشات اتصلح، الشاشة البيضا اتصلحت، وشيلنا أدوات التجربة"
 }
