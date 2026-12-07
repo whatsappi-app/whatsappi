@@ -1,0 +1,20 @@
+{
+  "id": "/whatsappi/",
+  "name": "WhatsAppi",
+  "short_name": "WhatsAppi",
+  "description": "WhatsAppi - chat with anyone registered, by phone number.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#25D366",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icons/wa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/wa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
