@@ -1012,7 +1012,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-53"
+  version: "whatsappi-54"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -2096,10 +2096,10 @@ window.WHATSAPPI_CONFIG = {
       if (!AC) return -1;
       var ac = new AC();
       var buf = await new Promise(function (res, rej) { ac.decodeAudioData(ab, res, rej); });
-      var ch = buf.getChannelData(0), peak = 0;
-      for (var i = 0; i < ch.length; i += 7) { var v = Math.abs(ch[i]); if (v > peak) peak = v; }
+      var ch = buf.getChannelData(0), sum = 0, n = 0;
+      for (var i = 0; i < ch.length; i += 7) { var v = ch[i]; sum += v * v; n++; }
       try { ac.close(); } catch (e) { }
-      return peak;
+      return n ? Math.sqrt(sum / n) : 0;
     } catch (e) { return -1; }
   }
   async function finishRec() {
@@ -2113,7 +2113,7 @@ window.WHATSAPPI_CONFIG = {
     if (dur < 0.7) { toast('التسجيل قصير جدًا'); return; }
     var blob = new Blob(chunks, { type: 'audio/webm' });
     var pk = await peakOf(blob);
-    if (pk >= 0 && pk < 0.004) { toast('التسجيل مافيهوش صوت، اسمح بالمايك للتطبيق وجرب تاني'); return; }
+    if (pk >= 0 && pk < 0.008) { toast('التسجيل مافيهوش صوت، اسمح بالمايك للتطبيق وجرب تاني'); return; }
     var file = new File([blob], 'voice.webm', { type: 'audio/webm' });
     if (!S.chat) return;
     toast('جاري إرسال التسجيل…');
