@@ -426,18 +426,18 @@ html[data-theme="dark"] .at-handle{background:#2C3D45}
 html[data-theme="dark"] .at-recent button{background:#16262E}
 
 /* ---------- status composer (full screen) ---------- */
-.stc{position:fixed;inset:0;z-index:240;display:block;color:#fff;overflow:hidden;transition:background .18s}
+.stc{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:240;display:block;color:#fff;overflow:hidden;transition:background .18s}
 .stc-x{position:absolute;top:calc(12px + var(--sat, env(safe-area-inset-top)));inset-inline-start:14px;width:42px;height:42px;
   border:0;border-radius:50%;background:rgba(0,0,0,.22);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:3}
 .stc-x svg{width:21px;height:21px}
-.stc-tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:96px 34px 150px;
-  font-size:40px;line-height:1.3;font-weight:400;text-align:center;color:#fff;outline:none;word-break:break-word}
+.stc-tx{position:absolute;top:50%;inset-inline:0;transform:translateY(-50%);padding:0 34px;min-height:52px;max-height:62vh;overflow-y:auto;
+  font-size:40px;line-height:1.3;font-weight:400;text-align:center;color:#fff;outline:none;word-break:break-word;cursor:text}
 .stc-tx:empty:before{content:attr(data-ph);opacity:.72}
 .stc-mv{position:absolute;inset:0;display:grid;place-items:center;background:#000}
 .stc-mv img,.stc-mv video{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .stc-mv[hidden],.stc-capwrap[hidden],.stc-mv img[hidden],.stc-mv video[hidden]{display:none}
-.stc-bar{position:absolute;inset-inline:0;bottom:0;display:flex;align-items:center;gap:12px;
-  padding:14px 16px calc(16px + var(--sab, env(safe-area-inset-bottom)));z-index:3}
+.stc-bar{position:absolute;inset-inline:0;bottom:0;display:flex;align-items:center;gap:12px;box-sizing:border-box;
+  padding:14px 16px calc(24px + var(--sab, env(safe-area-inset-bottom)));z-index:3}
 .stc-dots{display:flex;align-items:center;gap:10px;flex:1;overflow-x:auto;scrollbar-width:none}
 .stc-dots::-webkit-scrollbar{display:none}
 .stc-dot{width:26px;height:26px;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;padding:0}
@@ -1792,7 +1792,7 @@ window.WHATSAPPI_CONFIG = {
     var others = S.stories.filter(function (g) { return !g.mine; });
     var recent = others.filter(function (g) { return g.unseen; });
     var viewed = others.filter(function (g) { return !g.unseen; });
-    var card = '<div class="st-card" data-act="' + (mine ? 'open-status-mine' : 'post-status') + '">' +
+    var card = '<div class="st-card" ' + (mine ? 'data-act="open-status-mine"' : 'data-act="st-menu" data-v="add"') + '>' +
       '<span class="ring ' + (mine ? 'has' : 'add') + '">' + av(S.me || {}, 'md') + (mine ? '' : '<i class="plus-badge">+</i>') + '</span>' +
       '<div class="st-meta"><b>حالتي</b><small>' +
         (mine ? (mine.count + ' تحديث · ' + stWhen(mine.last_at)) : 'اضغط لإضافة تحديث الحالة') +
@@ -3435,7 +3435,7 @@ window.WHATSAPPI_CONFIG = {
       case 'to-bottom': scrollBottom(); break;
       case 'open-img': openLightbox(val); break;
       case 'lb-close': { document.querySelectorAll('.lightbox').forEach(function (x) { x.remove(); }); break; }
-      case 'post-status': postStatusSheet(); break;
+      case 'post-status': S.stMenu = 'add'; render(); break;
       case 'st-menu': S.stMenu = (S.stMenu === val ? null : val); render(); break;
       case 'st-menu-photos': {
         S.stMenu = null; render();
