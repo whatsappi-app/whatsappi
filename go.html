@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WhatsAppi</title>
+<meta name="theme-color" content="#0B7A63">
+<style>
+  html,body{margin:0;height:100%;background:#F2F6F3;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0B3A2E}
+  .w{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  .sp{width:44px;height:44px;border-radius:50%;border:4px solid #CFE9DA;border-top-color:#0FA958;animation:s .9s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .t{font-size:15px;font-weight:600}
+  .e{font-size:13px;color:#B23B3B;text-align:center;padding:0 24px;line-height:1.7}
+  a{color:#0FA958}
+</style>
+</head>
+<body>
+<div class="w"><div class="sp"></div><div class="t">جارٍ فتح WhatsAppi…</div><div class="e" id="e"></div></div>
+<script>
+(function(){
+  var FALLBACK = 'index.html';
+  function go(u){ location.replace(u); }
+  var done = false;
+  function fail(m){ if (done) return; done = true; document.getElementById('e').innerHTML = m; }
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'where.json?t=' + Date.now(), true);
+    x.timeout = 6000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      if (x.status >= 200 && x.status < 300) {
+        try {
+          var j = JSON.parse(x.responseText);
+          if (j && j.app) { done = true; go(j.app); return; }
+        } catch (e) {}
+      }
+      done = true; go(FALLBACK);
+    };
+    x.ontimeout = function(){ if (!done) { done = true; go(FALLBACK); } };
+    x.send();
+  } catch (e) { go(FALLBACK); }
+})();
+</script>
+</body>
+</html>

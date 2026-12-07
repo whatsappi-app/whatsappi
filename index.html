@@ -964,7 +964,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-33"
+  version: "whatsappi-34"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1526,7 +1526,7 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
   }
   function inviteScreen() {
     return subScreen('ادعُ صديقًا',
-      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>لينك WhatsAppi</b><small>https://naqza.github.io/whatsappi/</small></span></div></div>' +
+      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>لينك WhatsAppi</b><small>https://whatsappi-app.github.io/whatsappi/</small></span></div></div>' +
       '<button class="btn" data-act="set-invite-copy">انسخ اللينك</button>' +
       '<button class="btn ghost" data-act="set-invite-share">شارك اللينك</button>');
   }
@@ -2133,11 +2133,11 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
       }
       case 'set-logout': logout(); break;
       case 'set-invite-copy': {
-        try { await navigator.clipboard.writeText('https://naqza.github.io/whatsappi/'); toast('اتنسخ'); } catch (e) { toast('مش قادر أنسخ، اختار اللينك بصباعك'); }
+        try { await navigator.clipboard.writeText('https://whatsappi-app.github.io/whatsappi/'); toast('اتنسخ'); } catch (e) { toast('مش قادر أنسخ، اختار اللينك بصباعك'); }
         break;
       }
       case 'set-invite-share': {
-        if (navigator.share) { try { await navigator.share({ title: 'WhatsAppi', text: 'جرّب WhatsAppi', url: 'https://naqza.github.io/whatsappi/' }); } catch (e) { } }
+        if (navigator.share) { try { await navigator.share({ title: 'WhatsAppi', text: 'جرّب WhatsAppi', url: 'https://whatsappi-app.github.io/whatsappi/' }); } catch (e) { } }
         else toast('المشاركة مش متاحة هنا، انسخ اللينك');
         break;
       }
