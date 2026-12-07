@@ -1012,7 +1012,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-51"
+  version: "whatsappi-52"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1891,17 +1891,39 @@ window.WHATSAPPI_CONFIG = {
     return out;
   }
   function durText(sec) {
-    sec = Math.max(0, Math.round(sec || 0));
+    sec = Math.max(0, Math.floor(sec || 0));
     return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
   }
+  var VDUR = {};
   function voiceHtml(m) {
     var bars = barHeights(String(m.id)).map(function (h) { return '<b style="height:' + h + 'px"></b>'; }).join('');
-    var dur = (m.meta && m.meta.dur) ? durText(m.meta.dur) : '0:00';
+    var dsec = (m.meta && m.meta.dur) || VDUR[m.id] || 0;
+    var dur = dsec ? durText(dsec) : '0:00';
     return '<div class="voice" data-voice="' + esc(String(m.id)) + '" data-src="' + esc(m.media_path) + '">' +
       '<button class="pl" data-act="voice-play" data-v="' + esc(String(m.id)) + '" aria-label="تشغيل">' + svg(IC.play) + '</button>' +
       '<span class="wf">' + bars + '</span>' +
       '<span class="dur">' + dur + '</span>' +
       '<button class="spd" data-act="voice-speed" data-v="' + esc(String(m.id)) + '">1×</button></div>';
+  }
+  function fillVoiceDurs() {
+    var els = document.querySelectorAll('.voice[data-src]');
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        var id = el.getAttribute('data-voice'), src = el.getAttribute('data-src');
+        if (!id || !src || VDUR[id]) return;
+        var d = el.querySelector('.dur');
+        if (d && d.textContent !== '0:00') return;
+        var a = new Audio(); a.preload = 'metadata';
+        a.addEventListener('loadedmetadata', function () {
+          if (isFinite(a.duration) && a.duration > 0) {
+            VDUR[id] = a.duration;
+            var dd = el.querySelector('.dur');
+            if (dd && !el.classList.contains('playing')) dd.textContent = durText(a.duration);
+          }
+        });
+        a.src = src;
+      })(els[i]);
+    }
   }
   function renderMsgs() {
     var box = $('#msgs'); if (!box) return;
@@ -1932,6 +1954,7 @@ window.WHATSAPPI_CONFIG = {
       prevMine = mine;
     });
     box.innerHTML = html;
+    fillVoiceDurs();
     box.scrollTop = box.scrollHeight;
     wireMsgs();
   }
@@ -2071,7 +2094,7 @@ window.WHATSAPPI_CONFIG = {
     try {
       var url = await uploadMedia(file);
       var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'voice', p_body: null, p_media: url });
-      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعت');
+      VDUR[m.id] = dur; S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعت');
     } catch (e) { toast('التسجيل ماراحش، جرب تاني'); }
   }
 

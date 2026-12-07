@@ -1,7 +1,7 @@
 {
- "versionCode": 26,
- "versionName": "3.5",
- "apk": "WhatsAppi-3.5.apk",
- "sha256": "f26f30dfa1811d0fc6be0161c4a92339862aaee4501102d928949c33fc333889",
- "notes": "تنضيف: شيلنا سطر التشخيص من شاشة الدخول وسجل الأخطاء من الإعدادات"
+ "versionCode": 27,
+ "versionName": "3.6",
+ "apk": "WhatsAppi-3.6.apk",
+ "sha256": "659a800ee25df5d826f2ab35bf2136b4dd552cdb22006f8a3156cb4f59db7fd2",
+ "notes": "الرسايل الصوتية بقت بتعرض مدتها صح، والتشغيل شغال من نفس الفقاعة"
 }
