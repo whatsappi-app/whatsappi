@@ -1,7 +1,7 @@
 {
- "versionCode": 27,
- "versionName": "3.6",
- "apk": "WhatsAppi-3.6.apk",
- "sha256": "659a800ee25df5d826f2ab35bf2136b4dd552cdb22006f8a3156cb4f59db7fd2",
- "notes": "الرسايل الصوتية بقت بتعرض مدتها صح، والتشغيل شغال من نفس الفقاعة"
+ "versionCode": 28,
+ "versionName": "3.7",
+ "apk": "WhatsAppi-3.7.apk",
+ "sha256": "d157bceb5acdf20b940057afc7560f0910f44dcd00c0ed319ebcc6ee15c45cd6",
+ "notes": "اصلاح التسجيل الصوتي: المايك لازم يكون مسموح، والتسجيل الفاضي مش هيتبعت تاني"
 }

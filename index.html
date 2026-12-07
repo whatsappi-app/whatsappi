@@ -1012,7 +1012,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-52"
+  version: "whatsappi-53"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -2052,9 +2052,20 @@ window.WHATSAPPI_CONFIG = {
   }
   async function startRec() {
     if (REC.mr) return;
+    try {
+      if (window.WaNative && typeof WaNative.micGranted === 'function' && !WaNative.micGranted()) {
+        if (typeof WaNative.askMic === 'function') WaNative.askMic();
+        toast('اسمح بالمايك للتطبيق الأول وجرب تاني');
+        return;
+      }
+    } catch (e) { }
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast('تسجيل الصوت مش متاح على الجهاز ده'); return; }
     try {
-      REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      try {
+        REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } });
+      } catch (e2) {
+        REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
     } catch (e) { toast('المايك مش متاح، اسمح بالمايك من إعدادات الموبايل'); return; }
     try {
       var mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
@@ -2078,6 +2089,19 @@ window.WHATSAPPI_CONFIG = {
     REC.cancel = !!cancel;
     try { REC.mr.stop(); } catch (e) { }
   }
+  async function peakOf(blob) {
+    try {
+      var ab = await blob.arrayBuffer();
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return -1;
+      var ac = new AC();
+      var buf = await new Promise(function (res, rej) { ac.decodeAudioData(ab, res, rej); });
+      var ch = buf.getChannelData(0), peak = 0;
+      for (var i = 0; i < ch.length; i += 7) { var v = Math.abs(ch[i]); if (v > peak) peak = v; }
+      try { ac.close(); } catch (e) { }
+      return peak;
+    } catch (e) { return -1; }
+  }
   async function finishRec() {
     clearInterval(REC.timer); REC.timer = null;
     setRecUI(false);
@@ -2088,6 +2112,8 @@ window.WHATSAPPI_CONFIG = {
     if (REC.cancel || !chunks.length) { if (REC.cancel) toast('اتلغى التسجيل'); return; }
     if (dur < 0.7) { toast('التسجيل قصير جدًا'); return; }
     var blob = new Blob(chunks, { type: 'audio/webm' });
+    var pk = await peakOf(blob);
+    if (pk >= 0 && pk < 0.004) { toast('التسجيل مافيهوش صوت، اسمح بالمايك للتطبيق وجرب تاني'); return; }
     var file = new File([blob], 'voice.webm', { type: 'audio/webm' });
     if (!S.chat) return;
     toast('جاري إرسال التسجيل…');
