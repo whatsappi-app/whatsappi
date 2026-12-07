@@ -977,7 +977,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-47"
+  version: "whatsappi-48"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1851,9 +1851,9 @@ window.WHATSAPPI_CONFIG = {
       '<input id="m-input" placeholder="رسالة" autocomplete="off">' +
       '<div class="rec-in" id="rec-in" hidden><span class="rec-dot"></span><span id="rec-t">0:00</span><span class="rec-hint" id="rec-hint">اسحب للإلغاء</span></div>' +
       '<button class="cb" data-act="attach" aria-label="إرفاق">' + svg(IC.clip) + '</button>' +
-      '<button class="cb micb" id="mic-btn" type="button" aria-label="تسجيل صوتي">' + svg(IC.mic) + '</button>' +
+      '<button class="cb" data-act="cam" aria-label="كاميرا">' + svg(IC.camera) + '</button>' +
       '</div>' +
-      '<button class="send" data-act="send" id="send-btn" aria-label="إرسال" style="display:none">' + svg(IC.send) + '</button>' +
+      '<button class="send mic" data-act="mic" id="send-btn" aria-label="تسجيل صوتي">' + svg(IC.mic) + '</button>' +
       '<input type="file" id="media-in" accept="image/*,video/*" hidden>' +
       '<input type="file" id="cam-in" accept="image/*" capture="environment" hidden>' +
       '</div></div>';
@@ -1920,13 +1920,7 @@ window.WHATSAPPI_CONFIG = {
     var mb = $('#mic-btn');
     function syncSend() {
       if (!sb) return;
-      var has = inp.value.trim().length > 0;
-      sb.setAttribute('data-act', 'send');
-      sb.setAttribute('aria-label', 'إرسال');
-      sb.classList.remove('mic');
-      sb.innerHTML = svg(IC.send);
-      sb.style.display = has ? '' : 'none';
-      if (mb) mb.hidden = has || !!REC.mr;
+      setCircleMic(inp.value.trim().length === 0);
     }
     inp.addEventListener('input', syncSend);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendMsg(); } });
@@ -1938,6 +1932,17 @@ window.WHATSAPPI_CONFIG = {
   /* ---------- voice notes ---------- */
   var REC = { mr: null, chunks: [], started: 0, stream: null, timer: null, cancel: false };
   var MIC = { down: false, armed: false, x0: 0, hold: null };
+  function setCircleMic(on) {
+    var sb = document.getElementById('send-btn'); if (!sb) return;
+    if (on) {
+      sb.setAttribute('data-act', 'mic'); sb.setAttribute('aria-label', 'تسجيل صوتي');
+      sb.classList.add('mic'); sb.innerHTML = svg(IC.mic);
+    } else {
+      sb.setAttribute('data-act', 'send'); sb.setAttribute('aria-label', 'إرسال');
+      sb.classList.remove('mic'); sb.innerHTML = svg(IC.send);
+    }
+    sb.style.display = '';
+  }
   function setRecUI(on) {
     var comp = document.getElementById('composer'); if (!comp) return;
     comp.classList.toggle('recording', on);
@@ -1946,18 +1951,13 @@ window.WHATSAPPI_CONFIG = {
     var hint = document.getElementById('rec-hint'); if (hint) hint.textContent = 'اسحب للإلغاء';
     var em = comp.querySelector('[data-act="emoji"]'); if (em) em.hidden = on;
     var at = comp.querySelector('[data-act="attach"]'); if (at) at.hidden = on;
+    var cm = comp.querySelector('[data-act="cam"]'); if (cm) cm.hidden = on;
     var inp2 = document.getElementById('m-input'); if (inp2) inp2.hidden = on;
-    var mb2 = document.getElementById('mic-btn');
-    if (mb2) {
-      mb2.classList.toggle('rec', on);
-      mb2.hidden = on ? false : !!(inp2 && inp2.value.trim().length > 0);
-    }
     var sb2 = document.getElementById('send-btn');
-    if (sb2 && on) sb2.style.display = 'none';
-    if (!on) { var inp3 = document.getElementById('m-input'); var sb3 = document.getElementById('send-btn'); if (sb3 && inp3) sb3.style.display = inp3.value.trim().length ? '' : 'none'; }
+    if (sb2) { sb2.classList.toggle('rec', on); setCircleMic(!on); }
   }
   function wireMic() {
-    var mb = document.getElementById('mic-btn'); if (!mb) return;
+    var mb = document.getElementById('send-btn'); if (!mb) return;
     if (mb.__wired) return; mb.__wired = true;
     function pt(e) { return (e.touches && e.touches[0]) ? e.touches[0] : e; }
     function arm(on) {
@@ -1976,6 +1976,7 @@ window.WHATSAPPI_CONFIG = {
     }
     mb.addEventListener('pointerdown', function (e) {
       if (REC.mr) return;
+      if (mb.getAttribute('data-act') !== 'mic') return;
       e.preventDefault();
       MIC.down = true; MIC.armed = false;
       var p = pt(e); MIC.x0 = p.clientX;
@@ -2252,6 +2253,7 @@ window.WHATSAPPI_CONFIG = {
       case 'close-demo': uiBack(); break;
       case 'close-chat': uiBack(); break;
       case 'send': sendMsg(); break;
+      case 'mic': break;
       case 'attach': { var fi = document.querySelector('#media-in'); if (fi) { fi.value = ''; fi.click(); } break; }
       case 'cam': { var ci2 = document.querySelector('#cam-in'); if (ci2) { ci2.value = ''; ci2.click(); } break; }
       case 'emoji': emojiPanel(); break;
