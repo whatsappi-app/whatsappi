@@ -425,6 +425,31 @@ html[data-theme="dark"] .at-tl{color:#C9D8D0}
 html[data-theme="dark"] .at-handle{background:#2C3D45}
 html[data-theme="dark"] .at-recent button{background:#16262E}
 
+/* ---------- status composer (full screen) ---------- */
+.stc{position:fixed;inset:0;z-index:240;display:block;color:#fff;overflow:hidden;transition:background .18s}
+.stc-x{position:absolute;top:calc(12px + var(--sat, env(safe-area-inset-top)));inset-inline-start:14px;width:42px;height:42px;
+  border:0;border-radius:50%;background:rgba(0,0,0,.22);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:3}
+.stc-x svg{width:21px;height:21px}
+.stc-tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:96px 34px 150px;
+  font-size:40px;line-height:1.3;font-weight:400;text-align:center;color:#fff;outline:none;word-break:break-word}
+.stc-tx:empty:before{content:attr(data-ph);opacity:.72}
+.stc-mv{position:absolute;inset:0;display:grid;place-items:center;background:#000}
+.stc-mv img,.stc-mv video{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.stc-mv[hidden],.stc-capwrap[hidden],.stc-mv img[hidden],.stc-mv video[hidden]{display:none}
+.stc-bar{position:absolute;inset-inline:0;bottom:0;display:flex;align-items:center;gap:12px;
+  padding:14px 16px calc(16px + var(--sab, env(safe-area-inset-bottom)));z-index:3}
+.stc-dots{display:flex;align-items:center;gap:10px;flex:1;overflow-x:auto;scrollbar-width:none}
+.stc-dots::-webkit-scrollbar{display:none}
+.stc-dot{width:26px;height:26px;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;padding:0}
+.stc-dot.on{border-color:#fff;transform:scale(1.1)}
+.stc-capwrap{flex:1;display:flex}
+.stc-capwrap input{width:100%;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;
+  padding:11px 16px;font:inherit;font-size:15px;outline:none}
+.stc-capwrap input::placeholder{color:rgba(255,255,255,.75)}
+.stc-send{width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:0;background:#25D366;color:#fff;
+  display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 18px -8px rgba(37,211,102,.8)}
+.stc-send svg{width:22px;height:22px}
+html[dir="ltr"] .stc-send svg{transform:scaleX(-1)}
 /* ---------- camera screen ---------- */
 #cam-screen{position:fixed;inset:0;z-index:230;background:#000;color:#fff;overflow:hidden;display:block}
 #cam-screen .cam-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -1218,7 +1243,7 @@ window.WHATSAPPI_CONFIG = {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.19 (build 80) · الويب';
+  var APP_VER = '3.19 (build 82) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -2145,28 +2170,82 @@ window.WHATSAPPI_CONFIG = {
         '<span class="dr-m"><b>' + esc(r.name) + '</b><small>' + timeShort(new Date(r.viewed_at)) + '</small></span></div>';
     }).join('') : '<div class="dock-empty">لسه محدش شاف الحالة</div>';
   }
+  var ST_BG = ['#128C7E', '#1F6FB2', '#8E44AD', '#E67E22', '#2C3E50', '#C0392B'];
+  var STC = { bg: 0, file: null, kind: null };
   function postStatusSheet() {
-    var bgs = ['#128C7E', '#1F6FB2', '#8E44AD', '#E67E22', '#2C3E50', '#C0392B'];
-    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>حالة جديدة</h2><div class="spacer"></div></div>' +
-      '<div class="sheet-body">' +
-      '<div class="st-pick-row">' +
-        '<button class="st-pick" data-act="st-cam">' + svg(IC.camera, 'icon') + '<span>الكاميرا</span></button>' +
-        '<button class="st-pick" data-act="st-gal">' + svg(IC.image, 'icon') + '<span>المعرض</span></button>' +
+    var old = document.getElementById('stc'); if (old) old.remove();
+    STC = { bg: 0, file: null, kind: null };
+    var d = document.createElement('div');
+    d.className = 'stc'; d.id = 'stc';
+    d.style.background = ST_BG[0];
+    d.innerHTML =
+      '<button class="stc-x" data-act="stc-close" aria-label="إغلاق">' + svg(IC.close, 'icon') + '</button>' +
+      '<div class="stc-tx" id="stc-tx" contenteditable="true" spellcheck="false" data-ph="اكتب حالتك…"></div>' +
+      '<div class="stc-mv" id="stc-mv" hidden><img id="stc-img" alt=""><video id="stc-vid" muted playsinline hidden></video></div>' +
+      '<div class="stc-bar">' +
+        '<div class="stc-dots" id="stc-dots">' + ST_BG.map(function (c, i) {
+          return '<button class="stc-dot' + (i === 0 ? ' on' : '') + '" data-act="stc-bg" data-v="' + i + '" style="background:' + c + '" aria-label="لون"></button>';
+        }).join('') + '</div>' +
+        '<div class="stc-capwrap" id="stc-capwrap" hidden><input id="stc-cap" placeholder="أضف تعليقاً…" autocomplete="off"></div>' +
+        '<button class="stc-send" data-act="stc-send" aria-label="نشر الحالة">' + svg(IC.send, 'icon sm') + '</button>' +
       '</div>' +
-      '<div id="st-prev" class="story-card" style="background:' + bgs[0] + ';min-height:120px;margin-bottom:12px">اكتب حالتك…</div>' +
-      '<textarea id="st-body" rows="3" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit" placeholder="اكتب حاجة…"></textarea>' +
-      '<div class="story-bgs" id="st-bgs">' + bgs.map(function (c, i) { return '<button data-act="st-bg" data-v="' + i + '" style="background:' + c + '" class="' + (i === 0 ? 'on' : '') + '"></button>'; }).join('') + '</div>' +
-      '<button class="btn" data-act="st-post" style="margin-top:14px">نشر الحالة</button>' +
-      '<div class="fine" style="text-align:center;margin-top:10px;color:var(--muted);font-size:12px">صورة لحد ٥ ميجا · فيديو لحد ٣٠ ثانية و١٦ ميجا</div>' +
-      '</div>' +
-      '<input type="file" id="st-cam-in" accept="image/*,video/*" capture="environment" hidden>' +
-      '<input type="file" id="st-gal-in" accept="image/*,video/*" hidden>', 'sheet-status');
-    var ta = document.querySelector('#st-body');
-    if (ta) ta.addEventListener('input', function () { var pv = document.querySelector('#st-prev'); if (pv) pv.textContent = ta.value.trim() || 'اكتب حالتك…'; });
-    ['st-cam-in', 'st-gal-in'].forEach(function (id) {
-      var f = document.getElementById(id);
-      if (f) f.addEventListener('change', function () { if (f.files && f.files[0]) { stPreview(f.files[0]); f.value = ''; } });
+      '<input type="file" id="stc-in" accept="image/*,video/*" hidden>' +
+      '<input type="file" id="stc-cam" accept="image/*,video/*" capture="environment" hidden>';
+    document.body.appendChild(d);
+    localize(d);
+    var fi = d.querySelector('#stc-in'), ci = d.querySelector('#stc-cam');
+    if (fi) fi.addEventListener('change', function () { if (fi.files && fi.files[0]) stcPick(fi.files[0]); fi.value = ''; });
+    if (ci) ci.addEventListener('change', function () { if (ci.files && ci.files[0]) stcPick(ci.files[0]); ci.value = ''; });
+    setTimeout(function () { var t = document.getElementById('stc-tx'); if (t) t.focus(); }, 120);
+    navPush('sheet');
+  }
+  function stcBg(i) {
+    STC.bg = Number(i) || 0;
+    var d = document.getElementById('stc'); if (d) d.style.background = ST_BG[STC.bg];
+    document.querySelectorAll('#stc-dots .stc-dot').forEach(function (b, n) { b.classList.toggle('on', n === STC.bg); });
+  }
+  function stcPick(file) {
+    stCheck(file).then(function (r) {
+      if (!r.ok) { toast(r.msg); return; }
+      STC.file = file;
+      STC.kind = file.type.indexOf('video') === 0 ? 'video' : 'image';
+      var d = document.getElementById('stc'); if (d) d.style.background = '#000';
+      var mv = document.getElementById('stc-mv'), tx = document.getElementById('stc-tx');
+      var img = document.getElementById('stc-img'), vid = document.getElementById('stc-vid');
+      var cap = document.getElementById('stc-capwrap'), dots = document.getElementById('stc-dots');
+      var url = URL.createObjectURL(file);
+      if (STC.kind === 'video') { if (img) img.hidden = true; if (vid) { vid.hidden = false; vid.src = url; } }
+      else { if (vid) vid.hidden = true; if (img) { img.hidden = false; img.src = url; } }
+      if (mv) mv.hidden = false;
+      if (tx) tx.style.display = 'none';
+      if (cap) cap.hidden = false;
+      if (dots) dots.style.display = 'none';
+      setTimeout(function () { var c = document.getElementById('stc-cap'); if (c) c.focus(); }, 150);
     });
+  }
+  function stcClose() {
+    var d = document.getElementById('stc'); if (d) d.remove();
+    STC = { bg: 0, file: null, kind: null };
+  }
+  async function stcSend() {
+    var capEl = document.getElementById('stc-cap');
+    var cap = capEl ? capEl.value.trim() : '';
+    if (STC.file) {
+      toast('جاري الرفع…');
+      try {
+        var url = await uploadMedia(STC.file);
+        await api('story_post', { p_token: S.token, p_kind: STC.kind, p_body: (cap || null), p_bg: 0, p_media: url });
+        stcClose(); toast('اتنشرت'); loadStories(); if (S.tab === 'status') render();
+      } catch (e) { toast('الحالة منتشرتش، جرب تاني'); }
+      return;
+    }
+    var txEl = document.getElementById('stc-tx');
+    var body = txEl ? txEl.innerText.trim() : '';
+    if (!body) { toast('اكتب حاجة الأول'); return; }
+    try {
+      await api('story_post', { p_token: S.token, p_kind: 'text', p_body: body, p_bg: STC.bg, p_media: null });
+      stcClose(); toast('اتنشرت'); loadStories(); if (S.tab === 'status') render();
+    } catch (e) { toast('الحالة منتشرتش، جرب تاني'); }
   }
 
   function stCheck(file) {
@@ -3360,17 +3439,20 @@ window.WHATSAPPI_CONFIG = {
       case 'st-menu': S.stMenu = (S.stMenu === val ? null : val); render(); break;
       case 'st-menu-photos': {
         S.stMenu = null; render();
-        setTimeout(function () { postStatusSheet(); setTimeout(function () { pickFromInput('st-gal-in'); }, 140); }, 90);
+        setTimeout(function () { postStatusSheet(); setTimeout(function () { pickFromInput('stc-in'); }, 160); }, 90);
         break;
       }
       case 'st-menu-text': {
         S.stMenu = null; render();
-        setTimeout(function () { postStatusSheet(); setTimeout(function () { var t = document.getElementById('st-body'); if (t) t.focus(); }, 160); }, 90);
+        setTimeout(function () { postStatusSheet(); setTimeout(function () { var t = document.getElementById('stc-tx'); if (t) t.focus(); }, 180); }, 90);
         break;
       }
       case 'st-menu-privacy': S.stMenu = null; render(); openScreen('soon', 'stprivacy'); break;
-      case 'st-cam': { var ci = document.getElementById('st-cam-in'); if (ci) { ci.value = ''; ci.click(); } break; }
-      case 'st-gal': { var gi = document.getElementById('st-gal-in'); if (gi) { gi.value = ''; gi.click(); } break; }
+      case 'stc-close': stcClose(); break;
+      case 'stc-bg': stcBg(val); break;
+      case 'stc-send': stcSend(); break;
+      case 'st-cam': { var ci = document.getElementById('stc-cam'); if (ci) { ci.value = ''; ci.click(); } break; }
+      case 'st-gal': { var gi = document.getElementById('stc-in'); if (gi) { gi.value = ''; gi.click(); } break; }
       case 'st-prev-close': closePreview(); break;
       case 'st-prev-again': closePreview(); setTimeout(function () { var g2 = document.getElementById('st-gal-in'); if (g2) { g2.value = ''; g2.click(); } }, 120); break;
       case 'st-prev-send': {
@@ -3503,6 +3585,7 @@ window.WHATSAPPI_CONFIG = {
 
   /* ---------- language ---------- */
   var EN = {
+    'اكتب حالتك…':'Type your status…','أضف تعليقاً…':'Add a caption…',
     'تم':'Done',
     'الحالة':'Status','حالتي':'My status','اضغط لإضافة تحديث الحالة':'Click to add status update','التحديثات الأخيرة':'Recent updates',
     'المشاهدة':'Viewed','صور وفيديوهات':'Photos & videos','نص':'Text','خصوصية الحالة':'Status privacy','اليوم':'Today',
@@ -3619,8 +3702,8 @@ window.WHATSAPPI_CONFIG = {
         nodes.push(w.currentNode);
       }
       nodes.forEach(translateNode);
-      base.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function (el) {
-        ['placeholder', 'aria-label', 'title'].forEach(function (a) {
+      base.querySelectorAll('[placeholder],[aria-label],[title],[data-ph]').forEach(function (el) {
+        ['placeholder', 'aria-label', 'title', 'data-ph'].forEach(function (a) {
           var v = el.getAttribute(a); if (!v) return;
           var k = v.trim(); if (EN[k]) el.setAttribute(a, EN[k]);
         });
