@@ -961,7 +961,6 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 
 .build-tag{margin-top:10px;text-align:center;font-size:11px;color:#8AA197;letter-spacing:.3px}
 
-.diag{margin-top:6px;text-align:center;font-size:10.5px;color:#9BAEA5;direction:ltr;font-family:ui-monospace,monospace}
 
 </style>
 </head>
@@ -1004,26 +1003,6 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 })();
 </script>
 
-<script>
-(function(){
-  var touches = 0;
-  function refresh(x,y){
-    var d = document.getElementById('wa-diag');
-    if (!d) return;
-    var top = (typeof x === 'number') ? document.elementFromPoint(x,y) : null;
-    var f = document.getElementById('f-phone');
-    var topName = top ? (top.tagName + (top.id ? '#' + top.id : '')) : '—';
-    d.textContent = 'لمس: ' + touches + ' · native: ' + (window.__waNativeTouches || 0) + ' · رسم: ' + (window.__waAuthRenders || 0) + ' · ' + topName + ' · ' + (f ? 'field ok' : 'no field');
-  }
-  /* read-only diagnostic: never cancels a gesture and never rewrites hit-testing */
-  document.addEventListener('touchend', function(e){
-    var t = e.changedTouches && e.changedTouches[0];
-    touches++;
-    refresh(t ? t.clientX : null, t ? t.clientY : null);
-  }, true);
-  document.addEventListener('click', function(e){ refresh(e.clientX, e.clientY); }, true);
-})();
-</script>
 <script>window.addEventListener("error",function(e){var r=document.getElementById("root");if(r&&!r.innerHTML.trim()){r.innerHTML='<div style="padding:24px;font:14px/1.6 system-ui;color:#0B1F1A"><b>WhatsAppi</b><br>حصلت مشكلة في التحميل.<br><small style="color:#b00">'+(e.message||"")+'</small></div>';}});</script>
 <div id="toast" class="toast" hidden></div>
 <input type="file" id="avatar-in" accept="image/*" hidden>
@@ -1033,7 +1012,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-50"
+  version: "whatsappi-51"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1184,7 +1163,6 @@ window.WHATSAPPI_CONFIG = {
       '<button class="btn" id="auth-btn" data-act="auth-go">' + (signup ? 'اعمل حساب' : 'دخول') + '</button>' +
       '<div class="fine">' + (signup ? 'بتسجل برقم موبايلك وكلمة سر، وكل حد مسجل في WhatsAppi تقدر تعمل معاه شات.' : 'لو معندكش حساب، اضغط حساب جديد فوق.') + '</div>' +
       '<div class="build-tag">build ' + esc(String(BUILD_ID || '').replace('whatsappi-', '')) + '</div>' +
-      '<div class="diag" id="wa-diag">لمس: 0 · —</div>' +
       '</div></div>';
   }
   function normPhone(v) {
@@ -1422,17 +1400,7 @@ window.WHATSAPPI_CONFIG = {
       '<input id="home-q" placeholder="ابحث" value="' + esc(S.q || '') + '" autocomplete="off"></div>' + chips +
       '<div class="chat-list" id="chat-list">' + rows + '</div></div>';
   }
-  function wireLongPress() {
-    document.querySelectorAll('.wordmark').forEach(function (el) {
-      if (el._lp) return; el._lp = true;
-      var t = null;
-      function start() { t = setTimeout(function () { elog('log opened'); showLog(); }, 700); }
-      function stop() { if (t) { clearTimeout(t); t = null; } }
-      el.addEventListener('touchstart', start); el.addEventListener('touchend', stop);
-      el.addEventListener('touchmove', stop); el.addEventListener('mousedown', start);
-      el.addEventListener('mouseup', stop); el.addEventListener('mouseleave', stop);
-    });
-  }
+  function wireLongPress() { return; }
   function wireHome() {
     var inp = document.getElementById('home-q');
     if (!inp) return;
@@ -2450,7 +2418,6 @@ window.WHATSAPPI_CONFIG = {
     sheet('<div class="sheet-body" style="padding-top:8px">' +
       '<button class="set-row" data-act="new-chat"><span class="tx"><b>محادثة جديدة</b></span></button>' +
       '<button class="set-row" data-act="go-settings"><span class="tx"><b>الإعدادات</b></span></button>' +
-      '<button class="set-row" data-act="show-log"><span class="tx"><b>سجل الأخطاء</b><small style="display:block;color:#6C8279;font-size:12px">لو حصلت مشكلة ابعتلنا ده</small></span></button>' +
       '<button class="set-row" data-act="sheet-close"><span class="tx"><b>إلغاء</b></span></button></div>', 'sheet-menu');
   }
 
@@ -2475,7 +2442,6 @@ window.WHATSAPPI_CONFIG = {
       case 'tab-camera': postStatusSheet(); setTimeout(function () { var c2 = document.getElementById('st-cam-in'); if (c2) { c2.value = ''; c2.click(); } }, 250); break;
       case 'home-filter': S.filter = val; render(); break;
       case 'main-menu': mainMenu(); break;
-      case 'show-log': closeSheets(); setTimeout(showLog, 120); break;
       case 'sheet-close': uiBack(); break;
       case 'new-chat': closeSheets(); newChat(); break;
       case 'go-settings': S.screen = 'settings'; closeSheets(); openScreen('settings'); break;
@@ -2666,7 +2632,6 @@ window.WHATSAPPI_CONFIG = {
   function closeViewer() { stopViewerTicker(); S.viewer = null; render(); loadStories(); }
   function unwind() {
     var t = backTarget();
-    elog('back press -> ' + (t ? 'closing ' + t : 'nothing to close (root)'));
     if (t === 'ct') { ctCancel(); return true; }
     if (t === 'viewer') { closeViewer(); return true; }
     if (t === 'sheet') { closeSheets(); return true; }
@@ -2698,12 +2663,6 @@ window.WHATSAPPI_CONFIG = {
       if (window.WaNative && WaNative.setCanExit) WaNative.setCanExit(!t && !hist);
     } catch (e) { }
   }
-  function showLog() {
-    var txt = ELOG.length ? ELOG.join('\n') : 'مفيش أخطاء مسجلة.';
-    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>سجل الأخطاء</h2><div class="spacer"></div></div>' +
-      '<div class="sheet-body"><pre style="white-space:pre-wrap;font-size:12px;line-height:1.6;direction:ltr;text-align:left">' + esc(txt) + '</pre></div>', 'sheet-log');
-  }
-
   setTimeout(function () {
     if (typeof window.__waBack !== 'function') {
       elog('bridge missing');
@@ -2862,7 +2821,7 @@ window.WHATSAPPI_CONFIG = {
       try { if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }); } catch (e) { }
       location.replace(location.pathname + '?wd=' + Date.now());
     } else {
-      fatal('التطبيق مش قادر يفتح. اقفل التطبيق وافتحه تاني، ولو المشكلة كملت ابعتلنا سجل الأخطاء من القائمة.');
+      fatal('التطبيق مش قادر يفتح. اقفل التطبيق وافتحه تاني، ولو المشكلة كملت اقفل التطبيق وافتحه تاني.');
     }
   }, 6000);
 
