@@ -3545,7 +3545,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.22 (build 97) · الويب';
+  var APP_VER = '3.23 (build 98) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -3577,6 +3577,7 @@ var qrcode = function() {
   }
   setInterval(pushRegister, 20000);
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
+  S.reply = null; S.fwd = null;
 
 
   var DEMO = [
@@ -4308,8 +4309,12 @@ var qrcode = function() {
     var inp = $('#m-input'); if (!inp || !S.chat) return;
     var body = inp.value.trim(); if (!body) return;
     inp.value = ''; inp.style.height = '';
+    var sendArgs = { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'text', p_body: body };
+    if (S.reply) sendArgs.p_meta = { re: { id: S.reply.id, n: S.reply.n, t: S.reply.t } };
     try {
-      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'text', p_body: body });
+      var m = await api('send', sendArgs);
+      S.reply = null;
+      var slot = document.getElementById('reply-slot'); if (slot) slot.innerHTML = '';
       S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats();
     } catch (e) { toast('الرسالة مابعتتش، جرب تاني'); inp.value = body; }
   }
@@ -5048,7 +5053,7 @@ var qrcode = function() {
     return '<div class="chat"><div class="ct-par" id="ct-par" hidden></div>' + head +
       '<div class="msgs wall" id="msgs"></div>' +
       '<button class="to-bottom" data-act="to-bottom" aria-label="آخر الرسائل" hidden>' + svg(IC.down, 'icon sm') + '</button>' +
-      '<div class="composer" id="composer">' +
+      '<div class="composer" id="composer">' + replyBarHtml() +
       '<div class="pill"><button class="cb" data-act="emoji" aria-label="إيموجي">' + svg(IC.smile) + '</button>' +
       '<input id="m-input" placeholder="رسالة" autocomplete="off">' +
       '<div class="rec-in" id="rec-in" hidden><span class="rec-dot"></span><span id="rec-t">0:00</span><span class="rec-hint" id="rec-hint">اسحب للإلغاء</span></div>' +
@@ -5135,11 +5140,82 @@ var qrcode = function() {
     S.chatSearch.idx = (S.chatSearch.idx + dir + n) % n;
     applySearchHighlight();
   }
+  /* ---------- message actions: reply, copy, forward, star, delete for me, info ---------- */
+  function prefAll(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+  function prefSet(k, id, on) { var a = prefAll(k); if (on) a[String(id)] = 1; else delete a[String(id)]; try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { } }
+  function isStar(id) { return !!prefAll('wa_star')[String(id)]; }
+  function isHid(id) { return !!prefAll('wa_hid')[String(id)]; }
+  function msgById(id) { var l = S.msgs || []; for (var i = 0; i < l.length; i++) { if (String(l[i].id) === String(id)) return l[i]; } return null; }
+  function msgSnip(m) {
+    if (!m) return '';
+    if (m.deleted_at) return t2('رسالة محذوفة', 'Deleted message');
+    if (m.body) return m.body;
+    if (m.kind === 'image') return t2('صورة', 'Photo');
+    if (m.kind === 'video') return t2('فيديو', 'Video');
+    if (m.kind === 'voice') return t2('رسالة صوتية', 'Voice message');
+    return t2('رسالة', 'Message');
+  }
+  function replyBarHtml() {
+    var r = S.reply;
+    if (!r) return '<div id="reply-slot"></div>';
+    return '<div id="reply-slot"><div class="replybar">' +
+      '<div class="rb-t"><b>' + esc(r.n || '') + '</b><span>' + esc(r.t || '') + '</span></div>' +
+      '<button class="rb-x" data-act="reply-cancel" aria-label="' + esc(t2('إلغاء الرد', 'Cancel reply')) + '">' + svg(IC.close, 'icon sm') + '</button>' +
+      '</div></div>';
+  }
+  function openMsgSheet(id) {
+    var m = msgById(id); if (!m) return;
+    var hasTxt = !!(m.body && !m.deleted_at);
+    var rows = '';
+    if (!m.deleted_at) rows += '<button class="set-row" data-act="msg-reply" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('رد', 'Reply') + '</b></span></button>';
+    if (hasTxt) rows += '<button class="set-row" data-act="msg-copy" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('نسخ', 'Copy') + '</b></span></button>';
+    if (hasTxt) rows += '<button class="set-row" data-act="msg-fwd" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('إعادة توجيه', 'Forward') + '</b></span></button>';
+    rows += '<button class="set-row" data-act="msg-star" data-v="' + esc(id) + '"><span class="tx"><b>' + (isStar(id) ? t2('شيل النجمة', 'Remove star') : t2('نجمة', 'Star')) + '</b></span></button>';
+    rows += '<button class="set-row" data-act="msg-info" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('معلومات', 'Info') + '</b></span></button>';
+    rows += '<button class="set-row" data-act="msg-hide" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('حذف من عندي', 'Delete for me') + '</b></span></button>';
+    sheet('<div class="sheet-body" style="padding-top:8px">' + rows +
+      '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button></div>', 'sheet-msg');
+  }
+  function msgInfo(m) {
+    var mine = m.sender_id === (S.me && S.me.id);
+    var when = m.created_at ? new Date(m.created_at) : null;
+    var kind = m.kind === 'image' ? t2('صورة', 'Photo') : m.kind === 'video' ? t2('فيديو', 'Video') : m.kind === 'voice' ? t2('رسالة صوتية', 'Voice message') : t2('نص', 'Text');
+    var lines = '<div class="info-lines"><div><b>' + t2('النوع', 'Type') + ': </b>' + kind + '</div>';
+    if (when && !isNaN(when)) lines += '<div><b>' + t2('اتبعتت', 'Sent') + ': </b>' + dayLabel(when) + ' ' + timeShort(when) + '</div>';
+    if (mine && !m.deleted_at) lines += '<div><b>' + t2('الحالة', 'Status') + ': </b>' + (m.other_read ? t2('اتقرت', 'Read') : t2('اتسلمت', 'Delivered')) + '</div>';
+    if (m.edited_at) lines += '<div><b>' + t2('اتعدلت', 'Edited') + ': </b>' + dayLabel(new Date(m.edited_at)) + '</div>';
+    if (m.meta && m.meta.re) lines += '<div><b>' + t2('رد على', 'Replying to') + ': </b>' + esc(m.meta.re.n || '') + ' - ' + esc(m.meta.re.t || '') + '</div>';
+    if (isStar(m.id)) lines += '<div><b>' + t2('مميزة', 'Starred') + '</b></div>';
+    lines += '</div>';
+    sheet('<div class="sheet-head"><h2>' + t2('معلومات الرسالة', 'Message info') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body">' + lines + '</div>' +
+      '<div class="sheet-body" style="padding-top:0"><button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('تمام', 'OK') + '</b></span></button></div>', 'sheet-msginfo');
+  }
+  function fwdPick(body) {
+    S.fwd = body;
+    var rows = (S.chats || []).map(function (c) {
+      return '<button class="chat-row" data-act="fwd-send" data-v="' + esc(c.chat_id) + '">' + av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div></div><div class="l2"><div class="last">' + esc((c.last_body || '').slice(0, 40)) + '</div></div></div></button>';
+    }).join('');
+    if (!rows) rows = '<div class="empty"><b>' + t2('مفيش محادثات', 'No chats yet') + '</b>' + t2('ابدأ محادثة الأول.', 'Start a chat first.') + '</div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('إعادة توجيه إلى', 'Forward to') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>', 'sheet-fwd');
+  }
+  async function loadContactPhone(row) {
+    if (!row || row.other_phone || !S.token || !row.other_id) return;
+    try {
+      var list = (await api('people', { p_token: S.token })) || [];
+      for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(row.other_id)) { row.other_phone = list[i].phone; break; } }
+      if (S.screen === 'contact') render();
+    } catch (e) { }
+  }
+
   function renderMsgs() {
     var box = $('#msgs'); if (!box) return;
     if (!S.msgs.length) { box.innerHTML = '<div class="empty" style="margin:auto"><b>ابدأ المحادثة</b>ابعت أول رسالة، وهيظهر هنا على طول.</div>'; return; }
     var html = '', lastDay = '', prevMine = null, prevSender = null;
-    S.msgs.forEach(function (m, idx) {
+    var list = S.msgs.filter(function (m0) { return m0 && !isHid(m0.id); });
+    list.forEach(function (m, idx) {
       var d = new Date(m.created_at), dl = d.toDateString();
       var newDay = dl !== lastDay;
       if (dl !== lastDay) { html += '<div class="daysep"><span>' + dayLabel(d) + '</span></div>'; lastDay = dl; prevMine = null; }
@@ -5147,10 +5223,12 @@ var qrcode = function() {
       var mine = m.sender_id === (S.me && S.me.id);
       var isGrp = !!(S.chat && S.chat.kind === 'group');
       var sameAsPrev = prevSender === m.sender_id && !newDay;
-      var next = S.msgs[idx + 1];
+      var next = list[idx + 1];
       var nextMine = next ? (next.sender_id === (S.me && S.me.id)) : null;
       var nextDay = next ? (new Date(next.created_at).toDateString() !== dl) : true;
       var tail = !(next && nextMine === mine && !nextDay);
+      var re = (m.meta && m.meta.re) || null;
+      var quote = (re && !m.deleted_at) ? '<div class="qte"><b>' + esc(re.n || '') + '</b><span>' + esc(re.t || '') + '</span></div>' : '';
       var txt = m.deleted_at ? 'تم حذف هذه الرسالة' : (m.body || '');
       var media = '', hasMedia = false;
       if (!m.deleted_at && m.media_path) {
@@ -5160,13 +5238,13 @@ var qrcode = function() {
         else if (m.kind === 'voice') media = voiceHtml(m);
       }
       var cls = 'bub ' + (mine ? 'out' : 'in') + (tail ? ' tail' : '') + (hasMedia ? ' media' : '');
-      var foot = '<div class="foot">' + (m.edited_at ? '<span class="ed">تم التعديل</span>' : '') +
+      var foot = '<div class="foot">' + (isStar(m.id) ? '<span class="starm">★</span>' : '') + (m.edited_at ? '<span class="ed">تم التعديل</span>' : '') +
         '<span class="tm">' + timeShort(d) + '</span>' +
         (mine ? '<span class="tick' + (m.other_read ? ' read' : '') + '">' + svg(IC.tick2, 'tick') + '</span>' : '') + '</div>';
       var sname = (isGrp && !mine && !m.deleted_at && m.sender_name && !sameAsPrev)
         ? '<div class="sname" style="color:hsl(' + (m.sender_hue == null ? 150 : m.sender_hue) + ',52%,40%)">' + esc(m.sender_name) + '</div>' : '';
       if (isGrp && !mine && sname) cls += ' gname';
-      html += '<div class="' + cls + '" data-mid="' + esc(String(m.id)) + '">' + sname + media +
+      html += '<div class="' + cls + '" data-mid="' + esc(String(m.id)) + '">' + sname + quote + media +
         (txt ? '<div class="txt">' + esc(txt) + '</div>' : '') + foot + '</div>';
       prevMine = mine; prevSender = m.sender_id;
     });
@@ -5720,6 +5798,27 @@ var qrcode = function() {
       var btn = document.querySelector('.to-bottom'); if (btn) btn.hidden = !far;
     };
     box.onscroll();
+    /* long-press (or right-click) a bubble to open its actions */
+    var lp = null, sx = 0, sy = 0;
+    function clearLp() { if (lp) { clearTimeout(lp); lp = null; } }
+    box.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest ? e.target.closest('.bub[data-mid]') : null;
+      if (!b || e.button > 0) return;
+      sx = e.clientX; sy = e.clientY;
+      clearLp();
+      lp = setTimeout(function () { lp = null; try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) { } openMsgSheet(b.getAttribute('data-mid')); }, 460);
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!lp) return;
+      if (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12) clearLp();
+    });
+    box.addEventListener('pointerup', clearLp);
+    box.addEventListener('pointercancel', clearLp);
+    box.addEventListener('contextmenu', function (e) {
+      var b = e.target.closest ? e.target.closest('.bub[data-mid]') : null;
+      if (!b) return;
+      e.preventDefault(); clearLp(); openMsgSheet(b.getAttribute('data-mid'));
+    });
   }
 
   /* ---------- attach sheet ---------- */
@@ -6056,7 +6155,41 @@ var qrcode = function() {
       case 'set-qr': openScreen('qr'); break;
       case 'set-soon': openScreen('soon', val); break;
       case 'set-devices': openScreen('devices'); loadDevices(); break;
-      case 'contact-info': S.contactRow = S.chat || null; openScreen('contact'); break;
+      case 'msg-reply': {
+        var mr = msgById(val); closeSheets(); if (!mr) break;
+        var mineR = mr.sender_id === (S.me && S.me.id);
+        S.reply = { id: mr.id, n: mineR ? t2('أنت', 'You') : ((S.chat && S.chat.other_name) || ''), t: msgSnip(mr) };
+        render();
+        var ri = document.getElementById('m-input'); if (ri) ri.focus();
+        break;
+      }
+      case 'reply-cancel': S.reply = null; render(); break;
+      case 'msg-copy': {
+        var mc = msgById(val); closeSheets();
+        if (!mc || !mc.body) { toast(t2('الرسالة دي ملهاش نص يتنسخ', 'This message has no text to copy')); break; }
+        try { await navigator.clipboard.writeText(mc.body); toast(t2('اتنسخت', 'Copied')); }
+        catch (e3) { toast(t2('مش قادر أنسخ هنا', 'Could not copy here')); }
+        break;
+      }
+      case 'msg-star': {
+        prefSet('wa_star', val, !isStar(val)); closeSheets(); renderMsgs();
+        toast(isStar(val) ? t2('اتحفظت في المميزة', 'Starred') : t2('اتشالت النجمة', 'Star removed'));
+        break;
+      }
+      case 'msg-hide': { prefSet('wa_hid', val, true); closeSheets(); renderMsgs(); toast(t2('اتشالت من عندك', 'Deleted for you')); break; }
+      case 'msg-info': { var mi = msgById(val); closeSheets(); if (mi) msgInfo(mi); break; }
+      case 'msg-fwd': {
+        var mf = msgById(val); closeSheets();
+        if (mf && mf.body) fwdPick(mf.body); else toast(t2('إعادة التوجيه للنصوص بس دلوقتي', 'Forwarding works for text for now'));
+        break;
+      }
+      case 'fwd-send': {
+        if (!S.fwd) break;
+        try { await api('send', { p_token: S.token, p_chat: val, p_kind: 'text', p_body: S.fwd }); S.fwd = null; closeSheets(); toast(t2('اتبعتت', 'Sent')); loadChats(); }
+        catch (e4) { toast(t2('مابعتتش، جرب تاني', 'Not sent, try again')); }
+        break;
+      }
+      case 'contact-info': S.contactRow = S.chat || null; openScreen('contact'); loadContactPhone(S.contactRow); break;
       case 'photo-view': S.photoView = val; render(); break;
       case 'pv-close': S.photoView = null; render(); break;
       case 'pv-none': break;
@@ -6511,7 +6644,7 @@ var qrcode = function() {
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '33';
+      var KEY = 'wa_reset_v', CUR = '34';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
@@ -6705,17 +6838,24 @@ if ("serviceWorker" in navigator) {
 [data-theme="dark"] .dev-warn{border-color:#0b141a;}
 [data-theme="dark"] .dev-sheet{background:#111b21;}
 [data-theme="dark"] .dev-act.danger{color:#ff6b6b;}
-.pv-ovl{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:22px;animation:pvIn .16s ease-out}
+.pv-ovl{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 22px calc(26px + var(--sab, env(safe-area-inset-bottom)));animation:pvIn .16s ease-out}
 @keyframes pvIn{from{opacity:0}to{opacity:1}}
-.pv-card{width:min(86vw,400px);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.pv-photo{position:relative;background:#0f1512;aspect-ratio:1/1}
+.pv-card{width:min(92vw,440px);display:flex;flex-direction:column;gap:20px}
+.pv-photo{position:relative;background:#0f1512;aspect-ratio:1/1;border-radius:18px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.7)}
 .pv-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .pv-ini{display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:62px;font-weight:800}
-.pv-name{position:absolute;top:0;left:0;right:0;padding:16px 18px;text-align:center;color:#fff;font-weight:800;font-size:20px;text-shadow:0 2px 10px rgba(0,0,0,.8);background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0))}
-.pv-bar{direction:ltr;display:flex;align-items:center;justify-content:space-around;padding:12px 16px;background:#fff}
-.pv-btn{width:50px;height:50px;border-radius:50%;border:1px solid #dbe6e0;background:#fff;color:#128C7E;display:grid;place-items:center;cursor:pointer}
-.pv-btn svg{width:24px;height:24px}
-.pv-btn:active{background:#E9F5EF}
+.pv-name{position:absolute;top:0;left:0;right:0;padding:16px 18px;text-align:center;color:#fff;font-weight:700;font-size:19px;text-shadow:0 2px 10px rgba(0,0,0,.85);background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0))}
+.pv-bar{direction:ltr;display:flex;align-items:center;justify-content:center;gap:28px;padding:0;background:transparent}
+.pv-btn{width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.pv-btn svg{width:24px;height:24px;fill:currentColor}
+.pv-btn:active{background:rgba(255,255,255,.3)}
+.bub .qte{margin:2px 0 5px;padding:5px 9px;border-inline-start:3px solid var(--g1);background:rgba(11,31,26,.07);border-radius:8px;display:flex;flex-direction:column;gap:2px;max-width:100%}
+.bub .qte b{font-size:11.5px;color:var(--g1);font-weight:700}
+.bub .qte span{font-size:12.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="dark"] .bub .qte{background:rgba(255,255,255,.09)}
+.bub .foot .starm{color:#E5A50A;font-size:11.5px;margin-inline-end:4px}
+.composer{flex-wrap:wrap}
+#reply-slot{flex:0 0 100%;order:-1}
 .av[data-act]{cursor:pointer}
 </style>
 </body>
