@@ -960,12 +960,11 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 <input type="file" id="avatar-in" accept="image/*" hidden>
 <input type="file" id="status-in" accept="image/*,video/*" hidden>
 <input type="file" id="status-cam" accept="image/*,video/*" capture="environment" hidden>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-38"
+  version: "whatsappi-41"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -975,6 +974,9 @@ window.WHATSAPPI_CONFIG = {
 
 (function () {
   'use strict';
+
+  /* the wrapper logs through this; without it every native message vanished */
+  window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
   var APP_VER = '1.9 (build 33)';
   var API = CFG.url, ANON = CFG.anon;
@@ -1170,6 +1172,7 @@ window.WHATSAPPI_CONFIG = {
   async function loadChats() {
     if (!S.token) return;
     try { S.chats = (await api('my_chats', { p_token: S.token })) || []; } catch (e) { S.chats = []; }
+    S.chatsLoaded = true;
     if (!S.chat) render();
   }
   function startChatsPoll() { stopChatsPoll(); S.chatsPoll = setInterval(function () { if (!S.chat) loadChats(); }, 8000); }
@@ -1183,6 +1186,7 @@ window.WHATSAPPI_CONFIG = {
   }
   async function openChat(row) {
     S.chat = row; S.msgs = []; S.lastAt = null; render();
+    if (row && row.demo) { loadMsgs(); return; }
     await loadMsgs();
     if (S.chat) api('mark_read', { p_token: S.token, p_chat: row.chat_id }).catch(function () { });
     if (S.poll) clearInterval(S.poll);
@@ -1196,6 +1200,16 @@ window.WHATSAPPI_CONFIG = {
   }
   async function loadMsgs() {
     if (!S.chat) return;
+    if (S.chat.demo) {
+      var dd = new Date(), day = dd.toISOString().slice(0, 10);
+      S.msgs = (S.chat.demo.msgs || []).map(function (m, k) {
+        var t = /^\d{1,2}:\d{2}$/.test(m[2] || '') ? (day + 'T' + (m[2].length === 4 ? '0' + m[2] : m[2]) + ':00') : dd.toISOString();
+        return { id: 'dm-' + k, sender_id: m[0] === 'out' ? (S.me && S.me.id) : 'demo-other', body: m[1], kind: 'text', created_at: t, other_read: true };
+      });
+      S.lastAt = null;
+      renderMsgs();
+      return;
+    }
     try {
       var list = await api('messages', { p_token: S.token, p_chat: S.chat.chat_id }) || [];
       S.msgs = list; S.lastAt = list.length ? list[list.length - 1].created_at : null;
@@ -1254,7 +1268,6 @@ window.WHATSAPPI_CONFIG = {
     }
     if (S.viewer) { root.innerHTML = shell(); renderViewer(); localize(root); return; }
     if (S.screen) { root.innerHTML = screenHtml(); localize(root); return; }
-    if (S.demo) { root.innerHTML = demoChatScreen(S.demo); localize(root); return; }
     if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); localize(root); return; }
     root.innerHTML = shell();
     if (S.tab === 'chats' && !S.screen) wireHome();
@@ -1300,7 +1313,7 @@ window.WHATSAPPI_CONFIG = {
     var q = (S.q || '').trim().toLowerCase();
     var filter = S.filter || 'all';
     var realUnread = (S.chats || []).reduce(function (n, c) { return n + (Number(c.unread) || 0); }, 0);
-    var demo = !S.chats.length && CFG.demo !== false;
+    var demo = !S.token && CFG.demo !== false;
     var rows = '';
     if (demo) {
       rows = '<div class="demo-note">محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.</div>' +
@@ -1312,6 +1325,9 @@ window.WHATSAPPI_CONFIG = {
             '<div class="l2"><div class="last">' + esc(d.last) + '</div>' + (d.unread ? '<i class="unread">' + d.unread + '</i>' : '') + '</div></div>' +
             '<span class="demo-tag">تجريبي</span></div>';
         }).join('');
+    } else if (!S.chats.length && !S.chatsLoaded) {
+      rows = '<div class="chat-row skel"><div class="av md"></div><div class="meta"><div class="l1"><div class="name">…</div></div><div class="l2"><div class="last">بنجيب المحادثات…</div></div></div></div>' +
+        '<div class="chat-row skel"><div class="av md"></div><div class="meta"><div class="l1"><div class="name">…</div></div></div><div class="l2"><div class="last">…</div></div></div></div>';
     } else if (!S.chats.length) {
       rows = '<div class="empty"><b>مفيش محادثات لسه</b>اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.</div>';
     } else {
@@ -1856,9 +1872,9 @@ window.WHATSAPPI_CONFIG = {
     S.msgs.forEach(function (m, idx) {
       var d = new Date(m.created_at), dl = d.toDateString();
       if (dl !== lastDay) { html += '<div class="daysep"><span>' + dayLabel(d) + '</span></div>'; lastDay = dl; prevMine = null; }
-      var mine = m.sender_id === S.me;
+      var mine = m.sender_id === (S.me && S.me.id);
       var next = S.msgs[idx + 1];
-      var nextMine = next ? (next.sender_id === S.me) : null;
+      var nextMine = next ? (next.sender_id === (S.me && S.me.id)) : null;
       var nextDay = next ? (new Date(next.created_at).toDateString() !== dl) : true;
       var tail = !(next && nextMine === mine && !nextDay);
       var txt = m.deleted_at ? 'تم حذف هذه الرسالة' : (m.body || '');
@@ -2069,6 +2085,9 @@ window.WHATSAPPI_CONFIG = {
   /* ---------- events ---------- */
   document.addEventListener('click', async function (e) {
     var t = e.target.closest('[data-act]'); if (!t) return;
+    try { await handleAct(t, e); } catch (err) { elog('act ' + t.getAttribute('data-act') + ': ' + ((err && err.message) || err)); toast('حصلت مشكلة، جرب تاني'); }
+  });
+  async function handleAct(t, e) {
     var act = t.getAttribute('data-act'), val = t.getAttribute('data-v');
     switch (act) {
       case 'auth-mode': S.authMode = val; render(); break;
@@ -2154,7 +2173,13 @@ window.WHATSAPPI_CONFIG = {
         catch (err) { toast('مش قادر أفتح الشات، جرب تاني'); }
         break;
       }
-      case 'open-demo': S.demo = DEMO.filter(function (x) { return x.id === val; })[0]; render(); navPush('chat'); break;
+      case 'open-demo': {
+        var d0 = DEMO.filter(function (x) { return x.id === val; })[0];
+        if (!d0) break;
+        openChat({ chat_id: 'demo-' + d0.id, demo: d0, other_name: d0.name, other_hue: d0.hue, other_avatar: d0.photo, other_last_seen: null });
+        navPush('chat');
+        break;
+      }
       case 'close-demo': uiBack(); break;
       case 'close-chat': uiBack(); break;
       case 'send': sendMsg(); break;
@@ -2230,7 +2255,7 @@ window.WHATSAPPI_CONFIG = {
       }
       case 'logout': logout(); break;
     }
-  });
+  }
 
   if (/WhatsAppiApp/.test(navigator.userAgent)) {
     document.documentElement.style.setProperty('--sat', '26px');
