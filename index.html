@@ -1012,7 +1012,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-54"
+  version: "whatsappi-55"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -2017,13 +2017,13 @@ window.WHATSAPPI_CONFIG = {
       if (!MIC.down) return;
       MIC.down = false;
       if (MIC.hold) { clearTimeout(MIC.hold); MIC.hold = null; }
-      if (REC.mr) { var c = MIC.armed; arm(false); stopRec(c); return; }
+      if (REC.mr || REC.nat) { var c = MIC.armed; arm(false); stopRec(c); return; }
       var tapped = !MIC.armed;
       arm(false);
       if (tapped) toast('اضغط مطول عشان تسجل صوت');
     }
     mb.addEventListener('pointerdown', function (e) {
-      if (REC.mr) return;
+      if (REC.mr || REC.nat) return;
       if (mb.getAttribute('data-act') !== 'mic') return;
       e.preventDefault();
       MIC.down = true; MIC.armed = false;
@@ -2046,12 +2046,12 @@ window.WHATSAPPI_CONFIG = {
       window.__micGlobal = true;
       document.addEventListener('pointerup', function () { if (MIC.down) end(); }, true);
       document.addEventListener('pointercancel', function () { if (MIC.down) end(); }, true);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && REC.mr) stopRec(true); });
-      document.addEventListener('visibilitychange', function () { if (document.hidden && REC.mr) stopRec(true); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (REC.mr || REC.nat)) stopRec(true); });
+      document.addEventListener('visibilitychange', function () { if (document.hidden && (REC.mr || REC.nat)) stopRec(true); });
     }
   }
   async function startRec() {
-    if (REC.mr) return;
+    if (REC.mr || REC.nat) return;
     try {
       if (window.WaNative && typeof WaNative.micGranted === 'function' && !WaNative.micGranted()) {
         if (typeof WaNative.askMic === 'function') WaNative.askMic();
@@ -2059,6 +2059,22 @@ window.WHATSAPPI_CONFIG = {
         return;
       }
     } catch (e) { }
+    if (window.WaNative && typeof WaNative.startVoiceRec === 'function') {
+      try {
+        if (WaNative.startVoiceRec()) {
+          REC.nat = true; REC.started = Date.now();
+          setRecUI(true);
+          if (!MIC.down) { finishNative(true); return; }
+          var tn = document.getElementById('rec-t');
+          REC.timer = setInterval(function () {
+            var sec = Math.floor((Date.now() - REC.started) / 1000);
+            if (tn) tn.textContent = durText(sec);
+            if (sec >= 120) stopRec(false);
+          }, 250);
+          return;
+        }
+      } catch (e) { }
+    }
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast('تسجيل الصوت مش متاح على الجهاز ده'); return; }
     try {
       try {
@@ -2085,9 +2101,33 @@ window.WHATSAPPI_CONFIG = {
     }, 250);
   }
   function stopRec(cancel) {
+    if (REC.nat) { finishNative(cancel); return; }
     if (!REC.mr) return;
     REC.cancel = !!cancel;
     try { REC.mr.stop(); } catch (e) { }
+  }
+  async function finishNative(cancel) {
+    clearInterval(REC.timer); REC.timer = null;
+    setRecUI(false);
+    var dur = (Date.now() - REC.started) / 1000;
+    REC.nat = false;
+    if (cancel) { try { WaNative.cancelVoiceRec(); } catch (e) { } if (dur >= 0.7) toast('اتلغى التسجيل'); return; }
+    var b64 = '';
+    try { b64 = WaNative.stopVoiceRec() || ''; } catch (e) { b64 = ''; }
+    if (!b64) { toast('التسجيل ماراحش، جرب تاني'); return; }
+    if (dur < 0.7) { toast('التسجيل قصير جدًا'); return; }
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    var blob = new Blob([u8], { type: 'audio/mp4' });
+    var pk = await peakOf(blob);
+    if (pk >= 0 && pk < 0.008) { toast('التسجيل مافيهوش صوت، اسمح بالمايك للتطبيق وجرب تاني'); return; }
+    if (!S.chat) return;
+    toast('جاري إرسال التسجيل…');
+    try {
+      var url = await uploadMedia(new File([blob], 'voice.m4a', { type: 'audio/mp4' }));
+      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'voice', p_body: null, p_media: url, p_meta: { dur: Math.round(dur) } });
+      VDUR[m.id] = dur; S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعت');
+    } catch (e) { toast('التسجيل ماراحش، جرب تاني'); }
   }
   async function peakOf(blob) {
     try {
@@ -2119,7 +2159,7 @@ window.WHATSAPPI_CONFIG = {
     toast('جاري إرسال التسجيل…');
     try {
       var url = await uploadMedia(file);
-      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'voice', p_body: null, p_media: url });
+      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'voice', p_body: null, p_media: url, p_meta: { dur: Math.round(dur) } });
       VDUR[m.id] = dur; S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعت');
     } catch (e) { toast('التسجيل ماراحش، جرب تاني'); }
   }
