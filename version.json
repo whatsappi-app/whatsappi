@@ -1,7 +1,7 @@
 {
- "versionCode": 32,
- "versionName": "3.11",
- "apk": "WhatsAppi-3.11.apk",
- "sha256": "b3965f4e6c06abd71c9cc7ffd0fa478891bdc7b9c8b1ec8f5f44ece954d22c06",
- "notes": "تجهيز الإشعارات (Firebase) - التطبيق يشتغل عادي لو الإشعارات مش متاحة"
+ "versionCode": 33,
+ "versionName": "3.12",
+ "apk": "WhatsAppi-3.12.apk",
+ "sha256": "d5cc950488c2bb2a529159d374d2ec9859c1f08b57c978065f6f8314d0f10cbc",
+ "notes": "الإشعارات: ضفنا مكتبات Firebase الناقصة، والتطبيق شغال عادي لو الإشعارات مش متاحة"
 }
