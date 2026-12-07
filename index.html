@@ -146,6 +146,21 @@ html[data-theme="dark"] .daysep{background:rgba(13,26,32,.7);color:#B9C9C1}
 .chat-head .who{flex:1;min-width:0}
 .chat-head .who .n{font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-head .who .st{font-size:11.5px;color:var(--muted)}
+.chat-head .hd-who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:start}
+.chat-head button.hd-who{cursor:pointer}
+.bub .sname{font-size:12.5px;font-weight:600;margin-bottom:2px}
+.bub.in.gname{padding-top:7px}
+.gpick .gchk{width:22px;height:22px;border-radius:50%;border:1.6px solid var(--line,#cfd8d2);display:grid;place-items:center;color:transparent;flex:0 0 auto;margin-inline-start:6px}
+.gpick.on .gchk{background:#1FA855;border-color:#1FA855;color:#fff}
+.gnew-top{padding:6px 16px 10px}
+.gnew-top input{width:100%;border:0;border-bottom:1.5px solid var(--line,#D7E0DA);background:transparent;font:inherit;font-size:16px;padding:10px 2px;color:inherit;outline:none}
+.gnew-top input:focus{border-bottom-color:#1FA855}
+.gsel-line{padding:10px 16px 6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.gnew-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#E7EEE9)}
+.gnew-go{width:100%;border:0;border-radius:14px;background:#1FA855;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:13px;cursor:pointer}
+.gnew-go[disabled]{background:#C7D3CC;color:#fff;cursor:default}
+.gname-big{font-size:19px;font-weight:700;padding-top:2px}
+.gsub{font-size:12.5px;color:var(--muted);margin-top:3px}
 .msgs{position:relative;flex:1;overflow-y:auto;padding:12px 10px 8px;display:flex;flex-direction:column;gap:6px;z-index:1}
 .bub{max-width:82%;padding:8px 11px 6px;border-radius:16px;position:relative;box-shadow:var(--shadow-s);font-size:15px;word-break:break-word}
 .bub.in{align-self:flex-start;background:#fff;border:1px solid #E9F2EC;border-start-start-radius:6px}
@@ -1114,7 +1129,7 @@ window.WHATSAPPI_CONFIG = {
     var initial = (o.name || '?').trim().charAt(0);
     var hue = o.hue == null ? 150 : o.hue;
     var style = 'background:linear-gradient(160deg,hsl(' + hue + ',62%,58%),hsl(' + ((hue + 26) % 360) + ',58%,44%))';
-    if (o.avatar_path) return '<span class="av ' + (cls || '') + '"><img src="' + esc(o.avatar_path) + '" alt=""></span>';
+    if (o.avatar_path) return '<span class="av ' + (cls || '') + '"><img src="' + esc(murl(o.avatar_path)) + '" alt=""></span>';
     return '<span class="av ' + (cls || '') + '" style="' + style + '">' + esc(initial) + '</span>';
   }
   function fatal(msg) {
@@ -1131,6 +1146,35 @@ window.WHATSAPPI_CONFIG = {
   function toast(m) {
     var t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
     t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+
+  var SIGNED = {};
+  function mediaKey(u) { var x = String(u || ''); var j = x.indexOf('/wamedia/'); return j >= 0 ? x.slice(j + 9) : x; }
+  function murl(u) { if (!u) return u; var k = mediaKey(u); var v = SIGNED[k]; return (v && v.exp > Date.now() + 30000) ? v.url : u; }
+  async function signMedia(list) {
+    if (!S.token) return;
+    var need = [];
+    (list || []).forEach(function (m) {
+      if (!m) return;
+      var raw = m.media_path || m.avatar_path || m.other_avatar || null;
+      if (!raw) return;
+      var k = mediaKey(raw);
+      if (!k || k.indexOf('http') === 0) return;
+      if (SIGNED[k] && SIGNED[k].exp > Date.now() + 60000) return;
+      if (need.indexOf(k) === -1) need.push(k);
+    });
+    need = need.slice(0, 24);
+    if (!need.length) return;
+    try {
+      var r = await fetch(API + '/functions/v1/media-sign', {
+        method: 'POST',
+        headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: S.token, paths: need })
+      });
+      var d = await r.json();
+      var urls = (d && d.urls) || {};
+      Object.keys(urls).forEach(function (k) { if (urls[k]) SIGNED[k] = { url: urls[k], exp: Date.now() + 3000000 }; });
+    } catch (e) { }
   }
 
   function api(fn, args) {
@@ -1219,6 +1263,7 @@ window.WHATSAPPI_CONFIG = {
   async function loadChats() {
     if (!S.token) return;
     try { S.chats = (await api('my_chats', { p_token: S.token })) || []; } catch (e) { S.chats = []; }
+    await signMedia(S.chats);
     S.chatsLoaded = true;
     if (!S.chat) render();
   }
@@ -1229,6 +1274,7 @@ window.WHATSAPPI_CONFIG = {
   async function loadStories() {
     if (!S.token) return;
     try { S.stories = (await api('story_feed', { p_token: S.token })) || []; } catch (e) { S.stories = []; }
+    await signMedia(S.stories);
     if (!S.chat && !S.demo) render();
   }
   async function openChat(row) {
@@ -1241,9 +1287,45 @@ window.WHATSAPPI_CONFIG = {
       if (!S.chat) return;
       try {
         var more = await api('messages', { p_token: S.token, p_chat: S.chat.chat_id, p_after: S.lastAt });
-        if (more && more.length) { S.msgs = S.msgs.concat(more); S.lastAt = more[more.length - 1].created_at; renderMsgs(); }
+        if (more && more.length) {
+          var seen0 = {}; S.msgs.forEach(function (m0) { seen0[String(m0.id)] = 1; });
+          var fresh = more.filter(function (m0) { return !seen0[String(m0.id)]; });
+          if (fresh.length) { await signMedia(fresh); S.msgs = S.msgs.concat(fresh); S.lastAt = fresh[fresh.length - 1].created_at; renderMsgs(); }
+        }
       } catch (e) { }
+      refreshTicks();
     }, 3000);
+  }
+  async function refreshTicks() {
+    if (!S.chat || S.chat.demo || !S.msgs.length) return;
+    try {
+      var list = await api('messages', { p_token: S.token, p_chat: S.chat.chat_id });
+      if (!list || !list.length) return;
+      var byId = {};
+      list.forEach(function (m) { byId[String(m.id)] = m; });
+      var changed = false;
+      S.msgs.forEach(function (m) {
+        var f = byId[String(m.id)];
+        if (!f) return;
+        if (!!f.other_read !== !!m.other_read) { m.other_read = f.other_read; changed = true; }
+        if (f.deleted_at && !m.deleted_at) { m.deleted_at = f.deleted_at; changed = true; }
+        if (f.edited_at && !m.edited_at) { m.edited_at = f.edited_at; changed = true; }
+      });
+      if (!changed) return;
+      document.querySelectorAll('#msgs .bub').forEach(function (b2) {
+        var id = b2.getAttribute('data-mid');
+        var m = null;
+        S.msgs.forEach(function (x) { if (String(x.id) === id) m = x; });
+        if (!m) return;
+        var tk = b2.querySelector('.tick');
+        if (tk) tk.classList.toggle('read', !!m.other_read);
+        if (m.deleted_at && !b2.querySelector('.deleted')) {
+          var t2 = b2.querySelector('.txt');
+          if (t2) { t2.textContent = 'تم حذف هذه الرسالة'; t2.classList.add('deleted'); }
+          var md = b2.querySelector('.mimg, .mvid, .voice'); if (md) md.remove();
+        }
+      });
+    } catch (e) { }
   }
   async function loadMsgs() {
     if (!S.chat) return;
@@ -1259,6 +1341,8 @@ window.WHATSAPPI_CONFIG = {
     }
     try {
       var list = await api('messages', { p_token: S.token, p_chat: S.chat.chat_id }) || [];
+      var seenL = {}; list = list.filter(function (m0) { if (seenL[String(m0.id)]) return false; seenL[String(m0.id)] = 1; return true; });
+      await signMedia(list);
       S.msgs = list; S.lastAt = list.length ? list[list.length - 1].created_at : null;
     } catch (e) { S.msgs = []; }
     renderMsgs();
@@ -1385,8 +1469,11 @@ window.WHATSAPPI_CONFIG = {
         var pre = mine ? 'أنت: ' : '';
         var last = c.last_body ? pre + c.last_body : (c.last_kind && c.last_kind !== 'text' ? pre + 'رسالة' : 'ابدأ المحادثة');
         var ticks = mine ? '<span class="tk' + (c.other_read ? ' read' : '') + '">' + svg(IC.tick2, 'icon xs') + '</span>' : '';
+        var isG = c.kind === 'group';
+        if (isG && !mine && c.last_sender_name) last = c.last_sender_name + ': ' + last;
+        var ghue = isG ? ((String(c.chat_id).charCodeAt(0) * 7 + String(c.chat_id).charCodeAt(1)) % 360) : c.other_hue;
         return '<div class="chat-row" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
-          av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+          av({ name: c.other_name, hue: ghue, avatar_path: c.other_avatar }, 'md') +
           '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div>' +
           '<div class="time' + (un ? ' un' : '') + '">' + when + '</div></div>' +
           '<div class="l2"><div class="last">' + ticks + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
@@ -1864,8 +1951,10 @@ window.WHATSAPPI_CONFIG = {
     var c = S.chat;
     return '<div class="chat"><div class="ct-par" id="ct-par" hidden></div><div class="chat-head">' +
       '<button class="tb-btn back-btn" data-act="close-chat" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
+      (c.kind === 'group' ? '<button class="hd-who" data-act="group-info" aria-label="بيانات المجموعة">' : '<div class="hd-who">') +
       av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'sm') +
-      '<div class="who"><div class="n">' + esc(c.other_name) + '</div><div class="st">' + esc(lastSeen(c.other_last_seen)) + '</div></div>' +
+      '<div class="who"><div class="n">' + esc(c.other_name) + '</div><div class="st">' + esc(c.kind === 'group' ? ((Number(c.member_count) || 1) + ' مشاركين') : lastSeen(c.other_last_seen)) + '</div></div>' +
+      (c.kind === 'group' ? '</button>' : '</div>') +
       (FEATURES.calls ? '<button class="tb-btn" data-act="call-voice" aria-label="مكالمة صوتية">' + svg(IC.calls, 'icon sm') + '</button>' : '') +
       '<button class="tb-btn" data-act="chat-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button>' +
       '</div>' +
@@ -1899,7 +1988,7 @@ window.WHATSAPPI_CONFIG = {
     var bars = barHeights(String(m.id)).map(function (h) { return '<b style="height:' + h + 'px"></b>'; }).join('');
     var dsec = (m.meta && m.meta.dur) || VDUR[m.id] || 0;
     var dur = dsec ? durText(dsec) : '0:00';
-    return '<div class="voice" data-voice="' + esc(String(m.id)) + '" data-src="' + esc(m.media_path) + '">' +
+    return '<div class="voice" data-voice="' + esc(String(m.id)) + '" data-src="' + esc(murl(m.media_path)) + '">' +
       '<button class="pl" data-act="voice-play" data-v="' + esc(String(m.id)) + '" aria-label="تشغيل">' + svg(IC.play) + '</button>' +
       '<span class="wf">' + bars + '</span>' +
       '<span class="dur">' + dur + '</span>' +
@@ -1928,11 +2017,15 @@ window.WHATSAPPI_CONFIG = {
   function renderMsgs() {
     var box = $('#msgs'); if (!box) return;
     if (!S.msgs.length) { box.innerHTML = '<div class="empty" style="margin:auto"><b>ابدأ المحادثة</b>ابعت أول رسالة، وهيظهر هنا على طول.</div>'; return; }
-    var html = '', lastDay = '', prevMine = null;
+    var html = '', lastDay = '', prevMine = null, prevSender = null;
     S.msgs.forEach(function (m, idx) {
       var d = new Date(m.created_at), dl = d.toDateString();
+      var newDay = dl !== lastDay;
       if (dl !== lastDay) { html += '<div class="daysep"><span>' + dayLabel(d) + '</span></div>'; lastDay = dl; prevMine = null; }
+      if (newDay) prevSender = null;
       var mine = m.sender_id === (S.me && S.me.id);
+      var isGrp = !!(S.chat && S.chat.kind === 'group');
+      var sameAsPrev = prevSender === m.sender_id && !newDay;
       var next = S.msgs[idx + 1];
       var nextMine = next ? (next.sender_id === (S.me && S.me.id)) : null;
       var nextDay = next ? (new Date(next.created_at).toDateString() !== dl) : true;
@@ -1941,17 +2034,20 @@ window.WHATSAPPI_CONFIG = {
       var media = '', hasMedia = false;
       if (!m.deleted_at && m.media_path) {
         hasMedia = true;
-        if (m.kind === 'image') media = '<div class="mimg"><img src="' + esc(m.media_path) + '" alt="" data-act="open-img" data-v="' + esc(m.media_path) + '"></div>';
-        else if (m.kind === 'video') media = '<div class="mvid"><video src="' + esc(m.media_path) + '" controls playsinline preload="metadata"></video></div>';
+        if (m.kind === 'image') media = '<div class="mimg"><img src="' + esc(murl(m.media_path)) + '" alt="" data-act="open-img" data-v="' + esc(murl(m.media_path)) + '"></div>';
+        else if (m.kind === 'video') media = '<div class="mvid"><video src="' + esc(murl(m.media_path)) + '" controls playsinline preload="metadata"></video></div>';
         else if (m.kind === 'voice') media = voiceHtml(m);
       }
       var cls = 'bub ' + (mine ? 'out' : 'in') + (tail ? ' tail' : '') + (hasMedia ? ' media' : '');
       var foot = '<div class="foot">' + (m.edited_at ? '<span class="ed">تم التعديل</span>' : '') +
         '<span class="tm">' + timeShort(d) + '</span>' +
         (mine ? '<span class="tick' + (m.other_read ? ' read' : '') + '">' + svg(IC.tick2, 'tick') + '</span>' : '') + '</div>';
-      html += '<div class="' + cls + '" data-mid="' + esc(String(m.id)) + '">' + media +
+      var sname = (isGrp && !mine && !m.deleted_at && m.sender_name && !sameAsPrev)
+        ? '<div class="sname" style="color:hsl(' + (m.sender_hue == null ? 150 : m.sender_hue) + ',52%,40%)">' + esc(m.sender_name) + '</div>' : '';
+      if (isGrp && !mine && sname) cls += ' gname';
+      html += '<div class="' + cls + '" data-mid="' + esc(String(m.id)) + '">' + sname + media +
         (txt ? '<div class="txt">' + esc(txt) + '</div>' : '') + foot + '</div>';
-      prevMine = mine;
+      prevMine = mine; prevSender = m.sender_id;
     });
     box.innerHTML = html;
     fillVoiceDurs();
@@ -2497,15 +2593,65 @@ window.WHATSAPPI_CONFIG = {
   async function newChat() {
     var list = [];
     try { list = (await api('people', { p_token: S.token })) || []; } catch (e) { list = []; }
+    await signMedia(list);
     var body = list.length ? list.map(function (p) {
       return '<button class="chat-row" data-act="start-chat" data-v="' + esc(p.id) + '">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
         '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + '</div></div><div class="l2"><div class="last">+' + esc(p.phone) + '</div></div></div></button>';
     }).join('') : '<div class="empty"><b>مفيش حد مسجل غيرك</b>لما حد يعمل حساب في WhatsAppi هيظهر هنا.</div>';
     sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>محادثة جديدة</h2><div class="spacer"></div></div><div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-new');
   }
+  var GSEL = { on: {} };
+  async function newGroup() {
+    GSEL = { on: {} };
+    var list = [];
+    try { list = (await api('people', { p_token: S.token })) || []; } catch (e) { list = []; }
+    var rows = list.length ? list.map(function (p) {
+      return '<button class="chat-row gpick" data-act="group-pick" data-v="' + esc(p.id) + '">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + '</div></div><div class="l2"><div class="last">+' + esc(p.phone) + '</div></div></div>' +
+        '<i class="gchk">' + svg(IC.tick1, 'icon xs') + '</i></button>';
+    }).join('') : '<div class="empty"><b>مفيش حد تاني مسجل</b>لازم يكون فيه حد تاني عنده حساب في WhatsAppi عشان تعمل مجموعة.</div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>مجموعة جديدة</h2><div class="spacer"></div></div>' +
+      '<div class="gnew-top"><input id="g-title" placeholder="اسم المجموعة" autocomplete="off" maxlength="60"></div>' +
+      '<div class="gsel-line" id="g-sel">اختار الأعضاء</div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>' +
+      '<div class="gnew-foot"><button class="gnew-go" data-act="group-create" id="g-create" disabled>إنشاء المجموعة</button></div>', 'sheet-newgroup');
+    setTimeout(function () {
+      var i = document.getElementById('g-title'); if (!i) return;
+      i.focus();
+      i.addEventListener('input', function () {
+        var b = document.getElementById('g-create');
+        if (b) b.disabled = !(i.value.trim() && Object.keys(GSEL.on).length);
+      });
+    }, 220);
+  }
+  function gselSync() {
+    var n = Object.keys(GSEL.on).length;
+    var gl = document.getElementById('g-sel');
+    if (gl) gl.textContent = n ? ('اتختار ' + n + ' عضو') : 'اختار الأعضاء';
+    var ti = document.getElementById('g-title');
+    var gb = document.getElementById('g-create');
+    if (gb) gb.disabled = !(n > 0 && ti && ti.value.trim());
+  }
+  async function groupInfo() {
+    var c = S.chat; if (!c) return;
+    var mem = null;
+    try { mem = await api('group_members', { p_token: S.token, p_chat: c.chat_id }); } catch (e) { mem = null; }
+    var body;
+    if (!mem) body = '<div class="empty"><b>مش قادر أجيب الأعضاء دلوقتي</b>جرب تفتح بيانات المجموعة تاني بعد شوية.</div>';
+    else body = mem.length ? mem.map(function (p) {
+      return '<div class="chat-row">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + (p.id === (S.me && S.me.id) ? ' (أنت)' : '') + '</div></div>' +
+        '<div class="l2"><div class="last">+' + esc(p.phone) + '</div></div></div></div>';
+    }).join('') : '<div class="empty"><b>مفيش أعضاء</b></div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>بيانات المجموعة</h2><div class="spacer"></div></div>' +
+      '<div class="gnew-top"><div class="gname-big">' + esc(c.other_name) + '</div><div class="gsub">' + (mem ? mem.length : (Number(c.member_count) || 1)) + ' مشاركين</div></div>' +
+      '<div class="gsel-line">الأعضاء</div>' +
+      '<div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-ginfo');
+  }
   function mainMenu() {
     sheet('<div class="sheet-body" style="padding-top:8px">' +
       '<button class="set-row" data-act="new-chat"><span class="tx"><b>محادثة جديدة</b></span></button>' +
+      '<button class="set-row" data-act="new-group"><span class="tx"><b>مجموعة جديدة</b></span></button>' +
       '<button class="set-row" data-act="go-settings"><span class="tx"><b>الإعدادات</b></span></button>' +
       '<button class="set-row" data-act="sheet-close"><span class="tx"><b>إلغاء</b></span></button></div>', 'sheet-menu');
   }
@@ -2533,6 +2679,35 @@ window.WHATSAPPI_CONFIG = {
       case 'main-menu': mainMenu(); break;
       case 'sheet-close': uiBack(); break;
       case 'new-chat': closeSheets(); newChat(); break;
+      case 'new-group': closeSheets(); newGroup(); break;
+      case 'group-pick': {
+        var gid = val;
+        if (GSEL.on[gid]) delete GSEL.on[gid]; else GSEL.on[gid] = 1;
+        t.classList.toggle('on', !!GSEL.on[gid]);
+        gselSync();
+        break;
+      }
+      case 'group-create': {
+        var ti2 = document.getElementById('g-title');
+        var title2 = ti2 ? ti2.value.trim() : '';
+        var ids = Object.keys(GSEL.on);
+        if (!title2) { toast('اكتب اسم المجموعة'); if (ti2) ti2.focus(); break; }
+        if (!ids.length) { toast('اختار عضو واحد على الأقل'); break; }
+        var gb2 = document.getElementById('g-create');
+        if (gb2) { gb2.disabled = true; gb2.textContent = 'بيتعمل…'; }
+        try {
+          var g = await api('create_group', { p_token: S.token, p_title: title2, p_member_ids: ids });
+          await loadChats();
+          var grow = S.chats.filter(function (x) { return x.chat_id === g.chat_id; })[0];
+          closeSheets();
+          if (grow) openChat(grow); else { render(); toast('اتعملت المجموعة'); }
+        } catch (e) {
+          toast('المجموعة ماعملتش، جرب تاني');
+          if (gb2) { gb2.disabled = false; gb2.textContent = 'إنشاء المجموعة'; }
+        }
+        break;
+      }
+      case 'group-info': groupInfo(); break;
       case 'go-settings': S.screen = 'settings'; closeSheets(); openScreen('settings'); break;
       case 'set-close': uiBack(); break;
       case 'set-back': uiBack(); break;
