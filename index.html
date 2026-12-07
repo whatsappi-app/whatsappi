@@ -3545,7 +3545,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.22 (build 94) · الويب';
+  var APP_VER = '3.22 (build 97) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -3661,6 +3661,7 @@ var qrcode = function() {
     rotate: '<path d="M4.4 12a7.6 7.6 0 0112.9-5.4l2.3 2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.8 4.4v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 12a7.6 7.6 0 01-12.9 5.4l-2.3-2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.2 19.6v-4.6h4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
   });
   function svg(p, cls) { return '<svg class="' + (cls || 'icon') + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + p + '</svg>'; }
+  IC.info = '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10.5" r="1.05" fill="currentColor"/><path d="M12 13.4v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>';
   IC.smile = '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.15" fill="currentColor"/><circle cx="15" cy="10" r="1.15" fill="currentColor"/><path d="M8.2 14.2c1 1.6 2.3 2.4 3.8 2.4s2.8-.8 3.8-2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
   IC.play = '<path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor"/>';
   IC.pause = '<rect x="7" y="5.4" width="3.6" height="13.2" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.4" width="3.6" height="13.2" rx="1.2" fill="currentColor"/>';
@@ -3669,12 +3670,13 @@ var qrcode = function() {
   IC.up = '<path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
   IC.gear = '<circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.3 14.9a1.5 1.5 0 00.3 1.7l.1.1a1.9 1.9 0 11-2.7 2.7l-.1-.1a1.5 1.5 0 00-1.7-.3 1.5 1.5 0 00-.9 1.4v.2a1.9 1.9 0 11-3.8 0v-.1a1.5 1.5 0 00-1-1.4 1.5 1.5 0 00-1.7.3l-.1.1a1.9 1.9 0 11-2.7-2.7l.1-.1a1.5 1.5 0 00.3-1.7 1.5 1.5 0 00-1.4-.9h-.2a1.9 1.9 0 110-3.8h.1a1.5 1.5 0 001.4-1 1.5 1.5 0 00-.3-1.7l-.1-.1a1.9 1.9 0 112.7-2.7l.1.1a1.5 1.5 0 001.7.3h.1a1.5 1.5 0 00.9-1.4v-.2a1.9 1.9 0 113.8 0v.1a1.5 1.5 0 00.9 1.4 1.5 1.5 0 001.7-.3l.1-.1a1.9 1.9 0 112.7 2.7l-.1.1a1.5 1.5 0 00-.3 1.7v.1a1.5 1.5 0 001.4.9h.2a1.9 1.9 0 110 3.8h-.1a1.5 1.5 0 00-1.4.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
   IC.trash = '<path d="M4.6 7.4h14.8M9.4 7.4V5.2h5.2v2.2M6.6 7.4l.9 12.2h9l.9-12.2M10.2 11v5.4M13.8 11v5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
-  function av(o, cls) {
+  function av(o, cls, attrs) {
+    var A = attrs || '';
     var initial = (o.name || '?').trim().charAt(0);
     var hue = o.hue == null ? 150 : o.hue;
     var style = 'background:linear-gradient(160deg,hsl(' + hue + ',62%,58%),hsl(' + ((hue + 26) % 360) + ',58%,44%))';
-    if (o.avatar_path) return '<span class="av ' + (cls || '') + '"><img src="' + esc(murl(o.avatar_path)) + '" alt=""></span>';
-    return '<span class="av ' + (cls || '') + '" style="' + style + '">' + esc(initial) + '</span>';
+    if (o.avatar_path) return '<span class="av ' + (cls || '') + '"' + A + '><img src="' + esc(murl(o.avatar_path)) + '" alt=""></span>';
+    return '<span class="av ' + (cls || '') + '"' + A + ' style="' + style + '">' + esc(initial) + '</span>';
   }
   function fatal(msg) {
     try {
@@ -4147,7 +4149,7 @@ var qrcode = function() {
   function ctpGet(id) { return ctpAll()[id] || {}; }
   function ctpSet(id, patch) { var a = ctpAll(); a[id] = Object.assign({}, a[id] || {}, patch); try { localStorage.setItem('wa_ctp', JSON.stringify(a)); } catch (e) { } }
   function contactScreen() {
-    var c = S.chat || {};
+    var c = S.contactRow || S.chat || {};
     var id = c.chat_id || c.id || 'x';
     var p = ctpGet(id);
     var media = (S.msgs || []).filter(function (m) { return m.kind && m.kind !== 'text'; }).length;
@@ -4211,7 +4213,7 @@ var qrcode = function() {
     if (!S.chat && !S.demo) render();
   }
   async function openChat(row) {
-    S.chat = row; S.msgs = []; S.lastAt = null; S.chatSearch = null; S.ctMenuOpen = false; render();
+    S.chat = row; S.contactRow = null; S.photoView = null; S.msgs = []; S.lastAt = null; S.chatSearch = null; S.ctMenuOpen = false; render();
     if (row && row.demo) { loadMsgs(); return; }
     await loadMsgs();
     if (S.chat) api('mark_read', { p_token: S.token, p_chat: row.chat_id }).catch(function () { });
@@ -4391,6 +4393,33 @@ var qrcode = function() {
       (FEATURES.communities ? b('communities', 'المجتمعات', IC.comm) : '') +
       (FEATURES.calls ? b('calls', 'المكالمات', IC.calls) : '') + foot + '</div>';
   }
+  function pvRow(id) {
+    var row = null;
+    (S.chats || []).forEach(function (c) { if (String(c.chat_id) === String(id)) row = c; });
+    if (!row) {
+      var d = (DEMO || []).filter(function (x) { return String(x.id) === String(id); })[0];
+      if (d) row = { chat_id: 'demo-' + d.id, demo: d, other_name: d.name, other_hue: d.hue, other_avatar: d.photo };
+    }
+    return row;
+  }
+  function photoViewHtml() {
+    var row = S.photoView ? pvRow(S.photoView) : null;
+    if (!row) return '';
+    var name = row.other_name || '';
+    var hue = row.other_hue == null ? 150 : row.other_hue;
+    var bg = 'background:linear-gradient(160deg,hsl(' + hue + ',62%,58%),hsl(' + ((hue + 26) % 360) + ',58%,44%))';
+    var photo = row.other_avatar
+      ? '<img src="' + esc(murl(row.other_avatar)) + '" alt="">'
+      : '<span class="pv-ini" style="' + bg + '">' + esc((name.trim().charAt(0) || '?')) + '</span>';
+    return '<div class="pv-ovl" data-act="pv-close">' +
+      '<div class="pv-card" data-act="pv-none">' +
+      '<div class="pv-photo">' + photo + '<div class="pv-name">' + esc(name) + '</div></div>' +
+      '<div class="pv-bar">' +
+      '<button class="pv-btn" data-act="pv-info" data-v="' + esc(row.chat_id) + '" aria-label="' + esc(t2('بيانات جهة الاتصال', 'Contact info')) + '">' + svg(IC.info, 'icon sm') + '</button>' +
+      '<button class="pv-btn" data-act="pv-msg" data-v="' + esc(row.chat_id) + '" aria-label="' + esc(t2('رسالة', 'Message')) + '">' + svg(IC.chatline, 'icon sm') + '</button>' +
+      '<button class="pv-btn" data-act="pv-status" data-v="' + esc(row.chat_id) + '" aria-label="' + esc(t2('الحالة', 'Status')) + '">' + svg(IC.status, 'icon sm') + '</button>' +
+      '</div></div></div>';
+  }
   function chatsTab() {
     var q = (S.q || '').trim().toLowerCase();
     var filter = S.filter || 'all';
@@ -4401,7 +4430,7 @@ var qrcode = function() {
       rows = '<div class="demo-note">محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.</div>' +
         DEMO.map(function (d) {
           return '<div class="chat-row" data-act="open-demo" data-v="' + d.id + '" data-s="' + esc((d.name + ' ' + d.last).toLowerCase()) + '">' +
-            av({ name: d.name, hue: d.hue, avatar_path: d.photo }, 'md') +
+            av({ name: d.name, hue: d.hue, avatar_path: d.photo }, 'md', ' data-act="photo-view" data-v="' + esc(d.id) + '"') +
             '<div class="meta"><div class="l1"><div class="name">' + esc(d.name) + '</div>' +
             '<div class="time' + (d.unread ? ' un' : '') + '">' + esc(d.at) + '</div></div>' +
             '<div class="l2"><div class="last">' + esc(d.last) + '</div>' + (d.unread ? '<i class="unread">' + d.unread + '</i>' : '') + '</div></div>' +
@@ -4425,7 +4454,7 @@ var qrcode = function() {
         var ghue = isG ? ((String(c.chat_id).charCodeAt(0) * 7 + String(c.chat_id).charCodeAt(1)) % 360) : c.other_hue;
         var onCls = (S.chat && String(S.chat.chat_id) === String(c.chat_id)) ? ' on' : '';
         return '<div class="chat-row' + onCls + '" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
-          av({ name: c.other_name, hue: ghue, avatar_path: c.other_avatar }, 'md') +
+          av({ name: c.other_name, hue: ghue, avatar_path: c.other_avatar }, 'md', ' data-act="photo-view" data-v="' + esc(c.chat_id) + '"') +
           '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div>' +
           '<div class="time' + (un ? ' un' : '') + '">' + when + '</div></div>' +
           '<div class="l2"><div class="last">' + ticks + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
@@ -4437,7 +4466,7 @@ var qrcode = function() {
       '<button class="chip plus" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus, 'icon xs') + '</button></div>';
     return '<div class="home"><div class="home-search">' + svg(IC.search, 'icon sm') +
       '<input id="home-q" placeholder="ابحث" value="' + esc(S.q || '') + '" autocomplete="off"></div>' + chips +
-      '<div class="chat-list" id="chat-list">' + rows + '</div></div>';
+      '<div class="chat-list" id="chat-list">' + rows + '</div></div>' + photoViewHtml();
   }
   function wireLongPress() { return; }
   function wireHome() {
@@ -6027,9 +6056,22 @@ var qrcode = function() {
       case 'set-qr': openScreen('qr'); break;
       case 'set-soon': openScreen('soon', val); break;
       case 'set-devices': openScreen('devices'); loadDevices(); break;
-      case 'contact-info': openScreen('contact'); break;
+      case 'contact-info': S.contactRow = S.chat || null; openScreen('contact'); break;
+      case 'photo-view': S.photoView = val; render(); break;
+      case 'pv-close': S.photoView = null; render(); break;
+      case 'pv-none': break;
+      case 'pv-info': { var r1 = pvRow(val); S.photoView = null; if (!r1) { render(); break; } S.contactRow = r1; openScreen('contact'); break; }
+      case 'pv-msg': { var r2 = pvRow(val); S.photoView = null; if (!r2) { render(); break; } openChat(r2); break; }
+      case 'pv-status': {
+        var r3 = pvRow(val); S.photoView = null;
+        if (!r3) { render(); break; }
+        var g3 = (S.stories || []).filter(function (g) { return !g.mine && g.name === r3.other_name; })[0];
+        if (g3 && g3.stories && g3.stories.length) { openStatus(g3.account_id); }
+        else { render(); toast(t2('مفيش تحديث حالة من ' + (r3.other_name || '') + ' دلوقتي', 'No status update from ' + (r3.other_name || '') + ' right now')); }
+        break;
+      }
       case 'ctp-toggle': {
-        var cid = (S.chat && (S.chat.chat_id || S.chat.id)) || 'x';
+        var cid = ((S.contactRow || S.chat || {}).chat_id) || 'x';
         var cur = ctpGet(cid); var k = val; var patch = {}; patch[k] = !cur[k];
         ctpSet(cid, patch); render(); break;
       }
@@ -6281,6 +6323,7 @@ var qrcode = function() {
   window.addEventListener('error', function (e) { elog((e && e.message) || 'error'); });
   window.addEventListener('unhandledrejection', function (e) { elog('promise: ' + ((e && e.reason && (e.reason.message || e.reason)) || '?')); });
   function backTarget() {
+    if (S.photoView) return 'photo';
     if (document.getElementById('cam-screen')) return 'cam';
     if (document.getElementById('ct-screen')) return 'ct';
     if (S.viewer) return 'viewer';
@@ -6294,6 +6337,7 @@ var qrcode = function() {
   function closeViewer() { stopViewerTicker(); S.viewer = null; render(); loadStories(); }
   function unwind() {
     var t = backTarget();
+    if (t === 'photo') { S.photoView = null; render(); return true; }
     if (t === 'cam') { camClose(); return true; }
     if (t === 'ct') { ctCancel(); return true; }
     if (t === 'viewer') { closeViewer(); return true; }
@@ -6661,6 +6705,18 @@ if ("serviceWorker" in navigator) {
 [data-theme="dark"] .dev-warn{border-color:#0b141a;}
 [data-theme="dark"] .dev-sheet{background:#111b21;}
 [data-theme="dark"] .dev-act.danger{color:#ff6b6b;}
+.pv-ovl{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:22px;animation:pvIn .16s ease-out}
+@keyframes pvIn{from{opacity:0}to{opacity:1}}
+.pv-card{width:min(86vw,400px);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.pv-photo{position:relative;background:#0f1512;aspect-ratio:1/1}
+.pv-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-ini{display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:62px;font-weight:800}
+.pv-name{position:absolute;top:0;left:0;right:0;padding:16px 18px;text-align:center;color:#fff;font-weight:800;font-size:20px;text-shadow:0 2px 10px rgba(0,0,0,.8);background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0))}
+.pv-bar{direction:ltr;display:flex;align-items:center;justify-content:space-around;padding:12px 16px;background:#fff}
+.pv-btn{width:50px;height:50px;border-radius:50%;border:1px solid #dbe6e0;background:#fff;color:#128C7E;display:grid;place-items:center;cursor:pointer}
+.pv-btn svg{width:24px;height:24px}
+.pv-btn:active{background:#E9F5EF}
+.av[data-act]{cursor:pointer}
 </style>
 </body>
 </html>
