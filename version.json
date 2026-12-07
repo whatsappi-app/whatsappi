@@ -1,7 +1,7 @@
 {
- "versionCode": 34,
- "versionName": "3.13",
- "apk": "WhatsAppi-3.13.apk",
- "sha256": "30250a4deb847df37e29f033f92e0d90bf2f771ee63461673687bc88a57c8dc3",
- "notes": "الإشعارات: دمجنا مكونات Firebase في المانيفست، والتطبيق شغال عادي لو الإشعارات مش متاحة"
+ "versionCode": 35,
+ "versionName": "3.14",
+ "apk": "WhatsAppi-3.14.apk",
+ "sha256": "3c804d586d658f8121b23494c47a186a2d13010e959422ce1d815020cdcf582c",
+ "notes": "الإشعارات: تصحيح مفتاح Firebase، والتطبيق شغال عادي لو الإشعارات مش متاحة"
 }
