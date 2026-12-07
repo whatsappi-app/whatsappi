@@ -1,7 +1,8 @@
 {
- "versionCode": 36,
- "versionName": "3.15",
- "apk": "WhatsAppi-3.15.apk",
- "sha256": "1dfc4d3675b88cbfda1a3a7242ca2a3707a10d2bd96b0fd898033c77c37ae320",
- "notes": "الإشعارات: التطبيق بيسجل الجهاز للإشعارات وبيطلب الإذن على أندرويد 13+"
+ "versionCode": 37,
+ "versionName": "3.16",
+ "apk": "WhatsAppi-3.16.apk",
+ "sha256": "e28b342e701627dd8dc4bf395ad6bf3f19b5cd61c67ab5bfb7afbe78725cb68c",
+ "size": 906180,
+ "notes": "تحديث التثبيت: بيتأكد من حجم الملف وسلامته قبل ما يفتح المثبت، ولو التحميل ناقص بيقول كده بدل خطأ تحليل الحزمة"
 }
