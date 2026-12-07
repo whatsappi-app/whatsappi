@@ -964,7 +964,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-35"
+  version: "whatsappi-36"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -2298,9 +2298,10 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
 
   setTimeout(function () {
     if (typeof window.__waBack !== 'function') {
-      elog('bridge missing -> hard reload');
-      try { localStorage.setItem('wa_hard', '1'); } catch (e) { }
-      location.replace(location.pathname + '?hard=' + Date.now());
+      elog('bridge missing');
+      var bTried = false;
+      try { bTried = sessionStorage.getItem('wa_br') === '1'; sessionStorage.setItem('wa_br', '1'); } catch (e) { }
+      if (!bTried) { location.replace(location.pathname + '?hard=' + Date.now()); }
     }
   }, 1200);
 
@@ -2464,33 +2465,12 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
     document.body.appendChild(d);
   }
   var updatingNow = false;
+  /* 2.6: recovery reload disabled. This path reloaded the page whenever the served
+     build id differed, which could loop and leave a blank screen with no touches. */
   function hardRefresh(served) {
-    updatingNow = true;
-    try { sessionStorage.setItem('wa_upd', '1'); } catch (e) { }
     try { localStorage.setItem('wa_build', served); } catch (e) { }
-    updatingCard();
-    var done = false;
-    function go() {
-      if (done) return; done = true;
-      location.replace(location.pathname + '?u=' + Date.now());
-    }
-    var jobs = [];
-    try {
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
-          return Promise.all(rs.map(function (r) { return r.unregister(); }));
-        }).catch(function () { }));
-      }
-      if (window.caches && caches.keys) {
-        jobs.push(caches.keys().then(function (ks) {
-          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
-        }).catch(function () { }));
-      }
-    } catch (e) { }
-    Promise.all(jobs).then(go, go);
-    setTimeout(go, 1800);
-  }
-  var updChecked = false;
+    elog('build id changed to ' + served + ' (auto reload disabled)');
+  }  var updChecked = false;
   function checkBuild() {
     var ctrl = null, timer = null;
     try { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 5000); } catch (e) { }
@@ -2539,21 +2519,15 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
 
 </script>
 <script>
+/* service worker removed: it returned blank responses on any failed fetch and
+   reloaded the page on controllerchange. Drop any registration the device has. */
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
-      try { reg.update(); } catch (e) { }
-      setInterval(function () { try { reg.update(); } catch (e) { } }, 60000);
-    }).catch(function () { });
-  });
-  navigator.serviceWorker.addEventListener("controllerchange", function () {
-    try {
-      var last = Number(sessionStorage.getItem('wa_reloaded_at') || 0);
-      if (Date.now() - last < 60000) return;
-      sessionStorage.setItem('wa_reloaded_at', String(Date.now()));
-    } catch (e) { return; }
-    location.reload();
-  });
+  navigator.serviceWorker.getRegistrations().then(function (rs) {
+    rs.forEach(function (r) { try { r.unregister(); } catch (e) { } });
+  }).catch(function () { });
+  if (window.caches && caches.keys) {
+    caches.keys().then(function (ks) { ks.forEach(function (k) { try { caches.delete(k); } catch (e) { } }); }).catch(function () { });
+  }
 }
 </script>
 </body>
