@@ -1231,7 +1231,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-61"
+  version: "whatsappi-103"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3545,7 +3545,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.27 (build 102) · الويب';
+  var APP_VER = '3.28 (build 103) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -3681,7 +3681,31 @@ var qrcode = function() {
     if (o.avatar_path) return '<span class="av ' + (cls || '') + '"' + A + '><img src="' + esc(murl(o.avatar_path)) + '" alt=""></span>';
     return '<span class="av ' + (cls || '') + '"' + A + ' style="' + style + '">' + esc(initial) + '</span>';
   }
+  var HEAL_AT = 'wa_heal_at', HEAL_N = 'wa_heal_n';
+  function healStage() { try { return Number(sessionStorage.getItem(HEAL_N) || 0); } catch (e) { return 0; } }
+  function setHeal(n) { try { sessionStorage.setItem(HEAL_N, String(n)); sessionStorage.setItem(HEAL_AT, String(Date.now())); } catch (e) { } }
+  function healReload(clear) {
+    if (clear) {
+      try {
+        var kill = [];
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('wa_') === 0) kill.push(k); }
+        kill.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+      } catch (e) { }
+      try { if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }); } catch (e) { }
+      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }); } catch (e) { }
+      elog('self-heal: storage cleared');
+    }
+    var u = location.pathname + '?v=' + Date.now();
+    try { location.replace(u); } catch (e) { location.reload(); }
+  }
   function fatal(msg) {
+    var stage = healStage();
+    if (stage < 2) {
+      setHeal(stage + 1);
+      elog('self-heal ' + (stage + 1) + ': ' + String(msg || ''));
+      healReload(stage >= 1);
+      return;
+    }
     try {
       var r = document.getElementById('root');
       if (!r) return;
@@ -3689,7 +3713,8 @@ var qrcode = function() {
         '<div style="width:64px;height:64px;border-radius:20px;background:#E4F3E9;display:grid;place-items:center;margin-bottom:16px;font-size:26px">!</div>' +
         '<b style="font-size:18px;color:#0B1F1A;margin-bottom:8px">حصلت مشكلة في التحميل</b>' +
         '<div style="font-size:13px;color:#5C7268;line-height:1.6;margin-bottom:18px;max-width:320px;word-break:break-word">' + esc(String(msg || 'خطأ غير معروف')).slice(0, 300) + '</div>' +
-        '<button onclick="location.reload()" style="background:#128C7E;color:#fff;border:0;border-radius:16px;padding:14px 28px;font:inherit;font-weight:700">جرب تاني</button></div>';
+        '<button onclick="location.reload()" style="background:#128C7E;color:#fff;border:0;border-radius:16px;padding:14px 28px;font:inherit;font-weight:700">جرب تاني</button>' +
+        '<button onclick="try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(\'wa_\')===0)localStorage.removeItem(k);}for(var j=sessionStorage.length-1;j>=0;j--){var q=sessionStorage.key(j);if(q&&q.indexOf(\'wa_\')===0)sessionStorage.removeItem(q);}}catch(e){}location.replace(location.pathname+\'?v=\'+Date.now())" style="background:none;color:#5C7268;border:0;margin-top:10px;font:inherit;font-size:13px;text-decoration:underline">مسح البيانات وإعادة الفتح</button></div>';
     } catch (e) { }
   }
   function toast(m) {
@@ -3797,7 +3822,7 @@ var qrcode = function() {
         await new Promise(function (r) { setTimeout(r, 600 * (i + 1)); });
       }
     }
-    if (me) { S.me = me; render(); loadChats(); loadPrefs(); loadBlocks(); loadStories(); startChatsPoll(); deviceRegister(); return; }
+    if (me) { S.me = me; if (!Array.isArray(S.chats)) S.chats = []; if (!Array.isArray(S.msgs)) S.msgs = []; if (!Array.isArray(S.stories)) S.stories = []; render(); loadChats(); loadPrefs(); loadBlocks(); loadStories(); startChatsPoll(); deviceRegister(); return; }
     if (me === null && !lastErr) {
       S.token = null; localStorage.removeItem('wa_token'); S.screen = null; render();
       toast(t2('الجهاز ده اتشال من الحساب، سجل دخول تاني', 'This device was removed from the account. Sign in again.'));
@@ -3834,7 +3859,7 @@ var qrcode = function() {
   }
   async function loadDevices() {
     if (!S.token) return;
-    try { S.devices = (await api('devices_list', { p_token: S.token })) || []; } catch (e) { S.devices = S.devices || []; }
+    try { var dl = await api('devices_list', { p_token: S.token }); S.devices = Array.isArray(dl) ? dl : []; } catch (e) { S.devices = Array.isArray(S.devices) ? S.devices : []; }
     if (S.screen === 'devices') render();
   }
   var DEV_ART = '<svg viewBox="0 0 260 140" width="260" height="140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -4201,7 +4226,7 @@ var qrcode = function() {
   /* ---------- data ---------- */
   async function loadChats() {
     if (!S.token) return;
-    try { S.chats = (await api('my_chats', { p_token: S.token })) || []; } catch (e) { S.chats = []; }
+    try { var cl = await api('my_chats', { p_token: S.token }); S.chats = Array.isArray(cl) ? cl : (Array.isArray(cl && cl.chats) ? cl.chats : []); } catch (e) { S.chats = []; }
     await signMedia(S.chats);
     S.chatsLoaded = true;
     if (!S.chat) {
@@ -4215,7 +4240,7 @@ var qrcode = function() {
 
   async function loadStories() {
     if (!S.token) return;
-    try { S.stories = (await api('story_feed', { p_token: S.token })) || []; } catch (e) { S.stories = []; }
+    try { var sf = await api('story_feed', { p_token: S.token }); S.stories = Array.isArray(sf) ? sf : (Array.isArray(sf && sf.stories) ? sf.stories : []); } catch (e) { S.stories = []; }
     await signMedia(S.stories);
     if (!S.chat && !S.demo) render();
   }
@@ -4327,6 +4352,9 @@ var qrcode = function() {
 
   /* ---------- render ---------- */
   function render() {
+    try { renderInner(); } catch (e) { elog('render: ' + ((e && e.message) || e)); fatal((e && e.message) || 'render error'); }
+  }
+  function renderInner() {
     var root = $('#root');
     try { if (window.WaNative && WaNative.signedOut) WaNative.signedOut(!S.me); } catch (e) { }
     var keep = null;
@@ -7094,6 +7122,15 @@ var qrcode = function() {
   function hardRefresh(served) {
     try { localStorage.setItem('wa_build', served); } catch (e) { }
     elog('build id changed to ' + served + ' (auto reload disabled)');
+  }
+  /* served bundle id must match the id compiled into this page. a mismatch means a
+     stale cached copy: reload once with a cache-busting query (guarded, no loops). */
+  function staleBundle(served) {
+    if (!served || !BUILD_ID || BUILD_ID === 'unknown' || served === BUILD_ID) return;
+    var key = 'wa_vfix_' + served;
+    try { if (sessionStorage.getItem(key) === '1') return; sessionStorage.setItem(key, '1'); } catch (e) { return; }
+    elog('stale bundle ' + BUILD_ID + ' vs served ' + served + ' -> reload');
+    try { location.replace(location.pathname + '?v=' + encodeURIComponent(served) + '&t=' + Date.now()); } catch (e) { }
   }  var updChecked = false;
   function checkBuild() {
     var ctrl = null, timer = null;
@@ -7108,6 +7145,7 @@ var qrcode = function() {
         var local = null;
         try { local = localStorage.getItem('wa_build'); } catch (e) { }
         if (!local) { try { localStorage.setItem('wa_build', served); } catch (e) { } return; }
+        staleBundle(served);
         if (local === served) { try { sessionStorage.removeItem('wa_upd'); } catch (e) { } return; }
         var already = false;
         try { already = sessionStorage.getItem('wa_upd') === '1'; } catch (e) { }
