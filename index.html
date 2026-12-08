@@ -3545,7 +3545,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.24 (build 99) · الويب';
+  var APP_VER = '3.25 (build 100) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -3619,6 +3619,8 @@ var qrcode = function() {
     device: '<rect x="2.5" y="4.5" width="13" height="9.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M6 18h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="17" y="9" width="4.6" height="9.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.9"/>',
     back: '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     close: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    mute: '<path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 22a2.4 2.4 0 002.4-2.4h-4.8A2.4 2.4 0 0012 22z" fill="currentColor"/><path d="M19 15.8V11a7 7 0 00-5.3-6.8V3.6a1.7 1.7 0 10-3.4 0v.6c-.9.2-1.7.6-2.4 1.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    block: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.6 5.6l12.8 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     send: '<path d="M3.4 20.4l17.4-8.4L3.4 3.6 3 10l12 2-12 2z"/>',
     chats: '<path d="M4.2 4.2h15.6a1.9 1.9 0 011.9 1.9v9.2a1.9 1.9 0 01-1.9 1.9H9.4l-5 4V6.1a1.9 1.9 0 011.8-1.9z" fill="currentColor"/><path d="M7.6 9.4h8.8M7.6 12.4h5.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
     status: '<circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3.6 3.2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
@@ -3795,7 +3797,7 @@ var qrcode = function() {
         await new Promise(function (r) { setTimeout(r, 600 * (i + 1)); });
       }
     }
-    if (me) { S.me = me; render(); loadChats(); loadStories(); startChatsPoll(); deviceRegister(); return; }
+    if (me) { S.me = me; render(); loadChats(); loadPrefs(); loadBlocks(); loadStories(); startChatsPoll(); deviceRegister(); return; }
     if (me === null && !lastErr) {
       S.token = null; localStorage.removeItem('wa_token'); S.screen = null; render();
       toast(t2('الجهاز ده اتشال من الحساب، سجل دخول تاني', 'This device was removed from the account. Sign in again.'));
@@ -4188,6 +4190,10 @@ var qrcode = function() {
         tgl('disappear', t2('الرسائل ذاتية الاختفاء', 'Disappearing messages'), t2('إيقاف', 'Off'), 'status') +
         tgl('lock', t2('قفل الدردشة', 'Lock chat'), t2('اقفل هذه الدردشة وأخفها على هذا الجهاز.', 'Lock and hide this chat on this device.'), 'lock') +
         tgl('restricted', t2('دردشة مقيدة', 'Restricted chat'), t2('إيقاف التشغيل', 'Off'), 'comm') +
+      '</div>' +
+      (c.other_id ? '<div class="ci-band"><button class="ci-row" data-act="ct-block" data-v="' + esc(c.other_id) + '"><span class="ci-ic">' + svg(IC.block, 'icon sm') + '</span>' +
+        '<span class="ci-tx"><b>' + (isBlocked(c.other_id) ? t2('إلغاء الحظر', 'Unblock') : t2('حظر', 'Block')) + '</b>' +
+        (isBlocked(c.other_id) ? '' : '<small>' + t2('مش هتستقبل رسايل منه ومش هيشوف حالتك.', 'You will not get messages from them and they will not see your status.') + '</small>') + '</span></button></div>' : '') +
       '</div>');
   }
   function logout() { S.token = null; S.me = null; S.screen = null; S.screenVal = null; localStorage.removeItem('wa_token'); stopPolls(); render(); }
@@ -4465,7 +4471,7 @@ var qrcode = function() {
         return '<div class="chat-row' + onCls + '" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
           av({ name: c.other_name, hue: ghue, avatar_path: c.other_avatar }, 'md', ' data-act="photo-view" data-v="' + esc(c.chat_id) + '"') +
           '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div>' +
-          '<div class="time' + (un ? ' un' : '') + '">' + (isPin(c.chat_id) ? '<span class="pinm">' + svg(IC.pin, 'icon xs') + '</span>' : '') + when + '</div></div>' +
+          '<div class="time' + (un ? ' un' : '') + '">' + (isMuted(c.chat_id) ? '<span class="pinm">' + svg(IC.mute, 'icon xs') + '</span>' : '') + (isPin(c.chat_id) ? '<span class="pinm">' + svg(IC.pin, 'icon xs') + '</span>' : '') + when + '</div></div>' +
           '<div class="l2"><div class="last">' + ticks + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
       }).join('');
     }
@@ -5080,7 +5086,8 @@ var qrcode = function() {
       '<button class="tb-btn" data-act="chat-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button>' +
       (S.ctMenuOpen ? ctMenu() : '') +
       '</div>';
-    return '<div class="chat"><div class="ct-par" id="ct-par" hidden></div>' + head +
+    var blockBanner = (c.kind !== 'group' && isBlocked(c.other_id)) ? '<button class="blk-banner" data-act="contact-info">' + svg(IC.block, 'icon sm') + '<span>' + t2('حظرت جهة الاتصال دي. اضغط عشان تلغي الحظر.', 'You blocked this contact. Tap to unblock.') + '</span></button>' : '';
+    return '<div class="chat"><div class="ct-par" id="ct-par" hidden></div>' + head + blockBanner +
       '<div class="msgs wall" id="msgs"></div>' +
       '<button class="to-bottom" data-act="to-bottom" aria-label="آخر الرسائل" hidden>' + svg(IC.down, 'icon sm') + '</button>' +
       '<div class="composer" id="composer">' + replyBarHtml() +
@@ -5178,6 +5185,15 @@ var qrcode = function() {
   function isArc(id) { return !!prefAll('wa_arc')[String(id)]; }
   function isDelChat(c) { var d = prefAll('wa_del'); return d[String(c.chat_id)] !== undefined && d[String(c.chat_id)] === (c.last_at || ''); }
   var LPBLOCK = 0;
+  function muteOf(id) { return prefAll('wa_mute')[String(id)] || null; }
+  function isMuted(id) {
+    var m = muteOf(id);
+    if (!m) return false;
+    if (m === 'forever') return true;
+    var t = new Date(m).getTime();
+    return !isNaN(t) && t > Date.now();
+  }
+  function isBlocked(id) { return !!(S.blocks && S.blocks[String(id)]); }
   function isHid(id) { return !!prefAll('wa_hid')[String(id)]; }
   function msgById(id) { var l = S.msgs || []; for (var i = 0; i < l.length; i++) { if (String(l[i].id) === String(id)) return l[i]; } return null; }
   function msgSnip(m) {
@@ -5305,6 +5321,7 @@ var qrcode = function() {
     var rows = '';
     rows += '<button class="set-row" data-act="chat-arc" data-v="' + esc(id) + '"><span class="tx"><b>' + (isArc(id) ? t2('إلغاء الأرشفة', 'Unarchive') : t2('أرشفة', 'Archive')) + '</b></span></button>';
     rows += '<button class="set-row" data-act="chat-pin" data-v="' + esc(id) + '"><span class="tx"><b>' + (isPin(id) ? t2('إلغاء التثبيت', 'Unpin') : t2('تثبيت', 'Pin')) + '</b></span></button>';
+    rows += '<button class="set-row" data-act="chat-mute-open" data-v="' + esc(id) + '"><span class="tx"><b>' + (isMuted(id) ? t2('إلغاء الكتم', 'Unmute') : t2('كتم الإشعارات', 'Mute notifications')) + '</b></span></button>';
     if (Number(c.unread) > 0) rows += '<button class="set-row" data-act="chat-read" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('تمييز كمقروء', 'Mark as read') + '</b></span></button>';
     rows += '<button class="set-row" data-act="chat-del" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('حذف المحادثة', 'Delete chat') + '</b></span></button>';
     rows += '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button>';
@@ -5319,6 +5336,53 @@ var qrcode = function() {
     return subScreen(t2('المؤرشفة', 'Archived'), rows);
   }
 
+  async function loadPrefs() {
+    if (!S.token) return;
+    try {
+      var list = (await api('chat_prefs_get', { p_token: S.token })) || [];
+      var pin = {}, arc = {}, mute = {};
+      list.forEach(function (p) {
+        if (p.pinned) pin[p.chat_id] = 1;
+        if (p.archived) arc[p.chat_id] = 1;
+        if (p.mute_forever) mute[p.chat_id] = 'forever';
+        else if (p.muted_until && new Date(p.muted_until).getTime() > Date.now()) mute[p.chat_id] = p.muted_until;
+      });
+      try {
+        localStorage.setItem('wa_pin', JSON.stringify(pin));
+        localStorage.setItem('wa_arc', JSON.stringify(arc));
+        localStorage.setItem('wa_mute', JSON.stringify(mute));
+      } catch (e) { }
+      render();
+    } catch (e) { }
+  }
+  async function loadBlocks() {
+    if (!S.token) return;
+    try {
+      var list = (await api('blocked_list', { p_token: S.token })) || [];
+      var m = {};
+      list.forEach(function (b) { if (b && b.id) m[String(b.id)] = 1; });
+      S.blocks = m;
+    } catch (e) { S.blocks = S.blocks || {}; }
+  }
+  async function prefPush(chatId, patch) {
+    if (!S.token) return;
+    var args = { p_token: S.token, p_chat: chatId };
+    Object.keys(patch).forEach(function (k) { args[k] = patch[k]; });
+    try { await api('chat_prefs_set', args); } catch (e) { }
+  }
+  function openMuteSheet(id) {
+    var m = muteOf(id);
+    var cur = isMuted(id) ? (m === 'forever' ? t2('دائمًا', 'Always') : t2('لمدة', 'For a while')) : t2('مقفول', 'Off');
+    var rows = '';
+    rows += '<button class="set-row" data-act="chat-mute" data-v="' + esc(id) + '|480"><span class="tx"><b>' + t2('٨ ساعات', '8 hours') + '</b></span></button>';
+    rows += '<button class="set-row" data-act="chat-mute" data-v="' + esc(id) + '|10080"><span class="tx"><b>' + t2('أسبوع', '1 week') + '</b></span></button>';
+    rows += '<button class="set-row" data-act="chat-mute" data-v="' + esc(id) + '|forever"><span class="tx"><b>' + t2('دائمًا', 'Always') + '</b></span></button>';
+    if (m) rows += '<button class="set-row" data-act="chat-mute" data-v="' + esc(id) + '|off"><span class="tx"><b>' + t2('إلغاء الكتم', 'Unmute') + '</b></span></button>';
+    rows += '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button>';
+    sheet('<div class="sheet-head"><h2>' + t2('كتم الإشعارات', 'Mute notifications') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:6px 16px 10px"><div class="fine">' + t2('الحالة: ', 'Now: ') + esc(cur) + '</div></div>' +
+      '<div class="sheet-body" style="padding-top:0">' + rows + '</div>', 'sheet-mute');
+  }
   async function loadContactPhone(row) {
     if (!row || row.other_phone || !S.token || !row.other_id) return;
     try {
@@ -5779,7 +5843,7 @@ var qrcode = function() {
       ['ct-contact', null, 'عرض جهة الاتصال'],
       ['chat-search', null, 'بحث'],
       ['ct-soon', 'ctmedia', 'وسائط وروابط ومستندات'],
-      ['ct-soon', 'ctmute', 'كتم الإشعارات'],
+      ['chat-mute-open', (S.chat && S.chat.chat_id) || '', 'كتم الإشعارات'],
       ['ct-soon', 'ctvanish', 'الرسائل ذاتية الاختفاء'],
       ['chat-theme', null, 'سمة الدردشة'],
       ['ct-soon', 'ctmore', 'المزيد']
@@ -6174,18 +6238,56 @@ var qrcode = function() {
   async function groupInfo() {
     var c = S.chat; if (!c) return;
     var mem = null;
-    try { mem = await api('group_members', { p_token: S.token, p_chat: c.chat_id }); } catch (e) { mem = null; }
+    try { mem = await api('group_admin_list', { p_token: S.token, p_chat: c.chat_id }); } catch (e) {
+      try { mem = await api('group_members', { p_token: S.token, p_chat: c.chat_id }); } catch (e2) { mem = null; }
+    }
+    var meId = S.me && S.me.id;
+    var mine = null;
+    (mem || []).forEach(function (p) { if (p.id === meId) mine = p; });
+    var iAmAdmin = !!(mine && (mine.role === 'admin' || mine.role === 'owner'));
+    S.gAdmin = iAmAdmin;
+    S.gMembers = mem || [];
     var body;
-    if (!mem) body = '<div class="empty"><b>مش قادر أجيب الأعضاء دلوقتي</b>جرب تفتح بيانات المجموعة تاني بعد شوية.</div>';
+    if (!mem) body = '<div class="empty"><b>' + t2('مش قادر أجيب الأعضاء دلوقتي', 'Could not load the members now') + '</b>' + t2('جرب تفتح بيانات المجموعة تاني بعد شوية.', 'Open the group info again in a moment.') + '</div>';
     else body = mem.length ? mem.map(function (p) {
-      return '<div class="chat-row">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
-        '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + (p.id === (S.me && S.me.id) ? ' (أنت)' : '') + '</div></div>' +
-        '<div class="l2"><div class="last">+' + esc(p.phone) + '</div></div></div></div>';
-    }).join('') : '<div class="empty"><b>مفيش أعضاء</b></div>';
-    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>بيانات المجموعة</h2><div class="spacer"></div></div>' +
-      '<div class="gnew-top"><div class="gname-big">' + esc(c.other_name) + '</div><div class="gsub">' + (mem ? mem.length : (Number(c.member_count) || 1)) + ' مشاركين</div></div>' +
-      '<div class="gsel-line">الأعضاء</div>' +
+      var role = p.role === 'owner' ? t2('المالك', 'Owner') : p.role === 'admin' ? t2('مشرف', 'Admin') : '';
+      return '<button class="chat-row" data-act="gm-open" data-v="' + esc(p.id) + '">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + (p.id === meId ? t2(' (أنت)', ' (you)') : '') + '</div></div>' +
+        '<div class="l2"><div class="last">' + (role ? esc(role) + ' · ' : '') + '+' + esc(p.phone || '') + '</div></div></div></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش أعضاء', 'No members') + '</b></div>';
+    var addRow = iAmAdmin ? '<div class="sheet-body" style="padding:0 0 8px"><button class="set-row" data-act="gm-add-open"><span class="tx"><b>' + t2('إضافة مشاركين', 'Add participants') + '</b></span></button></div>' : '';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('بيانات المجموعة', 'Group info') + '</h2><div class="spacer"></div></div>' +
+      '<div class="gnew-top"><div class="gname-big">' + esc(c.other_name) + '</div><div class="gsub">' + (mem ? mem.length : (Number(c.member_count) || 1)) + t2(' مشاركين', ' participants') + '</div></div>' +
+      '<div class="gsel-line">' + t2('الأعضاء', 'Members') + '</div>' +
+      addRow +
       '<div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-ginfo');
+  }
+  function gmOpen(id) {
+    var mem = S.gMembers || [];
+    var p = null;
+    mem.forEach(function (x) { if (String(x.id) === String(id)) p = x; });
+    if (!p) return;
+    var meId = S.me && S.me.id;
+    var rows = '';
+    if (S.gAdmin && String(id) !== String(meId) && p.role !== 'owner') {
+      rows += '<button class="set-row" data-act="gm-role" data-v="' + esc(id) + '|' + (p.role === 'admin' ? 'member' : 'admin') + '"><span class="tx"><b>' + (p.role === 'admin' ? t2('إزالة الإشراف', 'Dismiss as admin') : t2('ترقية لمشرف', 'Make group admin')) + '</b></span></button>';
+      rows += '<button class="set-row" data-act="gm-remove" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('إزالة من المجموعة', 'Remove from group') + '</b></span></button>';
+    }
+    rows += '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button>';
+    sheet('<div class="sheet-head"><h2>' + esc(p.name || '') + '</h2><div class="spacer"></div></div><div class="sheet-body" style="padding-top:0">' + rows + '</div>', 'sheet-gm');
+  }
+  async function gmAddOpen() {
+    var list = [];
+    try { list = (await api('people', { p_token: S.token })) || []; } catch (e) { list = []; }
+    var have = {};
+    (S.gMembers || []).forEach(function (m) { have[String(m.id)] = 1; });
+    list = list.filter(function (p) { return !have[String(p.id)]; });
+    var rows = list.length ? list.map(function (p) {
+      return '<button class="chat-row" data-act="gm-add" data-v="' + esc(p.id) + '">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + '</div></div><div class="l2"><div class="last">+' + esc(p.phone) + '</div></div></div></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش حد تاني مسجل', 'Nobody else is registered') + '</b>' + t2('كل اللي في WhatsAppi بقوا في المجموعة.', 'Everyone on WhatsAppi is already in this group.') + '</div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('إضافة مشاركين', 'Add participants') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>', 'sheet-gadd');
   }
   function mainMenu() {
     sheet('<div class="sheet-body" style="padding-top:8px">' +
@@ -6429,13 +6531,65 @@ var qrcode = function() {
       }
       case 'open-archive': openScreen('archive'); break;
       case 'chat-arc': {
-        prefSet('wa_arc', val, !isArc(val)); closeSheets(); render();
+        prefSet('wa_arc', val, !isArc(val)); prefPush(val, { p_archive: isArc(val) }); closeSheets(); render();
         toast(isArc(val) ? t2('اتأرشفت', 'Archived') : t2('رجع من المؤرشفة', 'Unarchived'));
         break;
       }
       case 'chat-pin': {
-        prefSet('wa_pin', val, !isPin(val)); closeSheets(); render();
+        prefSet('wa_pin', val, !isPin(val)); prefPush(val, { p_pin: isPin(val) }); closeSheets(); render();
         toast(isPin(val) ? t2('اتثبتت فوق', 'Pinned') : t2('اتشال التثبيت', 'Unpinned'));
+        break;
+      }
+      case 'chat-mute-open': { closeSheets(); openMuteSheet(val); break; }
+      case 'chat-mute': {
+        var mp = String(val).split('|');
+        var mchat = mp[0], how = mp[1];
+        var patch = {};
+        if (how === 'off') patch.p_unmute = true;
+        else if (how === 'forever') patch.p_mute_forever = true;
+        else patch.p_mute_minutes = Number(how);
+        await prefPush(mchat, patch);
+        var mm = prefAll('wa_mute');
+        if (how === 'off') delete mm[mchat];
+        else if (how === 'forever') mm[mchat] = 'forever';
+        else mm[mchat] = new Date(Date.now() + Number(how) * 60000).toISOString();
+        try { localStorage.setItem('wa_mute', JSON.stringify(mm)); } catch (e) { }
+        closeSheets(); render();
+        toast(how === 'off' ? t2('الإشعارات رجعت', 'Notifications are back') : t2('اتكتمت', 'Muted'));
+        break;
+      }
+      case 'ct-block': {
+        var other = val, on = !isBlocked(other);
+        try { await api('block_set', { p_token: S.token, p_other: other, p_block: on }); }
+        catch (e5) { toast(t2('مش قادر أظبط الحظر، جرب تاني', 'Could not change the block, try again')); break; }
+        S.blocks = S.blocks || {};
+        if (on) S.blocks[String(other)] = 1; else delete S.blocks[String(other)];
+        closeSheets(); render();
+        toast(on ? t2('اتحظر', 'Blocked') : t2('اتشال الحظر', 'Unblocked'));
+        break;
+      }
+      case 'gm-open': { gmOpen(val); break; }
+      case 'gm-add-open': { closeSheets(); await gmAddOpen(); break; }
+      case 'gm-add': {
+        try { await api('group_member_add', { p_token: S.token, p_chat: S.chat.chat_id, p_other: val }); }
+        catch (e6) { toast(t2('مش قادر أضيفه، جرب تاني', 'Could not add them, try again')); break; }
+        closeSheets(); await loadChats(); await groupInfo();
+        toast(t2('اتضاف للمجموعة', 'Added to the group'));
+        break;
+      }
+      case 'gm-remove': {
+        try { await api('group_member_remove', { p_token: S.token, p_chat: S.chat.chat_id, p_other: val }); }
+        catch (e7) { toast(t2('مش قادر أشيله، جرب تاني', 'Could not remove them, try again')); break; }
+        closeSheets(); await loadChats(); await groupInfo();
+        toast(t2('اتشال من المجموعة', 'Removed from the group'));
+        break;
+      }
+      case 'gm-role': {
+        var rp = String(val).split('|');
+        try { await api('group_member_role', { p_token: S.token, p_chat: S.chat.chat_id, p_other: rp[0], p_role: rp[1] }); }
+        catch (e8) { toast(t2('مش قادر أغيّر الإشراف، جرب تاني', 'Could not change the admin role, try again')); break; }
+        closeSheets(); await groupInfo();
+        toast(rp[1] === 'admin' ? t2('بقى مشرف', 'Now an admin') : t2('اتشال الإشراف', 'Admin removed'));
         break;
       }
       case 'chat-read': {
@@ -6790,7 +6944,7 @@ var qrcode = function() {
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '35';
+      var KEY = 'wa_reset_v', CUR = '36';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
@@ -7009,6 +7163,9 @@ html[data-theme="dark"] .arc-row{background:#09131A;border-bottom-color:#152229}
 html[data-theme="dark"] .arc-row .arc-tx{color:#E8F2EC}
 .chat-row .time .pinm{display:inline-block;vertical-align:-3px;margin-inline-end:3px;opacity:.75}
 .chat-head .who .st.is-typing{color:var(--g2);font-weight:600}
+.blk-banner{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#FFF1F0;color:#8A2B22;padding:10px 16px;font:inherit;font-size:13px;text-align:start;cursor:pointer;border-bottom:1px solid #F5D7D4}
+.blk-banner svg{flex:0 0 auto}
+html[data-theme="dark"] .blk-banner{background:#2A1714;color:#F3B7B0;border-bottom-color:#3A211D}
 #reply-slot{flex:0 0 100%;order:-1}
 .av[data-act]{cursor:pointer}
 </style>
