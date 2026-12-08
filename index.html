@@ -1289,7 +1289,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-126"
+  version: "whatsappi-127"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3603,7 +3603,8 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.44 (build 126) · الويب';
+  var APP_VER = '3.45 (build 127)';
+  function verLine() { return APP_VER + ' · ' + t2('الويب', 'Web'); }
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4778,8 +4779,6 @@ var qrcode = function() {
     videocall: [['مكالمات الفيديو', 'مكالمات الفيديو مش متاحة لسه. المكالمات الصوتية شغالة بين أي جهازين في التطبيق. الفيديو جاي في تحديث.'], ['Video calls', 'Video calls are not available yet. Voice calls work between any two devices in the app. Video arrives in an update.']],
     mediavis: [['إمكانية رؤية الوسائط', 'هنا تختار إذا كانت وسائط المحادثة تتحفظ في معرض الموبايل. بنجهزها.'], ['Media visibility', 'This is where you choose whether this chat saves media to your phone gallery. It is being built.']],
 
-    broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
-    ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
     atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
     atai: [['صور الذكاء الاصطناعي', 'هنا تعمل صور بالذكاء الاصطناعي وتبعتها في المحادثة. جاي في تحديث.'], ['AI images', 'This is where you create AI images and send them in the chat. It arrives in an update.']],
   };
@@ -4884,7 +4883,7 @@ var qrcode = function() {
         '<span class="set-av-cam">' + svg(IC.camera, 'icon xs') + '</span></button></div>' +
       '<div class="set-card2"><button class="set-name" data-act="set-profile">' + esc(me.name || '') + svg(IC.chev, 'icon xs') + '</button>' +
       '<div class="set-list">' + rows + '</div>' +
-      '<div class="set-fine">WhatsAppi · نسخة ' + esc(APP_VER) + '</div></div></div>';
+      '<div class="set-fine">WhatsAppi · ' + esc(t2('نسخة', 'version')) + ' ' + esc(verLine()) + '</div></div></div>';
   }
   function profileScreen() {
     var me = S.me || {};
@@ -4921,7 +4920,7 @@ var qrcode = function() {
       '<button class="btn danger" data-act="set-logout">تسجيل الخروج</button>' +
       '<div class="fine">تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.</div>' +
       '<div class="set-list card"><button class="set-item" data-act="set-del-open"><span class="si-tx">' +
-      '<b style="color:#d93025">حذف حسابي</b><small>بيمسح حسابك وكل حاجة فيه نهائي. مش زي تسجيل الخروج.</small></span>' +
+      '<b style="color:#d93025">حذف حسابي</b><small>حذف الحساب بيمسح حسابك وكل حاجة فيه نهائي. مش زي تسجيل الخروج.</small></span>' +
       '<span class="set-val" style="color:#d93025">›</span></button></div>');
   }
   function deleteAccountScreen() {
@@ -4962,11 +4961,11 @@ var qrcode = function() {
   }
   function helpScreen() {
     var ph = (S.me && S.me.phone) ? ('+' + S.me.phone) : '';
-    var body = t2('اكتب مشكلتك هنا:', 'Describe the problem here:') + '\n\n---\n' + t2('الإصدار:', 'Version:') + ' ' + APP_VER + '\n' + t2('الرقم:', 'Number:') + ' ' + ph;
+    var body = t2('اكتب مشكلتك هنا:', 'Describe the problem here:') + '\n\n---\n' + t2('الإصدار:', 'Version:') + ' ' + verLine() + '\n' + t2('الرقم:', 'Number:') + ' ' + ph;
     var href = 'mailto:za9757810@gmail.com?subject=' + encodeURIComponent('WhatsAppi support') + '&body=' + encodeURIComponent(body);
     return subScreen(t2('المساعدة والدعم', 'Help and support'),
       '<div class="set-list card">' +
-      '<div class="set-item static"><span class="si-tx"><b>' + t2('الإصدار', 'Version') + '</b><small>' + esc(APP_VER) + '</small></span></div>' +
+      '<div class="set-item static"><span class="si-tx"><b>' + t2('الإصدار', 'Version') + '</b><small>' + esc(verLine()) + '</small></span></div>' +
       '<div class="set-item static"><span class="si-tx"><b>' + t2('رقمك', 'Your number') + '</b><small>' + esc(ph) + '</small></span></div>' +
       '</div>' +
       '<a class="btn" style="display:block;text-align:center;text-decoration:none" href="' + esc(href) + '">' + t2('كلّمنا على الإيميل', 'Email us') + '</a>' +
@@ -4983,7 +4982,7 @@ var qrcode = function() {
   }
   function updatesScreen() {
     return subScreen('تحديثات التطبيق',
-      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>النسخة الحالية</b><small>' + esc(APP_VER) + '</small></span></div>' +
+      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>النسخة الحالية</b><small>' + esc(verLine()) + '</small></span></div>' +
       '<div class="set-item static"><span class="si-tx"><b>التحديث</b><small>التطبيق بيحدّث نفسه لما تفتحه وهو متصل.</small></span></div></div>' +
       '<button class="btn" data-act="set-check-update">تحقق من التحديث دلوقتي</button>');
   }
@@ -6521,14 +6520,14 @@ var qrcode = function() {
   }
   function ctMenu() {
     var items = [
-      ['new-group', null, 'مجموعة جديدة'],
-      ['ct-contact', null, 'عرض جهة الاتصال'],
-      ['chat-search', null, 'بحث'],
-      ['ct-soon', 'ctmedia', 'وسائط وروابط ومستندات'],
-      ['chat-mute-open', (S.chat && S.chat.chat_id) || '', 'كتم الإشعارات'],
-      ['chat-ttl-open', (S.chat && S.chat.chat_id) || '', 'الرسائل ذاتية الاختفاء'],
-      ['chat-theme', null, 'سمة الدردشة'],
-      ['chat-more-open', (S.chat && S.chat.chat_id) || '', 'المزيد']
+      ['new-group', null, t2('مجموعة جديدة', 'New group')],
+      ['ct-contact', null, t2('عرض جهة الاتصال', 'View contact')],
+      ['chat-search', null, t2('بحث', 'Search')],
+      ['ct-media', null, t2('وسائط وروابط ومستندات', 'Media, links and docs')],
+      ['chat-mute-open', (S.chat && S.chat.chat_id) || '', t2('كتم الإشعارات', 'Mute notifications')],
+      ['chat-ttl-open', (S.chat && S.chat.chat_id) || '', t2('الرسائل ذاتية الاختفاء', 'Disappearing messages')],
+      ['chat-theme', null, t2('سمة الدردشة', 'Chat theme')],
+      ['chat-more-open', (S.chat && S.chat.chat_id) || '', t2('المزيد', 'More')]
     ];
     if (S.chat && S.chat.kind === 'group') items.splice(2, 0, ['event-new', S.chat.chat_id, t2('إنشاء حدث', 'Create event')]);
     var h = '';
@@ -7443,7 +7442,7 @@ var qrcode = function() {
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
       case 'help-copy': {
-        var htxt = ((typeof APP_VER === 'string') ? APP_VER : '') + ' / ' + ((S.me && S.me.phone) ? ('+' + S.me.phone) : '');
+        var htxt = verLine() + ' / ' + ((S.me && S.me.phone) ? ('+' + S.me.phone) : '');
         try { await navigator.clipboard.writeText(htxt); toast(t2('اتنسخ', 'Copied')); } catch (e) { toast(htxt); }
         break;
       }
@@ -7899,6 +7898,7 @@ var qrcode = function() {
       case 'ct-menu-close': S.ctMenuOpen = false; render(); break;
       case 'ct-contact': S.ctMenuOpen = false; S.contactRow = S.chat || null; openScreen('contact'); loadContactPhone(S.contactRow); break;
       case 'ct-soon': S.ctMenuOpen = false; openScreen('soon', val); break;
+      case 'ct-media': S.ctMenuOpen = false; openScreen('media'); break;
       case 'chat-search': S.chatSearch = { q: '', idx: 0, focus: true }; S.hits = []; render(); break;
       case 'chat-search-close': S.chatSearch = null; S.hits = []; render(); break;
       case 'cs-prev': csMove(-1); break;
@@ -8239,6 +8239,7 @@ var qrcode = function() {
     'الكاميرا مش شغالة':'The camera is not running','تسجيل الفيديو مش متاح على الجهاز ده':'Video recording is not available on this device',
     'التسجيل فاضي، جرب تاني':'The recording was empty, try again','الفيديو أكبر من 25 ميجا، جرب مقطع أقصر':'The video is over 25 MB, try a shorter clip',
     'جاري رفع الفيديو…':'Uploading the video…','اتبعث الفيديو':'Video sent','الفيديو ماراحش، جرب تاني':'The video did not send, try again',
+    'الصوت ومعاينة الرسالة':'Sound and message preview','حجم الخط وتباين أعلى':'Text size and higher contrast','ابعتلهم لينك WhatsAppi':'Send them a WhatsAppi link',
     'المزيد':'More','مسح المحادثة':'Clear chat','أرشفة المحادثة':'Archive chat','اتمسحت المحادثة من عندك':'Chat cleared for you',
     'المسح بيشيل الرسايل من عندك انت على الجهاز ده، وبتفضل عند الطرف التاني.':'Clearing removes the messages for you on this device; the other side keeps theirs.',
     'الرسائل بتختفي بعد ':'Messages disappear after ','الرسايل القديمة اختفت':'Older messages are gone','المحادثة دي رسايلها بتختفي بعد ':'Messages in this chat disappear after ','الرسائل هتختفي بعد ':'Messages will disappear after ',
