@@ -1096,6 +1096,8 @@ html[data-contrast="high"] .soon-card p,html[data-contrast="high"] .soon-card b{
 .chips .chip{flex:0 0 auto}
 .lst-ic{width:40px;height:40px;border-radius:50%;background:#EAF6EF;color:#128C4A;display:grid;place-items:center;flex:0 0 auto;margin-inline-end:10px}
 html[data-theme="dark"] .lst-ic{background:#16262E;color:#5FD08C}
+.dl-ph{display:flex;align-items:center;gap:8px;border:0;background:#EEF3F0;color:#3C554B;border-radius:10px;padding:14px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+html[data-theme="dark"] .dl-ph{background:#16262E;color:#C9DAD2}
 .ev-card{width:250px;background:#fff;border-radius:12px;padding:10px 12px}
 .ev-hd{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}
 .ev-hd b{font-weight:700}
@@ -1287,7 +1289,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-124"
+  version: "whatsappi-125"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3601,7 +3603,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.42 (build 124) · الويب';
+  var APP_VER = '3.43 (build 125) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4767,7 +4769,7 @@ var qrcode = function() {
   /* A row or tab only ships when it does something real. Flip to true as each one is built. */
   var FEATURES = {
     lists: false, devices: true, backup: false, broadcasts: false, events: false,
-    notifications: true, storage: true, accessibility: true, help: true, qr: true,
+    notifications: true, storage: false, accessibility: true, help: true, qr: true,
     communities: true, calls: true
   };
   /* status copy for screens that are not built yet: says what it will do, in one line */
@@ -4777,7 +4779,6 @@ var qrcode = function() {
     mediavis: [['إمكانية رؤية الوسائط', 'هنا تختار إذا كانت وسائط المحادثة تتحفظ في معرض الموبايل. بنجهزها.'], ['Media visibility', 'This is where you choose whether this chat saves media to your phone gallery. It is being built.']],
 
     broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
-    storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
     help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
     atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
@@ -4867,7 +4868,7 @@ var qrcode = function() {
     rows += setRow('cast', 'البث', 'ابعت رسالة واحدة لمجموعة من الناس', 'set-cast');
     rows += setRow('cal', 'الأحداث', 'اعمل حدث في مجموعة', 'set-events');
     if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'الصوت ومعاينة الرسالة', 'set-notif');
-    if (FEATURES.storage) rows += setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'storage');
+    rows += setRow('db', 'الحفظ والبيانات', 'التحميل التلقائي وبيانات التطبيق', 'set-storage');
     if (FEATURES.accessibility) rows += setRow('access', 'إمكانية الوصول', 'حجم الخط وتباين أعلى', 'set-access');
     rows += setRow('globe', 'لغة التطبيق', langLabel(), 'set-lang-open');
     if (FEATURES.help) rows += setRow('help', 'المساعدة والدعم', 'تواصل معانا', 'set-help');
@@ -5436,6 +5437,7 @@ var qrcode = function() {
       '<button class="spd" data-act="voice-speed" data-v="' + esc(String(m.id)) + '">1×</button></div>';
   }
   function fillVoiceDurs() {
+    if (!dlOn('aud')) return;
     var els = document.querySelectorAll('.voice[data-src]');
     for (var i = 0; i < els.length; i++) {
       (function (el) {
@@ -6075,11 +6077,13 @@ var qrcode = function() {
       var media = '', hasMedia = false;
       if (!m.deleted_at && m.media_path) {
         hasMedia = true;
-        if (m.kind === 'image') media = '<div class="mimg"><img src="' + esc(murl(m.media_path)) + '" alt="" onerror="this.remove()" data-act="open-img" data-v="' + esc(murl(m.media_path)) + '"></div>';
-        else if (m.kind === 'video') media = '<div class="mvid"><video src="' + esc(murl(m.media_path)) + '" controls playsinline preload="metadata"></video></div>';
+        if (m.kind === 'image') media = dlOn('img')
+          ? '<div class="mimg"><img src="' + esc(murl(m.media_path)) + '" alt="" onerror="this.remove()" data-act="open-img" data-v="' + esc(murl(m.media_path)) + '"></div>'
+          : '<div class="mimg"><button class="dl-ph" data-act="dl-img" data-v="' + esc(murl(m.media_path)) + '">' + svg(IC.image, 'icon') + '<span>' + t2('تحميل الصورة', 'Load photo') + '</span></button></div>';
+        else if (m.kind === 'video') media = '<div class="mvid"><video src="' + esc(murl(m.media_path)) + '" controls playsinline preload="' + (dlOn('vid') ? 'metadata' : 'none') + '"></video></div>';
         else if (m.kind === 'voice') media = voiceHtml(m);
         else if (m.kind === 'document') media = docHtml(m);
-        else if (m.kind === 'videonote') media = '<div class="vnote" data-act="vnote" style="width:190px;height:190px;border-radius:50%;overflow:hidden;background:#000"><video src="' + esc(murl(m.media_path)) + '" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video><span class="vnm">🔇</span></div>';
+        else if (m.kind === 'videonote') media = '<div class="vnote" data-act="vnote" style="width:190px;height:190px;border-radius:50%;overflow:hidden;background:#000"><video src="' + esc(murl(m.media_path)) + '"' + (dlOn('vid') ? ' autoplay' : '') + ' muted loop playsinline preload="' + (dlOn('vid') ? 'metadata' : 'none') + '" style="width:100%;height:100%;object-fit:cover;display:block"></video><span class="vnm">🔇</span></div>';
       }
       if (!m.deleted_at && m.kind === 'list') { hasMedia = true; media = listHtml(m); txt = ''; }
       if (!m.deleted_at && m.kind === 'event') { hasMedia = true; media = eventHtml(m, EVST); txt = ''; }
@@ -6954,6 +6958,33 @@ var qrcode = function() {
     } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الفيديو ماراحش، جرب تاني', 'The video did not send, try again')); }
   }
 
+  /* ---------- storage & data ---------- */
+  function dlAll() { try { var a = JSON.parse(localStorage.getItem('wa_dl') || '{}'); return (a && typeof a === 'object') ? a : {}; } catch (e) { return {}; } }
+  function dlOn(k) { var a = dlAll(); return a[k] === undefined ? true : !!a[k]; }
+  function dlSet(k, on) { var a = dlAll(); a[k] = on ? 1 : 0; try { localStorage.setItem('wa_dl', JSON.stringify(a)); } catch (e) { } }
+  function localBytes() {
+    var n = 0;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i) || ''; n += k.length + String(localStorage.getItem(k) || '').length; } } catch (e) { }
+    return n;
+  }
+  function storageSheet() {
+    function row(k, label, sub) {
+      return '<button class="set-item" data-act="dl-tgl" data-v="' + k + '"><span class="si-tx"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
+        (dlOn(k) ? '<span class="set-val">' + t2('مفعّل', 'On') + '</span>' : '<span class="set-val">' + t2('مقفول', 'Off') + '</span>') + '</button>';
+    }
+    var bytes = localBytes();
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('الحفظ والبيانات', 'Storage and data') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding-top:0">' +
+      '<div class="lst-lbl" style="margin:6px 4px 8px">' + t2('التحميل التلقائي', 'Auto-download') + '</div>' +
+      row('img', t2('الصور', 'Photos'), t2('لما تقفلها، الصورة بتيجي بزرار تحميل', 'When off, a photo shows a load button')) +
+      row('vid', t2('الفيديو', 'Videos'), t2('لما تقفلها، الفيديو مابيتحملش غير لما تشغله', 'When off, a video loads only when you play it')) +
+      row('aud', t2('الرسايل الصوتية', 'Voice messages'), t2('لما تقفلها، مدة الرسالة بتظهر لما تشغلها', 'When off, a voice note shows its length once you play it')) +
+      '<div class="lst-lbl" style="margin:16px 4px 8px">' + t2('البيانات على الجهاز', 'Data on this device') + '</div>' +
+      '<div class="set-item" style="cursor:default"><span class="si-tx"><b>' + t2('بيانات التطبيق', 'App data') + '</b><small>' + esc(fmtSize(bytes)) + '</small></span></div>' +
+      '<div class="fine" style="margin:12px 4px">' + t2('ده حجم اللي التطبيق حافظه على جهازك: إعداداتك وقوايمك وآخر نسخة. الصور والفيديوهات مش بتتحفظ على الموبايل، بتتحمل من السيرفر كل مرة.', 'This is what the app keeps on your device: your settings, your lists and your last copy. Photos and videos are not saved on the phone; they load from the server each time.') + '</div>' +
+      '</div>', 'sheet-storage');
+  }
+
   /* ---------- backup (export to device) ---------- */
   var BK = { busy: false };
   function backupSheet() {
@@ -7400,6 +7431,22 @@ var qrcode = function() {
       case 'set-invite': openScreen('invite'); break;
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
+      case 'set-storage': storageSheet(); break;
+      case 'dl-tgl': {
+        var dk = String(val);
+        dlSet(dk, !dlOn(dk));
+        closeSheets(); renderMsgs(); storageSheet();
+        break;
+      }
+      case 'dl-img': {
+        var iu = String(val);
+        var im = document.createElement('img');
+        im.src = iu; im.alt = '';
+        im.setAttribute('data-act', 'open-img'); im.setAttribute('data-v', iu);
+        im.setAttribute('onerror', 'this.remove()');
+        if (t.parentNode) t.parentNode.replaceChild(im, t);
+        break;
+      }
       case 'set-backup': backupSheet(); break;
       case 'backup-run': await backupRun(); break;
       case 'set-events': eventsSheet(); break;
@@ -8046,6 +8093,19 @@ var qrcode = function() {
 
   /* ---------- language ---------- */
   var EN = {
+    'التحميل التلقائي وبيانات التطبيق':'Auto-download and app data',
+    'التحميل التلقائي':'Auto-download',
+    'الصور':'Photos',
+    'لما تقفلها، الصورة بتيجي بزرار تحميل':'When off, a photo shows a load button',
+    'الفيديو':'Videos',
+    'لما تقفلها، الفيديو مابيتحملش غير لما تشغله':'When off, a video loads only when you play it',
+    'الرسايل الصوتية':'Voice messages',
+    'لما تقفلها، مدة الرسالة بتظهر لما تشغلها':'When off, a voice note shows its length once you play it',
+    'البيانات على الجهاز':'Data on this device',
+    'بيانات التطبيق':'App data',
+    'مفعّل':'On',
+    'تحميل الصورة':'Load photo',
+    'ده حجم اللي التطبيق حافظه على جهازك: إعداداتك وقوايمك وآخر نسخة. الصور والفيديوهات مش بتتحفظ على الموبايل، بتتحمل من السيرفر كل مرة.':'This is what the app keeps on your device: your settings, your lists and your last copy. Photos and videos are not saved on the phone; they load from the server each time.',
     'نسخة من محادثاتك على جهازك':'A copy of your chats on your device',
     'آخر نسخة':'Last copy',
     'لسه ماعملتش نسخة':'No copy yet',
