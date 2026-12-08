@@ -1231,7 +1231,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-107"
+  version: "whatsappi-108"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -4632,11 +4632,9 @@ var qrcode = function() {
   /* status copy for screens that are not built yet: says what it will do, in one line */
   function t2(ar, en) { return currentLang() === 'en' ? en : ar; }
   var SOON = {
+    videocall: [['مكالمات الفيديو', 'مكالمات الفيديو مش متاحة لسه. المكالمات الصوتية شغالة بين أي جهازين في التطبيق. الفيديو جاي في تحديث.'], ['Video calls', 'Video calls are not available yet. Voice calls work between any two devices in the app. Video arrives in an update.']],
     chatmedia: [['وسائط وروابط ومستندات', 'هنا هتلاقي كل الصور والفيديوهات واللينكات والمستندات اللي اتبادلت في المحادثة دي. بنجهزها.'], ['Media, links and docs', 'This is where every photo, video, link and document shared in this chat will live. It is being built.']],
     mediavis: [['إمكانية رؤية الوسائط', 'هنا تختار إذا كانت وسائط المحادثة تتحفظ في معرض الموبايل. بنجهزها.'], ['Media visibility', 'This is where you choose whether this chat saves media to your phone gallery. It is being built.']],
-    communities: [['المجتمعات', 'هنا هتلاقي المجتمعات اللي بتشارك فيها، ومين معاك في كل واحد. بنجهزها وهتوصلك في تحديث.'], ['Communities', 'This is where the communities you are part of will live. It is being built and arrives in an update.']],
-    calls: [['المكالمات', 'هنا هتلاقي سجل المكالمات الصوتية والفيديو، ومكالمات فايتة ومستلمة. بنجهزها وهتوصلك في تحديث.'], ['Calls', 'This is where voice and video call history will live. It is being built and arrives in an update.']],
-    devices: [['الأجهزة المرتبطة', 'هنا تربط جهاز تاني بحسابك. الحساب بيفتح على جهاز واحد دلوقتي، والربط جاي في تحديث.'], ['Linked devices', 'This is where you will link another device. The account opens on one device for now; linking arrives in an update.']],
     lists: [['القوائم', 'هنا تنظّم الناس في قوائم وتبعتلهم مرة واحدة. محتاجة المجموعات الأول، وجاية في تحديث.'], ['Lists', 'This is where you will group people into lists and message them at once. It needs groups first and arrives in an update.']],
     backup: [['المحادثات', 'هنا نسخة احتياطية للمحادثات. محادثاتك محفوظة على السيرفر وبتظهر لما تسجل دخول، والنسخة الاحتياطية جاية في تحديث.'], ['Chats', 'This is where chat backup will live. Your chats are stored on the server and appear when you sign in; backup arrives in an update.']],
     broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
@@ -4658,7 +4656,6 @@ var qrcode = function() {
     camvideo: [['فيديو', 'هنا تصور فيديو وتبعته في المحادثة. جاي في تحديث.'], ['Video', 'This is where you record a video and send it in the chat. It arrives in an update.']],
     camnote: [['ملاحظة فيديو', 'هنا تصور ملاحظة فيديو قصيرة وتبعتها. جاية في تحديث.'], ['Video note', 'This is where you record a short video note and send it. It arrives in an update.']],
     stprivacy: [['خصوصية الحالة', 'هنا تختار مين يشوف حالتك. جاية في تحديث.'], ['Status privacy', 'This is where you choose who sees your status. It arrives in an update.']],
-    qr: [['كود QR', 'هنا كود QR لربط جهاز تاني بحسابك. جاي في تحديث.'], ['QR code', 'This is where a QR code links another device to your account. It arrives in an update.']]
   };
   function soonCard(key) {
     var row = SOON[key] || [['قريب', 'الشاشة دي جاية في تحديث.'], ['Soon', 'This screen arrives in an update.']];
@@ -7048,13 +7045,13 @@ var qrcode = function() {
       case 'mic': break;
       case 'chat-menu': S.ctMenuOpen = !S.ctMenuOpen; render(); break;
       case 'ct-menu-close': S.ctMenuOpen = false; render(); break;
-      case 'ct-contact': S.ctMenuOpen = false; openScreen('soon', 'ctcontact'); break;
+      case 'ct-contact': S.ctMenuOpen = false; S.contactRow = S.chat || null; openScreen('contact'); loadContactPhone(S.contactRow); break;
       case 'ct-soon': S.ctMenuOpen = false; openScreen('soon', val); break;
       case 'chat-search': S.chatSearch = { q: '', idx: 0, focus: true }; S.hits = []; render(); break;
       case 'chat-search-close': S.chatSearch = null; S.hits = []; render(); break;
       case 'cs-prev': csMove(-1); break;
       case 'cs-next': csMove(1); break;
-      case 'call-video': openScreen('soon', 'calls'); break;
+      case 'call-video': openScreen('soon', 'videocall'); break;
       case 'call-voice': callStart(); break;
       case 'call-accept': callAccept(); break;
       case 'call-reject': if (CALL.remoteId) callSend(CALL.remoteId, 'reject', { from: CALL.myId }); callCleanup(); break;
