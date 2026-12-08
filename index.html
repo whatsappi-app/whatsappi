@@ -3545,7 +3545,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.25 (build 100) · الويب';
+  var APP_VER = '3.27 (build 102) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4387,7 +4387,7 @@ var qrcode = function() {
     else right += dotsBtn;
     var head = '<div class="topbar st-top' + (S.tab === 'chats' ? ' home-top' : '') + '"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right + '</div>';
     var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? statusTab() :
-      S.tab === 'communities' ? soonTab('communities') :
+      S.tab === 'communities' ? communitiesTab() :
       S.tab === 'calls' ? soonTab('calls') : settingsTab();
     var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' : '';
     var pane = (isDesk() && !S.chat) ? deskPane() : '';
@@ -4437,6 +4437,7 @@ var qrcode = function() {
     var realUnread = (S.chats || []).reduce(function (n, c) { return n + (Number(c.unread) || 0); }, 0);
     var demo = !S.token && CFG.demo !== false;
     var rows = '';
+    var arcC = [];
     if (demo) {
       rows = '<div class="demo-note">محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.</div>' +
         DEMO.map(function (d) {
@@ -4479,7 +4480,7 @@ var qrcode = function() {
       '<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-act="home-filter" data-v="all">الكل</button>' +
       '<button class="chip' + (filter === 'unread' ? ' on' : '') + '" data-act="home-filter" data-v="unread">غير مقروء' + (realUnread ? ' <b>' + realUnread + '</b>' : '') + '</button>' +
       '<button class="chip plus" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus, 'icon xs') + '</button></div>';
-    var arcRow = arcC.length ? '<button class="arc-row" data-act="open-archive"><span class="arc-ic">' + svg(IC.lists, 'icon sm') + '</span>' +
+    var arcRow = (arcC && arcC.length) ? '<button class="arc-row" data-act="open-archive"><span class="arc-ic">' + svg(IC.lists, 'icon sm') + '</span>' +
       '<span class="arc-tx">' + t2('المؤرشفة', 'Archived') + '</span><span class="arc-n">' + arcC.length + '</span></button>' : '';
     return '<div class="home"><div class="home-search">' + svg(IC.search, 'icon sm') +
       '<input id="home-q" placeholder="ابحث" value="' + esc(S.q || '') + '" autocomplete="off"></div>' + chips + arcRow +
@@ -4751,6 +4752,7 @@ var qrcode = function() {
       case 'devices': return devicesScreen();
       case 'contact': return contactScreen();
       case 'archive': return archiveScreen();
+      case 'community': return communityScreen();
       case 'linkdev': return scanLinkScreen();
       case 'qr': return qrScreen();
       case 'soon': return soonScreen(S.screenVal);
@@ -4836,6 +4838,68 @@ var qrcode = function() {
       '<div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-priv');
   }
 
+  /* ---------- communities ---------- */
+  async function loadCommunities() {
+    if (!S.token) return;
+    try { S.communities = (await api('community_list', { p_token: S.token })) || []; }
+    catch (e) { S.communities = S.communities || []; }
+    if (S.tab === 'communities' && !S.screen) render();
+  }
+  function communitiesTab() {
+    var list = S.communities || [];
+    var rows = list.length ? list.map(function (c) {
+      return '<button class="chat-row" data-act="open-community" data-v="' + esc(c.id) + '">' +
+        '<span class="com-av">' + svg(IC.comm, 'icon') + '</span>' +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(c.name) + '</div></div>' +
+        '<div class="l2"><div class="last">' + (Number(c.group_count) || 0) + t2(' مجموعات · ', ' groups · ') + (Number(c.member_count) || 0) + t2(' أعضاء', ' members') + '</div></div></div></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش مجتمعات لسه', 'No communities yet') + '</b>' + t2('اعمل مجتمع وضم فيه مجموعاتك.', 'Create a community and add your groups to it.') + '</div>';
+    return '<div class="home"><div class="com-top"><button class="com-new" data-act="com-new">' + svg(IC.plus, 'icon sm') + '<span>' + t2('مجتمع جديد', 'New community') + '</span></button></div>' +
+      '<div class="chat-list">' + rows + '</div></div>';
+  }
+  function communityScreen() {
+    var d = S.comDetail || { groups: [], members: [] };
+    var groups = d.groups || [], members = d.members || [];
+    var body = '<div class="gsel-line">' + t2('المجموعات', 'Groups') + '</div>';
+    body += groups.length ? groups.map(function (g) {
+      return '<button class="chat-row" data-act="open-community-group" data-v="' + esc(g.chat_id) + '"><span class="com-av">' + svg(IC.chats, 'icon sm') + '</span>' +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(g.title || t2('مجموعة', 'Group')) + '</div></div></div></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش مجموعات', 'No groups yet') + '</b>' + t2('ضيف مجموعة من تحت.', 'Add one below.') + '</div>';
+    body += '<div class="sheet-body" style="padding:0 0 8px"><button class="set-row" data-act="com-add-group"><span class="tx"><b>' + t2('إضافة مجموعة', 'Add group') + '</b></span></button></div>';
+    body += '<div class="gsel-line">' + t2('الأعضاء', 'Members') + '</div>';
+    body += members.length ? members.map(function (p) {
+      return '<div class="chat-row">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + '</div></div>' +
+        '<div class="l2"><div class="last">' + (p.role === 'owner' ? t2('المالك', 'Owner') : '') + '</div></div></div></div>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش أعضاء', 'No members') + '</b></div>';
+    body += '<div class="sheet-body" style="padding:0 0 12px"><button class="set-row" data-act="com-leave"><span class="tx"><b>' + t2('مغادرة المجتمع', 'Leave community') + '</b></span></button></div>';
+    return subScreen((d && d.name) || t2('مجتمع', 'Community'), body);
+  }
+  async function loadCommunity(id) {
+    var c = (S.communities || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    S.comDetail = { id: id, name: c ? c.name : '', groups: [], members: [] };
+    try { S.comDetail.groups = (await api('community_groups', { p_token: S.token, p_community: id })) || []; } catch (e) { }
+    try { S.comDetail.members = (await api('community_members', { p_token: S.token, p_community: id })) || []; } catch (e) { }
+    if (S.screen === 'community') render();
+  }
+  function comNewSheet() {
+    sheet('<div class="sheet-head"><h2>' + t2('مجتمع جديد', 'New community') + '</h2><div class="spacer"></div></div>' +
+      '<div class="gnew-top"><input id="com-name" placeholder="' + esc(t2('اسم المجتمع', 'Community name')) + '" autocomplete="off" maxlength="60"></div>' +
+      '<div class="sheet-body" style="padding:0"><button class="set-row" data-act="com-create"><span class="tx"><b>' + t2('إنشاء', 'Create') + '</b></span></button>' +
+      '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button></div>', 'sheet-comnew');
+    setTimeout(function () { var i = document.getElementById('com-name'); if (i) i.focus(); }, 200);
+  }
+  async function comAddGroupSheet() {
+    var d = S.comDetail || {};
+    var have = {};
+    (d.groups || []).forEach(function (g) { have[String(g.chat_id)] = 1; });
+    var groups = (S.chats || []).filter(function (c) { return c.kind === 'group' && !have[String(c.chat_id)]; });
+    var rows = groups.length ? groups.map(function (c) {
+      return '<button class="chat-row" data-act="com-add-group-go" data-v="' + esc(c.chat_id) + '">' + av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div></div></div></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش مجموعات تانية', 'No other groups') + '</b>' + t2('اعمل مجموعة الأول من المحادثات.', 'Create a group from Chats first.') + '</div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('إضافة مجموعة', 'Add group') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>', 'sheet-comadd');
+  }
   function soonTab(key) {
     return '<div class="soon-wrap">' + soonCard(key) + '</div>';
   }
@@ -6324,6 +6388,7 @@ var qrcode = function() {
         var wasChats = S.tab === 'chats';
         S.tab = val; closeSheets(); render();
         if (val === 'status') loadStories();
+        if (val === 'communities') loadCommunities();
         if (wasChats && val !== 'chats') navPush('tab');
         break;
       }
@@ -6530,6 +6595,46 @@ var qrcode = function() {
         var row = S.chats.filter(function (c) { return c.chat_id === val; })[0]; if (row) openChat(row); break;
       }
       case 'open-archive': openScreen('archive'); break;
+      case 'com-new': { closeSheets(); comNewSheet(); break; }
+      case 'com-create': {
+        var cn = document.getElementById('com-name');
+        var name = cn ? cn.value.trim() : '';
+        if (!name) { toast(t2('اكتب اسم المجتمع', 'Type a community name')); break; }
+        var made = null;
+        try { made = await api('community_create', { p_token: S.token, p_name: name }); }
+        catch (e9) { toast(t2('مش قادر أعمل المجتمع، جرب تاني', 'Could not create the community, try again')); break; }
+        closeSheets(); await loadCommunities();
+        if (made && made.id) { S.comDetail = { id: made.id, name: made.name, groups: [], members: [] }; openScreen('community', made.id); await loadCommunity(made.id); }
+        break;
+      }
+      case 'open-community': {
+        S.comDetail = { id: val, name: '', groups: [], members: [] };
+        openScreen('community', val); await loadCommunity(val);
+        break;
+      }
+      case 'open-community-group': {
+        var gc = (S.chats || []).filter(function (c) { return String(c.chat_id) === String(val); })[0];
+        if (gc) openChat(gc); else toast(t2('المجموعة دي مش في محادثاتك', 'That group is not in your chats'));
+        break;
+      }
+      case 'com-add-group': { closeSheets(); await comAddGroupSheet(); break; }
+      case 'com-add-group-go': {
+        var cid3 = S.comDetail && S.comDetail.id;
+        if (!cid3) break;
+        try { await api('community_add_group', { p_token: S.token, p_community: cid3, p_chat: val }); }
+        catch (e10) { toast(t2('مش قادر أضيف المجموعة، جرب تاني', 'Could not add the group, try again')); break; }
+        closeSheets(); await loadCommunity(cid3); await loadCommunities();
+        toast(t2('المجموعة اتضافت', 'Group added'));
+        break;
+      }
+      case 'com-leave': {
+        var cid4 = S.comDetail && S.comDetail.id;
+        if (!cid4) break;
+        try { await api('community_leave', { p_token: S.token, p_community: cid4 }); } catch (e11) { }
+        S.comDetail = null; S.screen = null; await loadCommunities(); render();
+        toast(t2('خرجت من المجتمع', 'You left the community'));
+        break;
+      }
       case 'chat-arc': {
         prefSet('wa_arc', val, !isArc(val)); prefPush(val, { p_archive: isArc(val) }); closeSheets(); render();
         toast(isArc(val) ? t2('اتأرشفت', 'Archived') : t2('رجع من المؤرشفة', 'Unarchived'));
@@ -6944,7 +7049,7 @@ var qrcode = function() {
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '36';
+      var KEY = 'wa_reset_v', CUR = '38';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
@@ -7163,6 +7268,12 @@ html[data-theme="dark"] .arc-row{background:#09131A;border-bottom-color:#152229}
 html[data-theme="dark"] .arc-row .arc-tx{color:#E8F2EC}
 .chat-row .time .pinm{display:inline-block;vertical-align:-3px;margin-inline-end:3px;opacity:.75}
 .chat-head .who .st.is-typing{color:var(--g2);font-weight:600}
+.com-top{padding:10px 14px 6px}
+.com-new{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#fff;border-radius:14px;padding:13px 14px;font:inherit;font-weight:600;color:var(--g1);cursor:pointer;box-shadow:var(--shadow-s)}
+.com-new svg{flex:0 0 auto}
+.com-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#E6FDEC,#CFF7D9);color:#0F9A57;display:grid;place-items:center;flex:0 0 auto}
+html[data-theme="dark"] .com-new{background:#0F1C24;color:#5BE08D}
+html[data-theme="dark"] .com-av{background:#12281D;color:#5BE08D}
 .blk-banner{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#FFF1F0;color:#8A2B22;padding:10px 16px;font:inherit;font-size:13px;text-align:start;cursor:pointer;border-bottom:1px solid #F5D7D4}
 .blk-banner svg{flex:0 0 auto}
 html[data-theme="dark"] .blk-banner{background:#2A1714;color:#F3B7B0;border-bottom-color:#3A211D}
