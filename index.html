@@ -1242,7 +1242,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-116"
+  version: "whatsappi-118"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3556,7 +3556,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.34 (build 116) · الويب';
+  var APP_VER = '3.36 (build 118) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4728,8 +4728,6 @@ var qrcode = function() {
     storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
     help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
-    ctvanish: [['الرسائل ذاتية الاختفاء', 'هنا تخلي الرسايل تختفي لوحدها بعد مدة تختارها. جاي في تحديث.'], ['Disappearing messages', 'This is where messages will disappear on their own after a time you pick. It arrives in an update.']],
-    ctmore: [['المزيد', 'هنا خيارات زيادة للمحادثة زي مسح المحادثة والأرشفة. جاية في تحديث.'], ['More', 'This is where the rest of the chat options will live, like clear chat and archive. It arrives in an update.']],
     atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
     atai: [['صور الذكاء الاصطناعي', 'هنا تعمل صور بالذكاء الاصطناعي وتبعتها في المحادثة. جاي في تحديث.'], ['AI images', 'This is where you create AI images and send them in the chat. It arrives in an update.']],
     camvideo: [['فيديو', 'هنا تصور فيديو وتبعته في المحادثة. جاي في تحديث.'], ['Video', 'This is where you record a video and send it in the chat. It arrives in an update.']],
@@ -5888,16 +5886,18 @@ var qrcode = function() {
     if (!S.token) return;
     try {
       var list = (await api('chat_prefs_get', { p_token: S.token })) || [];
-      var pin = {}, arc = {}, mute = {};
+      var pin = {}, arc = {}, mute = {}, ttl = {};
       list.forEach(function (p) {
         if (p.pinned) pin[p.chat_id] = 1;
         if (p.archived) arc[p.chat_id] = 1;
+        if (p.ttl_secs) ttl[p.chat_id] = p.ttl_secs;
         if (p.mute_forever) mute[p.chat_id] = 'forever';
         else if (p.muted_until && new Date(p.muted_until).getTime() > Date.now()) mute[p.chat_id] = p.muted_until;
       });
       try {
         localStorage.setItem('wa_pin', JSON.stringify(pin));
         localStorage.setItem('wa_arc', JSON.stringify(arc));
+        localStorage.setItem('wa_ttl', JSON.stringify(ttl));
         localStorage.setItem('wa_mute', JSON.stringify(mute));
       } catch (e) { }
       render();
@@ -5931,6 +5931,51 @@ var qrcode = function() {
       '<div class="sheet-body" style="padding:6px 16px 10px"><div class="fine">' + t2('الحالة: ', 'Now: ') + esc(cur) + '</div></div>' +
       '<div class="sheet-body" style="padding-top:0">' + rows + '</div>', 'sheet-mute');
   }
+  function chatTtl(id) {
+    if (!id) return 0;
+    try { var m = JSON.parse(localStorage.getItem('wa_ttl') || '{}'); return Number(m[id] || 0) || 0; } catch (e) { return 0; }
+  }
+  function ttlLabel(secs) {
+    if (secs === 86400) return t2('24 ساعة', '24 hours');
+    if (secs === 604800) return t2('7 أيام', '7 days');
+    if (secs === 7776000) return t2('90 يوم', '90 days');
+    return '';
+  }
+  function ttlGone(m, ttl) {
+    return !!(ttl && m && m.created_at && (Date.now() - new Date(m.created_at).getTime()) >= ttl * 1000);
+  }
+  function chatClearAt(id) {
+    if (!id) return 0;
+    try { var m = JSON.parse(localStorage.getItem('wa_clear') || '{}'); return Number(m[id] || 0) || 0; } catch (e) { return 0; }
+  }
+  function clearedBefore(m, id) {
+    var c = chatClearAt(id);
+    return !!(c && m && m.created_at && new Date(m.created_at).getTime() <= c);
+  }
+  function openChatMore(id) {
+    sheet('<div class="sheet-head"><h2>' + t2('المزيد', 'More') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding-top:0">' +
+      '<button class="set-row" data-act="chat-clear" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('مسح المحادثة', 'Clear chat') + '</b></span></button>' +
+      '<button class="set-row" data-act="chat-arc" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('أرشفة المحادثة', 'Archive chat') + '</b></span></button>' +
+      '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button>' +
+      '</div><div class="sheet-body" style="padding:0 16px 12px"><div class="fine">' +
+      t2('المسح بيشيل الرسايل من عندك انت على الجهاز ده، وبتفضل عند الطرف التاني.', 'Clearing removes the messages for you on this device; the other side keeps theirs.') +
+      '</div></div>', 'sheet-more');
+  }
+  function openTtlSheet(id) {
+    var cur = chatTtl(id);
+    function row(secs, label) {
+      return '<button class="set-row" data-act="chat-ttl" data-v="' + esc(id) + '|' + secs + '"><span class="tx"><b>' + label + '</b></span>' +
+        (cur === secs ? '<span class="set-val">✓</span>' : '') + '</button>';
+    }
+    var rows = row(0, t2('مقفول', 'Off')) + row(86400, t2('24 ساعة', '24 hours')) +
+      row(604800, t2('7 أيام', '7 days')) + row(7776000, t2('90 يوم', '90 days')) +
+      '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button>';
+    sheet('<div class="sheet-head"><h2>' + t2('الرسائل ذاتية الاختفاء', 'Disappearing messages') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:6px 16px 10px"><div class="fine">' +
+      t2('الرسايل الأقدم من المدة اللي تختارها بتختفي من الشات.', 'Messages older than the time you pick disappear from the chat.') + '</div></div>' +
+      '<div class="sheet-body" style="padding-top:0">' + rows + '</div>', 'sheet-ttl');
+  }
   async function loadContactPhone(row) {
     if (!row || row.other_phone || !S.token || !row.other_id) return;
     try {
@@ -5944,7 +5989,18 @@ var qrcode = function() {
     var box = $('#msgs'); if (!box) return;
     if (!S.msgs.length) { box.innerHTML = '<div class="empty" style="margin:auto"><b>ابدأ المحادثة</b>ابعت أول رسالة، وهيظهر هنا على طول.</div>'; return; }
     var html = '', lastDay = '', prevMine = null, prevSender = null;
-    var list = S.msgs.filter(function (m0) { return m0 && !isHid(m0.id); });
+    var ttl = chatTtl(S.chat && S.chat.chat_id);
+    var list = S.msgs.filter(function (m0) { return m0 && !isHid(m0.id) && !ttlGone(m0, ttl) && !clearedBefore(m0, S.chat && S.chat.chat_id); });
+    if (!list.length && chatClearAt(S.chat && S.chat.chat_id)) {
+      box.innerHTML = '<div class="empty" style="margin:auto"><b>' + esc(t2('المحادثة اتمسحت من عندك', 'Chat cleared for you')) + '</b>' +
+        esc(t2('الرسايل اللي كانت هنا اتشالت من الجهاز ده.', 'The messages that were here are gone from this device.')) + '</div>';
+      return;
+    }
+    if (!list.length && ttl) {
+      box.innerHTML = '<div class="empty" style="margin:auto"><b>' + esc(t2('الرسايل القديمة اختفت', 'Older messages are gone')) + '</b>' +
+        esc(t2('المحادثة دي رسايلها بتختفي بعد ', 'Messages in this chat disappear after ') + ttlLabel(ttl)) + '</div>';
+      return;
+    }
     list.forEach(function (m, idx) {
       var d = new Date(m.created_at), dl = d.toDateString();
       var newDay = dl !== lastDay;
@@ -5979,6 +6035,7 @@ var qrcode = function() {
         (txt ? '<div class="txt">' + esc(txt) + '</div>' : '') + foot + '</div>';
       prevMine = mine; prevSender = m.sender_id;
     });
+    if (ttl) html = '<div class="daysep"><span>' + esc(t2('الرسائل بتختفي بعد ', 'Messages disappear after ') + ttlLabel(ttl)) + '</span></div>' + html;
     box.innerHTML = html;
     fillVoiceDurs();
     box.scrollTop = box.scrollHeight;
@@ -6395,9 +6452,9 @@ var qrcode = function() {
       ['chat-search', null, 'بحث'],
       ['ct-soon', 'ctmedia', 'وسائط وروابط ومستندات'],
       ['chat-mute-open', (S.chat && S.chat.chat_id) || '', 'كتم الإشعارات'],
-      ['ct-soon', 'ctvanish', 'الرسائل ذاتية الاختفاء'],
+      ['chat-ttl-open', (S.chat && S.chat.chat_id) || '', 'الرسائل ذاتية الاختفاء'],
       ['chat-theme', null, 'سمة الدردشة'],
-      ['ct-soon', 'ctmore', 'المزيد']
+      ['chat-more-open', (S.chat && S.chat.chat_id) || '', 'المزيد']
     ];
     var h = '';
     items.forEach(function (it) {
@@ -7199,6 +7256,30 @@ var qrcode = function() {
         break;
       }
       case 'chat-mute-open': { closeSheets(); openMuteSheet(val); break; }
+      case 'chat-ttl-open': { closeSheets(); setTimeout(function () { openTtlSheet(val); }, 80); break; }
+      case 'chat-more-open': { closeSheets(); setTimeout(function () { openChatMore(val); }, 80); break; }
+      case 'chat-clear': {
+        var cmap = {};
+        try { cmap = JSON.parse(localStorage.getItem('wa_clear') || '{}'); } catch (e) { }
+        cmap[val] = Date.now();
+        try { localStorage.setItem('wa_clear', JSON.stringify(cmap)); } catch (e) { }
+        closeSheets(); renderMsgs();
+        toast(t2('اتمسحت المحادثة من عندك', 'Chat cleared for you'));
+        break;
+      }
+      case 'chat-ttl': {
+        var tp = String(val).split('|'), tchat = tp[0], tsecs = parseInt(tp[1], 10) || 0;
+        try {
+          await api('chat_ttl_set', { p_token: S.token, p_chat: tchat, p_secs: tsecs });
+          var tm = {};
+          try { tm = JSON.parse(localStorage.getItem('wa_ttl') || '{}'); } catch (e) { }
+          if (tsecs) tm[tchat] = tsecs; else delete tm[tchat];
+          try { localStorage.setItem('wa_ttl', JSON.stringify(tm)); } catch (e) { }
+          closeSheets(); renderMsgs();
+          toast(tsecs ? t2('الرسائل هتختفي بعد ', 'Messages will disappear after ') + ttlLabel(tsecs) : t2('الرسائل مش هتختفي', 'Messages will not disappear'));
+        } catch (e) { toast(t2('مش قادر أحفظ الإعداد، جرب تاني', 'Could not save the setting, try again')); }
+        break;
+      }
       case 'chat-mute': {
         var mp = String(val).split('|');
         var mchat = mp[0], how = mp[1];
@@ -7523,6 +7604,12 @@ var qrcode = function() {
     'الحساب':'Account','رقم الموبايل':'Phone number','كلمة السر':'Password',
     'متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.':'Stored hashed on the server. Changing it from here is not available yet.',
     'تسجيل الخروج':'Log out','تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.':'Logging out clears the session on this device and returns you to the sign-in screen.',
+    'المحادثة اتمسحت من عندك':'Chat cleared for you','الرسايل اللي كانت هنا اتشالت من الجهاز ده.':'The messages that were here are gone from this device.',
+    'المزيد':'More','مسح المحادثة':'Clear chat','أرشفة المحادثة':'Archive chat','اتمسحت المحادثة من عندك':'Chat cleared for you',
+    'المسح بيشيل الرسايل من عندك انت على الجهاز ده، وبتفضل عند الطرف التاني.':'Clearing removes the messages for you on this device; the other side keeps theirs.',
+    'الرسائل بتختفي بعد ':'Messages disappear after ','الرسايل القديمة اختفت':'Older messages are gone','المحادثة دي رسايلها بتختفي بعد ':'Messages in this chat disappear after ','الرسائل هتختفي بعد ':'Messages will disappear after ',
+    'الرسائل مش هتختفي':'Messages will not disappear','الرسايل الأقدم من المدة اللي تختارها بتختفي من الشات.':'Messages older than the time you pick disappear from the chat.',
+    'مش قادر أحفظ الإعداد، جرب تاني':'Could not save the setting, try again','24 ساعة':'24 hours','7 أيام':'7 days','90 يوم':'90 days',
     'نوع الملف ده مش مسموح في WhatsAppi':'This file type is not allowed in WhatsAppi',
     'مستند':'Document','جاري رفع الملف…':'Uploading the file…','اتبعث الملف':'File sent','الملف أكبر من 25 ميجا، جرب ملف أصغر':'That file is over 25 MB, try a smaller one',
     'حذف حسابي':'Delete my account','حذف الحساب بيمسح حسابك وكل حاجة فيه نهائي. مش زي تسجيل الخروج.':'Deleting your account erases it and everything in it for good. It is not the same as logging out.',
