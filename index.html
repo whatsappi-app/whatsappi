@@ -1091,6 +1091,27 @@ html[data-contrast="high"] .soon-card p,html[data-contrast="high"] .soon-card b{
 <style>
 #cam-screen .cam-shutter.rec i{background:#e53935;border-radius:7px;width:28px;height:28px}
 .vnote{position:relative;cursor:pointer}
+.lst-card{width:250px;background:#fff;border-radius:12px;padding:10px 12px}
+.lst-hd{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}
+.lst-hd b{font-weight:700}
+.lst-desc{font-size:12.5px;color:#5A6B62;margin-bottom:6px;line-height:1.45}
+.lst-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid #EEF3F0}
+.lst-n{width:18px;height:18px;border-radius:50%;background:#EAF6EF;color:#128C4A;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+.lst-tx{display:flex;flex-direction:column;min-width:0}
+.lst-tx b{font-size:13.5px;font-weight:600}
+.lst-tx span{font-size:12px;color:#6B7C73}
+.lst-btn{margin-top:9px;width:100%;border:0;border-radius:10px;background:#EAF6EF;color:#128C4A;font:inherit;font-weight:700;font-size:13.5px;padding:9px;cursor:pointer}
+.lrow{display:flex;gap:8px;margin-bottom:8px}
+.lrow input{flex:1;min-width:0;border:1px solid #DDE6E1;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff}
+.lst-lbl{font-size:12.5px;color:#5A6B62;font-weight:600;margin:14px 4px 8px}
+.lst-add{background:none;border:0;color:#1FA855;font:inherit;font-weight:700;font-size:13.5px;padding:4px;cursor:pointer}
+.lst-opt{display:block;width:100%;text-align:start;background:#fff;border:0;border-bottom:1px solid #EEF3F0;padding:14px 16px;font:inherit;cursor:pointer}
+.lst-opt b{display:block;font-size:15px;font-weight:600}
+.lst-opt span{display:block;font-size:12.5px;color:#6B7C73;margin-top:2px}
+html[data-theme="dark"] .lst-card{background:#16262E}
+html[data-theme="dark"] .lst-desc,html[data-theme="dark"] .lst-tx span{color:#9FB3AA}
+html[data-theme="dark"] .lst-row{border-top-color:#20323B}
+html[data-theme="dark"] .lst-opt{background:#0F1E25;border-bottom-color:#20323B;color:#E8F2EC}
 .vnote .vnm{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;border-radius:10px;padding:2px 8px;pointer-events:none}
 </style>
 
@@ -1248,7 +1269,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-119"
+  version: "whatsappi-120"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3562,7 +3583,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.37 (build 119) · الويب';
+  var APP_VER = '3.38 (build 120) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -3675,6 +3696,7 @@ var qrcode = function() {
     pin: '<path d="M12 2.4c-4.1 0-7.4 3.2-7.4 7.2 0 5.4 7.4 12 7.4 12s7.4-6.6 7.4-12c0-4-3.3-7.2-7.4-7.2zm0 10.1a2.9 2.9 0 110-5.8 2.9 2.9 0 010 5.8z" fill="currentColor"/>',
     doc: '<path d="M6.4 2.8h6.8l4.6 4.6v13.8H6.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.2 2.8v4.8h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.4 16.6v-4.2l2.8-.7v4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.4" cy="16.7" r="1.2" fill="currentColor"/>',
     poll: '<rect x="3.6" y="5" width="16.8" height="3.2" rx="1.6" fill="currentColor"/><rect x="3.6" y="10.4" width="11.4" height="3.2" rx="1.6" fill="currentColor"/><rect x="3.6" y="15.8" width="7.4" height="3.2" rx="1.6" fill="currentColor"/>',
+    list: '<circle cx="5" cy="6.4" r="1.45" fill="currentColor"/><circle cx="5" cy="12" r="1.45" fill="currentColor"/><circle cx="5" cy="17.6" r="1.45" fill="currentColor"/><rect x="8.6" y="5.4" width="11.8" height="2" rx="1" fill="currentColor"/><rect x="8.6" y="11" width="11.8" height="2" rx="1" fill="currentColor"/><rect x="8.6" y="16.6" width="11.8" height="2" rx="1" fill="currentColor"/>',
     ai: '<rect x="2.8" y="6.6" width="14" height="11.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="10.6" r="1.4" fill="currentColor"/><path d="M3.4 16.4l3.9-3.6 2.8 2.4 2.6-2.2 3.7 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.8 3.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="currentColor"/>',
     flash: '<path d="M13.2 2.4L5.2 13.6h5.1l-1.1 8 8.2-11.6h-5.1z" fill="currentColor"/>',
     flashOff: '<path d="M13.2 2.4L5.2 13.6h5.1l-1.1 8 8.2-11.6h-5.1z" fill="currentColor" opacity=".55"/><path d="M3.4 2.6l17.2 18.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -6029,6 +6051,7 @@ var qrcode = function() {
         else if (m.kind === 'document') media = docHtml(m);
         else if (m.kind === 'videonote') media = '<div class="vnote" data-act="vnote" style="width:190px;height:190px;border-radius:50%;overflow:hidden;background:#000"><video src="' + esc(murl(m.media_path)) + '" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video><span class="vnm">🔇</span></div>';
       }
+      if (!m.deleted_at && m.kind === 'list') { hasMedia = true; media = listHtml(m); txt = ''; }
       var cls = 'bub ' + (mine ? 'out' : 'in') + (tail ? ' tail' : '') + (hasMedia ? ' media' : '');
       var foot = '<div class="foot">' + (isStar(m.id) ? '<span class="starm">★</span>' : '') + (m.edited_at ? '<span class="ed">تم التعديل</span>' : '') +
         '<span class="tm">' + timeShort(d) + '</span>' +
@@ -6632,6 +6655,7 @@ var qrcode = function() {
     { k: 'location', ic: 'pin', c: '#12B76A', ar: 'الموقع' },
     { k: 'contact', ic: 'me', c: '#2F7BF6', ar: 'جهة اتصال' },
     { k: 'document', ic: 'doc', c: '#7C4DFF', ar: 'مستند' },
+    { k: 'list', ic: 'list', c: '#0E9F8E', ar: 'قائمة' },
     { k: 'poll', ic: 'poll', c: '#F5A623', ar: 'استطلاع رأي' },
     { k: 'ai', ic: 'ai', c: '#7C4DFF', ar: 'صور الذكاء الاصطناعي' }
   ];
@@ -6686,6 +6710,7 @@ var qrcode = function() {
     if (k === 'location') { closeSheets(); setTimeout(shareLocation, 80); return; }
     if (k === 'contact') { closeSheets(); setTimeout(shareContactSheet, 80); return; }
     if (k === 'document') { closeSheets(); pickFromInput('doc-in'); return; }
+    if (k === 'list') { closeSheets(); setTimeout(listComposeSheet, 80); return; }
     var key = { location: 'atlocation', contact: 'atcontact', poll: 'atpoll', ai: 'atai' }[k] || 'ctmore';
     closeSheets(); setTimeout(function () { openScreen('soon', key); }, 70);
   }
@@ -6897,6 +6922,41 @@ var qrcode = function() {
     } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الفيديو ماراحش، جرب تاني', 'The video did not send, try again')); }
   }
 
+  /* ---------- lists ---------- */
+  function listHtml(m) {
+    var mt = m.meta || {}, items = mt.items || [];
+    var rows = items.map(function (it, i) {
+      return '<div class="lst-row"><span class="lst-n">' + (i + 1) + '</span><div class="lst-tx"><b>' + esc(it.t || '') + '</b>' +
+        (it.d ? '<span>' + esc(it.d) + '</span>' : '') + '</div></div>';
+    }).join('');
+    return '<div class="lst-card"><div class="lst-hd">' + svg(IC.list, 'icon xs') + '<b>' + esc(mt.title || m.body || '') + '</b></div>' +
+      (mt.desc ? '<div class="lst-desc">' + esc(mt.desc) + '</div>' : '') + rows +
+      '<button class="lst-btn" data-act="list-pick" data-v="' + esc(String(m.id)) + '">' + t2('اختيار', 'Choose') + '</button></div>';
+  }
+  function listComposeSheet() {
+    function row() {
+      return '<div class="lrow"><input class="lrow-t" placeholder="' + esc(t2('اسم العنصر', 'Item name')) + '" autocomplete="off" maxlength="60">' +
+        '<input class="lrow-d" placeholder="' + esc(t2('وصف اختياري', 'Optional description')) + '" autocomplete="off" maxlength="80"></div>';
+    }
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('قائمة جديدة', 'New list') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body">' +
+      '<div class="gnew-top"><input id="lst-title" placeholder="' + esc(t2('اسم القائمة', 'List name')) + '" autocomplete="off" maxlength="60"></div>' +
+      '<div class="gnew-top"><input id="lst-desc" placeholder="' + esc(t2('وصف اختياري', 'Optional description')) + '" autocomplete="off" maxlength="120"></div>' +
+      '<div class="lst-lbl">' + t2('العناصر', 'Items') + '</div><div id="lst-rows">' + row() + row() + '</div>' +
+      '<button class="lst-add" data-act="list-add">+ ' + t2('إضافة عنصر', 'Add item') + '</button>' +
+      '</div>' +
+      '<div class="gnew-foot"><button class="gnew-go" data-act="list-sendall">' + t2('إرسال القائمة', 'Send list') + '</button></div>', 'sheet-listnew');
+  }
+  function listPickSheet(m) {
+    var mt = m.meta || {}, items = mt.items || [];
+    var rows = items.map(function (it, i) {
+      return '<button class="lst-opt" data-act="list-send" data-v="' + esc(String(m.id)) + '|' + i + '"><b>' + esc(it.t || '') + '</b>' +
+        (it.d ? '<span>' + esc(it.d) + '</span>' : '') + '</button>';
+    }).join('');
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + esc(mt.title || t2('قائمة', 'List')) + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>', 'sheet-listpick');
+  }
+
   /* ---------- sheets ---------- */
   function sheet(html, id) {
     var d = document.createElement('div'); d.className = 'sheet-dim'; d.setAttribute('data-act', 'sheet-close');
@@ -7036,6 +7096,45 @@ var qrcode = function() {
     var act = t.getAttribute('data-act'), val = t.getAttribute('data-v');
     try { if (t.closest && t.closest('.ct-menu') && act !== 'chat-menu') { S.ctMenuOpen = false; render(); } } catch (e2) { }
     switch (act) {
+      case 'list-pick': { var lpk = msgById(val); if (lpk) listPickSheet(lpk); break; }
+      case 'list-add': {
+        var lrows = document.getElementById('lst-rows'); if (!lrows) break;
+        if (lrows.children.length >= 10) { toast(t2('الحد الأقصى 10 عناصر', 'Maximum 10 items')); break; }
+        var dv = document.createElement('div'); dv.className = 'lrow';
+        dv.innerHTML = '<input class="lrow-t" placeholder="' + esc(t2('اسم العنصر', 'Item name')) + '" autocomplete="off" maxlength="60"><input class="lrow-d" placeholder="' + esc(t2('وصف اختياري', 'Optional description')) + '" autocomplete="off" maxlength="80">';
+        lrows.appendChild(dv); localize(dv);
+        break;
+      }
+      case 'list-sendall': {
+        var lt = (document.getElementById('lst-title') || {}).value || '';
+        var ld = (document.getElementById('lst-desc') || {}).value || '';
+        lt = lt.trim(); ld = ld.trim();
+        var lbox = document.getElementById('lst-rows');
+        var litems = [].slice.call(lbox ? lbox.querySelectorAll('.lrow') : []).map(function (r) {
+          var a = (r.querySelector('.lrow-t') || {}).value || '', b = (r.querySelector('.lrow-d') || {}).value || '';
+          return a.trim() ? { t: a.trim(), d: b.trim() } : null;
+        }).filter(Boolean).slice(0, 10);
+        if (!lt) { toast(t2('اكتب اسم القائمة', 'Enter a list name')); break; }
+        if (!litems.length) { toast(t2('اكتب عنصر واحد على الأقل', 'Add at least one item')); break; }
+        closeSheets();
+        try {
+          var lmsg = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'list', p_body: lt, p_meta: { title: lt, desc: ld, items: litems } });
+          S.msgs.push(lmsg); S.lastAt = lmsg.created_at; renderMsgs(); loadChats();
+          toast(t2('القائمة اتبعتت', 'List sent'));
+        } catch (e2) { toast(t2('القائمة ماراحتش، جرب تاني', 'The list did not send, try again')); }
+        break;
+      }
+      case 'list-send': {
+        var pp = String(val).split('|'), lm = msgById(pp[0]), itm = (((lm && lm.meta) || {}).items || [])[+pp[1]];
+        if (!lm || !itm) break;
+        closeSheets();
+        try {
+          var cm = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'text', p_body: itm.t, p_meta: { re: { id: lm.id, n: ((lm.meta || {}).title || ''), t: itm.t } } });
+          S.msgs.push(cm); S.lastAt = cm.created_at; renderMsgs(); loadChats();
+          toast(t2('اختيارك اتبعت', 'Your choice was sent'));
+        } catch (e3) { toast(t2('ماراحش، جرب تاني', 'It did not send, try again')); }
+        break;
+      }
       case 'vnote': {
         var vv = t.querySelector('video'); if (vv) {
           vv.muted = !vv.muted;
@@ -7663,6 +7762,22 @@ var qrcode = function() {
 
   /* ---------- language ---------- */
   var EN = {
+    'قائمة':'List',
+    'قائمة جديدة':'New list',
+    'اسم القائمة':'List name',
+    'وصف اختياري':'Optional description',
+    'العناصر':'Items',
+    'اسم العنصر':'Item name',
+    'إضافة عنصر':'Add item',
+    'إرسال القائمة':'Send list',
+    'اختيار':'Choose',
+    'الحد الأقصى 10 عناصر':'Maximum 10 items',
+    'اكتب اسم القائمة':'Enter a list name',
+    'اكتب عنصر واحد على الأقل':'Add at least one item',
+    'القائمة اتبعتت':'List sent',
+    'القائمة ماراحتش، جرب تاني':'The list did not send, try again',
+    'اختيارك اتبعت':'Your choice was sent',
+    'ماراحش، جرب تاني':'It did not send, try again',
     'اكتب حالتك…':'Type your status…','أضف تعليقاً…':'Add a caption…',
     'تم':'Done',
     'الحالة':'Status','حالتي':'My status','اضغط لإضافة تحديث الحالة':'Click to add status update','التحديثات الأخيرة':'Recent updates',
