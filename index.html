@@ -1287,7 +1287,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-123"
+  version: "whatsappi-124"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3601,7 +3601,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.41 (build 123) · الويب';
+  var APP_VER = '3.42 (build 124) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4766,7 +4766,7 @@ var qrcode = function() {
   }
   /* A row or tab only ships when it does something real. Flip to true as each one is built. */
   var FEATURES = {
-    lists: false, devices: true, backup: true, broadcasts: false, events: false,
+    lists: false, devices: true, backup: false, broadcasts: false, events: false,
     notifications: true, storage: true, accessibility: true, help: true, qr: true,
     communities: true, calls: true
   };
@@ -4775,8 +4775,7 @@ var qrcode = function() {
   var SOON = {
     videocall: [['مكالمات الفيديو', 'مكالمات الفيديو مش متاحة لسه. المكالمات الصوتية شغالة بين أي جهازين في التطبيق. الفيديو جاي في تحديث.'], ['Video calls', 'Video calls are not available yet. Voice calls work between any two devices in the app. Video arrives in an update.']],
     mediavis: [['إمكانية رؤية الوسائط', 'هنا تختار إذا كانت وسائط المحادثة تتحفظ في معرض الموبايل. بنجهزها.'], ['Media visibility', 'This is where you choose whether this chat saves media to your phone gallery. It is being built.']],
-    lists: [['القوائم', 'هنا تنظّم الناس في قوائم وتبعتلهم مرة واحدة. محتاجة المجموعات الأول، وجاية في تحديث.'], ['Lists', 'This is where you will group people into lists and message them at once. It needs groups first and arrives in an update.']],
-    backup: [['المحادثات', 'هنا نسخة احتياطية للمحادثات. محادثاتك محفوظة على السيرفر وبتظهر لما تسجل دخول، والنسخة الاحتياطية جاية في تحديث.'], ['Chats', 'This is where chat backup will live. Your chats are stored on the server and appear when you sign in; backup arrives in an update.']],
+
     broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
     storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
     help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
@@ -4863,7 +4862,7 @@ var qrcode = function() {
     rows += setRow('key', 'الحساب', 'رقمك، تسجيل الخروج', 'set-account');
     rows += setRow('lock', 'الخصوصية', 'آخر ظهور، صورة البروفايل، النبذة، الحالة', 'set-privacy');
     rows += setRow('lists', 'القوائم', 'نظّم المحادثات في قوائم', 'set-lists');
-    if (FEATURES.backup) rows += setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'backup');
+    rows += setRow('chatline', 'المحادثات', 'نسخة من محادثاتك على جهازك', 'set-backup');
     rows += setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance');
     rows += setRow('cast', 'البث', 'ابعت رسالة واحدة لمجموعة من الناس', 'set-cast');
     rows += setRow('cal', 'الأحداث', 'اعمل حدث في مجموعة', 'set-events');
@@ -6955,6 +6954,48 @@ var qrcode = function() {
     } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الفيديو ماراحش، جرب تاني', 'The video did not send, try again')); }
   }
 
+  /* ---------- backup (export to device) ---------- */
+  var BK = { busy: false };
+  function backupSheet() {
+    var last = '';
+    try { last = localStorage.getItem('wa_backup_at') || ''; } catch (e) { }
+    var lastTxt = last ? new Date(last).toLocaleString(currentLang() === 'en' ? 'en-GB' : 'ar-EG') : t2('لسه ماعملتش نسخة', 'No copy yet');
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('المحادثات', 'Chats') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body">' +
+      '<div class="set-item" style="cursor:default"><span class="si-tx"><b>' + t2('آخر نسخة', 'Last copy') + '</b><small>' + esc(lastTxt) + '</small></span></div>' +
+      '<div class="fine" style="margin:12px 4px">' + t2('رسايلك محفوظة على السيرفر. الزرار ده بيعمل ملف على جهازك فيه محادثاتك، تقدر تحتفظ بيه وتفتحه في أي وقت.', 'Your messages are kept on the server. This button makes a file on your device with your chats that you can keep and open any time.') + '</div>' +
+      '<div class="fine" style="margin:12px 4px">' + t2('استعادة المحادثات من الملف لسه مش متاحة.', 'Restoring chats from the file is not available yet.') + '</div>' +
+      '</div>' +
+      '<div class="gnew-foot"><button class="gnew-go" data-act="backup-run">' + t2('تنزيل نسخة', 'Download a copy') + '</button></div>', 'sheet-backup');
+  }
+  async function backupRun() {
+    if (BK.busy) return;
+    BK.busy = true;
+    toast(t2('بنجهز النسخة…', 'Preparing the copy…'));
+    var out = { app: 'WhatsAppi', version: (typeof APP_VER === 'string' ? APP_VER : ''), exported_at: new Date().toISOString(), account: { name: (S.me && S.me.name) || '', phone: (S.me && S.me.phone) || '' }, chats: [] };
+    var chats = (S.chats || []).filter(function (c) { return !c.demo; });
+    for (var i = 0; i < chats.length; i++) {
+      var c = chats[i], ms = [];
+      try { ms = (await api('messages', { p_token: S.token, p_chat: c.chat_id })) || []; } catch (e) { ms = []; }
+      out.chats.push({
+        name: cname(c), kind: c.kind || 'dm', messages: ms.map(function (m) {
+          return { at: m.created_at, from: (m.sender_id === (S.me && S.me.id) ? 'me' : 'them'), sender: m.sender_name || '', kind: m.kind || 'text', text: m.body || '', media: m.media_path || null, meta: m.meta || null };
+        })
+      });
+    }
+    var text = JSON.stringify(out, null, 2);
+    var fname = 'whatsappi-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    try {
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e) { } }, 4000);
+      try { localStorage.setItem('wa_backup_at', new Date().toISOString()); } catch (e) { }
+      closeSheets(); toast(t2('النسخة اتنزلت', 'Copy downloaded'));
+    } catch (e) { toast(t2('النسخة مارتنزلتش، جرب تاني', 'The copy did not download, try again')); }
+    BK.busy = false;
+  }
+
   /* ---------- events ---------- */
   function evDate(ts) {
     try {
@@ -7359,6 +7400,8 @@ var qrcode = function() {
       case 'set-invite': openScreen('invite'); break;
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
+      case 'set-backup': backupSheet(); break;
+      case 'backup-run': await backupRun(); break;
       case 'set-events': eventsSheet(); break;
       case 'event-new': S.ctMenuOpen = false; closeSheets(); render(); setTimeout(function () { eventNewSheet(val); }, 140); break;
       case 'event-save': {
@@ -8003,6 +8046,15 @@ var qrcode = function() {
 
   /* ---------- language ---------- */
   var EN = {
+    'نسخة من محادثاتك على جهازك':'A copy of your chats on your device',
+    'آخر نسخة':'Last copy',
+    'لسه ماعملتش نسخة':'No copy yet',
+    'رسايلك محفوظة على السيرفر. الزرار ده بيعمل ملف على جهازك فيه محادثاتك، تقدر تحتفظ بيه وتفتحه في أي وقت.':'Your messages are kept on the server. This button makes a file on your device with your chats that you can keep and open any time.',
+    'استعادة المحادثات من الملف لسه مش متاحة.':'Restoring chats from the file is not available yet.',
+    'تنزيل نسخة':'Download a copy',
+    'بنجهز النسخة…':'Preparing the copy…',
+    'النسخة اتنزلت':'Copy downloaded',
+    'النسخة مارتنزلتش، جرب تاني':'The copy did not download, try again',
     'إنشاء حدث':'Create event',
     'اسم الحدث':'Event name',
     'المكان (اختياري)':'Place (optional)',
