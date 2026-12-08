@@ -1088,6 +1088,12 @@ html[data-contrast="high"] .soon-card p,html[data-contrast="high"] .soon-card b{
 .mg-sec{font-size:13px;color:#5E7268;padding:14px 4px 8px;font-weight:600}
 </style>
 
+<style>
+#cam-screen .cam-shutter.rec i{background:#e53935;border-radius:7px;width:28px;height:28px}
+.vnote{position:relative;cursor:pointer}
+.vnote .vnm{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;border-radius:10px;padding:2px 8px;pointer-events:none}
+</style>
+
 <style id="desk-css">
 /* ===== Desktop (laptop / wide window) layout: WhatsApp-Web-style panes ===== */
 html.desk body{background:#E6EDE7;overflow:hidden}
@@ -1242,7 +1248,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-118"
+  version: "whatsappi-119"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3556,7 +3562,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.36 (build 118) · الويب';
+  var APP_VER = '3.37 (build 119) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4340,7 +4346,7 @@ var qrcode = function() {
         if (m.deleted_at && !b2.querySelector('.deleted')) {
           var t2 = b2.querySelector('.txt');
           if (t2) { t2.textContent = 'تم حذف هذه الرسالة'; t2.classList.add('deleted'); }
-          var md = b2.querySelector('.mimg, .mvid, .voice'); if (md) md.remove();
+          var md = b2.querySelector('.mimg, .mvid, .voice, .vnote'); if (md) md.remove();
         }
       });
     } catch (e) { }
@@ -4730,8 +4736,6 @@ var qrcode = function() {
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
     atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
     atai: [['صور الذكاء الاصطناعي', 'هنا تعمل صور بالذكاء الاصطناعي وتبعتها في المحادثة. جاي في تحديث.'], ['AI images', 'This is where you create AI images and send them in the chat. It arrives in an update.']],
-    camvideo: [['فيديو', 'هنا تصور فيديو وتبعته في المحادثة. جاي في تحديث.'], ['Video', 'This is where you record a video and send it in the chat. It arrives in an update.']],
-    camnote: [['ملاحظة فيديو', 'هنا تصور ملاحظة فيديو قصيرة وتبعتها. جاية في تحديث.'], ['Video note', 'This is where you record a short video note and send it. It arrives in an update.']],
   };
   function soonCard(key) {
     var row = SOON[key] || [['قريب', 'الشاشة دي جاية في تحديث.'], ['Soon', 'This screen arrives in an update.']];
@@ -6023,6 +6027,7 @@ var qrcode = function() {
         else if (m.kind === 'video') media = '<div class="mvid"><video src="' + esc(murl(m.media_path)) + '" controls playsinline preload="metadata"></video></div>';
         else if (m.kind === 'voice') media = voiceHtml(m);
         else if (m.kind === 'document') media = docHtml(m);
+        else if (m.kind === 'videonote') media = '<div class="vnote" data-act="vnote" style="width:190px;height:190px;border-radius:50%;overflow:hidden;background:#000"><video src="' + esc(murl(m.media_path)) + '" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video><span class="vnm">🔇</span></div>';
       }
       var cls = 'bub ' + (mine ? 'out' : 'in') + (tail ? ' tail' : '') + (hasMedia ? ' media' : '');
       var foot = '<div class="foot">' + (isStar(m.id) ? '<span class="starm">★</span>' : '') + (m.edited_at ? '<span class="ed">تم التعديل</span>' : '') +
@@ -6686,7 +6691,7 @@ var qrcode = function() {
   }
 
   /* ---------- camera ---------- */
-  var CAM = { stream: null, facing: 'environment', flash: false, busy: false };
+  var CAM = { stream: null, facing: 'environment', flash: false, busy: false, mode: 'photo', rec: null, chunks: [], t0: 0, tick: null };
   function camEl() { return document.getElementById('cam-screen'); }
   function camTrack() { try { return CAM.stream.getVideoTracks()[0] || null; } catch (e) { return null; } }
   function camScreenHtml() {
@@ -6702,6 +6707,7 @@ var qrcode = function() {
         '<b id="cam-fb-t">الكاميرا مش متاحة</b><p id="cam-fb-p">اسمح للمتصفح يستخدم الكاميرا، أو اختار صورة من المعرض.</p>' +
         '<div class="cam-fb-btns"><button class="cam-fb-b" data-act="cam-gallery">المعرض</button>' +
         '<button class="cam-fb-b ghost" data-act="cam-close">رجوع</button></div></div></div>' +
+      '<span class="cam-t" id="cam-t" hidden style="position:absolute;top:78px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:4px 12px;border-radius:14px;font-size:13px;z-index:6">0:00</span>' +
       '<div class="cam-top"><button class="cam-round" data-act="cam-flash" id="cam-flash" aria-label="الفلاش">' + svg(IC.flashOff, 'icon') + '</button>' +
         '<div class="spacer"></div>' +
         '<button class="cam-round light" data-act="cam-close" aria-label="إغلاق">' + svg(IC.close, 'icon') + '</button></div>' +
@@ -6730,6 +6736,9 @@ var qrcode = function() {
     });
     var v = document.getElementById('cam-v');
     if (v) v.classList.toggle('mirror', CAM.facing === 'user');
+    document.querySelectorAll('.cam-mode').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === CAM.mode); });
+    var sh = document.querySelector('.cam-shutter');
+    if (sh) sh.classList.toggle('rec', !!(CAM.rec && CAM.rec.state === 'recording'));
   }
   function camFail(t, p) {
     var fb = document.getElementById('cam-fb');
@@ -6739,6 +6748,7 @@ var qrcode = function() {
     camStop();
   }
   function camStop() {
+    try { camStopRec(); } catch (e) { }
     try { if (CAM.stream) CAM.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
     CAM.stream = null;
     var v = document.getElementById('cam-v'); if (v) { try { v.srcObject = null; } catch (e) { } }
@@ -6765,10 +6775,17 @@ var qrcode = function() {
       camFail('المتصفح مش بيسمح بالكاميرا هنا', 'افتح التطبيق من لينك https أو من تطبيق الأندرويد، أو اختار صورة من المعرض.'); return;
     }
     try {
-      CAM.stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: CAM.facing, width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
+      try {
+        CAM.stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: { facingMode: CAM.facing, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+      } catch (ea) {
+        CAM.stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: CAM.facing, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+      }
       if (v) { v.srcObject = CAM.stream; try { await v.play(); } catch (e) { } }
       var fb = document.getElementById('cam-fb'); if (fb) fb.hidden = true;
       camPaint();
@@ -6798,6 +6815,7 @@ var qrcode = function() {
     await camStart();
   }
   async function camShot() {
+    if (CAM.mode !== 'photo') return camToggleRec();
     if (CAM.busy) return;
     var v = document.getElementById('cam-v');
     if (!v || !v.videoWidth) { toast(CAM.stream ? 'الكاميرا لسه بتفتح' : 'الكاميرا مش متاحة على الجهاز ده'); return; }
@@ -6815,6 +6833,68 @@ var qrcode = function() {
       await sendMedia(f);
     } catch (e) { toast('الصورة ماخدتش، جرب تاني'); }
     CAM.busy = false;
+  }
+
+  function camRecMime() {
+    var cands = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+    for (var i = 0; i < cands.length; i++) {
+      try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch (e) { }
+    }
+    return '';
+  }
+  function camTick() {
+    var el = document.getElementById('cam-t');
+    if (!el) return;
+    var sec = Math.floor((Date.now() - CAM.t0) / 1000);
+    el.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    el.hidden = false;
+    if (CAM.mode === 'note' && sec >= 15) camStopRec();
+  }
+  function camStopRec() {
+    try { if (CAM.rec && CAM.rec.state !== 'inactive') CAM.rec.stop(); } catch (e) { }
+    if (CAM.tick) { clearInterval(CAM.tick); CAM.tick = null; }
+  }
+  function camToggleRec() {
+    if (CAM.rec && CAM.rec.state === 'recording') { camStopRec(); return; }
+    if (!CAM.stream) { toast(t2('الكاميرا مش شغالة', 'The camera is not running')); return; }
+    if (!window.MediaRecorder) { toast(t2('تسجيل الفيديو مش متاح على الجهاز ده', 'Video recording is not available on this device')); return; }
+    var mime = camRecMime();
+    try { CAM.rec = mime ? new MediaRecorder(CAM.stream, { mimeType: mime }) : new MediaRecorder(CAM.stream); }
+    catch (e) { toast(t2('تسجيل الفيديو مش متاح على الجهاز ده', 'Video recording is not available on this device')); return; }
+    CAM.chunks = [];
+    CAM.rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) CAM.chunks.push(ev.data); };
+    CAM.rec.onstop = camRecDone;
+    CAM.rec.start();
+    CAM.t0 = Date.now();
+    CAM.tick = setInterval(camTick, 250);
+    camPaint();
+  }
+  async function camRecDone() {
+    var chunks = CAM.chunks || []; CAM.chunks = [];
+    var mime = (CAM.rec && CAM.rec.mimeType) || 'video/webm';
+    var kind = CAM.mode === 'note' ? 'videonote' : 'video';
+    CAM.rec = null;
+    if (CAM.tick) { clearInterval(CAM.tick); CAM.tick = null; }
+    var t = document.getElementById('cam-t'); if (t) { t.hidden = true; t.textContent = ''; }
+    camPaint();
+    var blob = new Blob(chunks, { type: mime.split(';')[0] });
+    if (!blob.size) { toast(t2('التسجيل فاضي، جرب تاني', 'The recording was empty, try again')); return; }
+    if (blob.size > 25 * 1024 * 1024) { toast(t2('الفيديو أكبر من 25 ميجا، جرب مقطع أقصر', 'The video is over 25 MB, try a shorter clip')); return; }
+    var ext = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+    var f = new File([blob], 'cam-' + Date.now() + '.' + ext, { type: blob.type });
+    camClose();
+    await sendCamVideo(f, kind);
+  }
+  async function sendCamVideo(file, kind) {
+    if (!S.chat) return;
+    toast(t2('جاري رفع الفيديو…', 'Uploading the video…'));
+    try {
+      var url = await uploadMedia(file);
+      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: kind, p_body: null, p_media: url });
+      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs();
+      signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); });
+      loadChats(); toast(t2('اتبعث الفيديو', 'Video sent'));
+    } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الفيديو ماراحش، جرب تاني', 'The video did not send, try again')); }
   }
 
   /* ---------- sheets ---------- */
@@ -6956,6 +7036,14 @@ var qrcode = function() {
     var act = t.getAttribute('data-act'), val = t.getAttribute('data-v');
     try { if (t.closest && t.closest('.ct-menu') && act !== 'chat-menu') { S.ctMenuOpen = false; render(); } } catch (e2) { }
     switch (act) {
+      case 'vnote': {
+        var vv = t.querySelector('video'); if (vv) {
+          vv.muted = !vv.muted;
+          if (vv.paused) { vv.play().catch(function () { }); }
+          var bb = t.querySelector('.vnm'); if (bb) bb.textContent = vv.muted ? '🔇' : '🔊';
+        }
+        break;
+      }
       case 'auth-mode': S.authMode = val; render(); break;
       case 'auth-go': doAuth(); break;
       case 'tab': {
@@ -7412,8 +7500,9 @@ var qrcode = function() {
       case 'cam-gallery': camClose(); pickFromInput('media-in'); break;
       case 'cam-media': camClose(); setTimeout(function () { openLightbox(val); }, 90); break;
       case 'cam-mode': {
-        if (val === 'photo') break;
-        camClose(); setTimeout(function () { openScreen('soon', val === 'video' ? 'camvideo' : 'camnote'); }, 80); break;
+        CAM.mode = val === 'note' ? 'note' : (val === 'video' ? 'video' : 'photo');
+        if (CAM.rec && CAM.rec.state === 'recording') camStopRec();
+        camPaint(); break;
       }
       case 'emoji': emojiPanel(); break;
       case 'emoji-ins': { var inp2 = document.querySelector('#m-input'); if (inp2) { inp2.value += val; inp2.dispatchEvent(new Event('input')); inp2.focus(); } break; }
@@ -7605,6 +7694,9 @@ var qrcode = function() {
     'متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.':'Stored hashed on the server. Changing it from here is not available yet.',
     'تسجيل الخروج':'Log out','تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.':'Logging out clears the session on this device and returns you to the sign-in screen.',
     'المحادثة اتمسحت من عندك':'Chat cleared for you','الرسايل اللي كانت هنا اتشالت من الجهاز ده.':'The messages that were here are gone from this device.',
+    'الكاميرا مش شغالة':'The camera is not running','تسجيل الفيديو مش متاح على الجهاز ده':'Video recording is not available on this device',
+    'التسجيل فاضي، جرب تاني':'The recording was empty, try again','الفيديو أكبر من 25 ميجا، جرب مقطع أقصر':'The video is over 25 MB, try a shorter clip',
+    'جاري رفع الفيديو…':'Uploading the video…','اتبعث الفيديو':'Video sent','الفيديو ماراحش، جرب تاني':'The video did not send, try again',
     'المزيد':'More','مسح المحادثة':'Clear chat','أرشفة المحادثة':'Archive chat','اتمسحت المحادثة من عندك':'Chat cleared for you',
     'المسح بيشيل الرسايل من عندك انت على الجهاز ده، وبتفضل عند الطرف التاني.':'Clearing removes the messages for you on this device; the other side keeps theirs.',
     'الرسائل بتختفي بعد ':'Messages disappear after ','الرسايل القديمة اختفت':'Older messages are gone','المحادثة دي رسايلها بتختفي بعد ':'Messages in this chat disappear after ','الرسائل هتختفي بعد ':'Messages will disappear after ',
