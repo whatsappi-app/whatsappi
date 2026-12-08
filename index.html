@@ -1242,7 +1242,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-113"
+  version: "whatsappi-114"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3556,7 +3556,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.31 (build 106) · الويب';
+  var APP_VER = '3.32 (build 114) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4831,7 +4831,25 @@ var qrcode = function() {
       '<div class="set-item static"><span class="si-tx"><b>كلمة السر</b><small>متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.</small></span></div>' +
       '</div>' +
       '<button class="btn danger" data-act="set-logout">تسجيل الخروج</button>' +
-      '<div class="fine">تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.</div>');
+      '<div class="fine">تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.</div>' +
+      '<div class="set-list card"><button class="set-item" data-act="set-del-open"><span class="si-tx">' +
+      '<b style="color:#d93025">حذف حسابي</b><small>بيمسح حسابك وكل حاجة فيه نهائي. مش زي تسجيل الخروج.</small></span>' +
+      '<span class="set-val" style="color:#d93025">›</span></button></div>');
+  }
+  function deleteAccountScreen() {
+    return subScreen('حذف حسابي',
+      '<div class="set-list card">' +
+        '<div class="set-item static"><span class="si-tx"><b>ده مش هينفع ترجع فيه.</b>' +
+        '<small>لو رجعت سجلت تاني بنفس الرقم، هتبدأ من الصفر: مفيش رسايل ولا صور ولا حالة.</small></span></div>' +
+      '</div>' +
+      '<div class="set-list card">' +
+        '<div class="set-item static"><span class="si-tx"><b>اللي هيتحذف</b>' +
+        '<small>اسمك وصورتك والنبذة بتاعتك، وكل رسايلك وصورك وفيديوهاتك في أي محادثة، وحالتك وردودك وتفاعلاتك، والأجهزة اللي داخلة على حسابك، والمجتمعات اللي انت مالكها ومفيهاش حد تاني.</small></span></div>' +
+        '<div class="set-item static"><span class="si-tx"><b>اللي هيفضل</b>' +
+        '<small>الرسايل اللي الناس بعتتها لك هتفضل عندهم، والرسايل اللي انت بعتها هتختفي من عندهم كمان. اسمك هيختفي من عندهم.</small></span></div>' +
+      '</div>' +
+      '<button class="btn danger" data-act="set-del-confirm">احذف حسابي نهائيًا</button>' +
+      '<button class="btn" data-act="set-del-cancel">إلغاء</button>');
   }
   function appearanceScreen() {
     var dark = document.documentElement.dataset.theme === 'dark';
@@ -4880,6 +4898,7 @@ var qrcode = function() {
       case 'profile': return profileScreen();
       case 'privacy': return privacyScreen();
       case 'account': return accountScreen();
+      case 'account-delete': return deleteAccountScreen();
       case 'appearance': return appearanceScreen();
       case 'lang': return langScreen();
       case 'help': return helpScreen();
@@ -7047,6 +7066,24 @@ var qrcode = function() {
         localStorage.setItem('wa_theme', dk ? 'light' : 'dark'); render(); break;
       }
       case 'set-logout': logout(); break;
+      case 'set-del-open': S.screen = 'account-delete'; render(); break;
+      case 'set-del-cancel': S.screen = 'account'; render(); break;
+      case 'set-del-confirm': {
+        var db = document.querySelector('[data-act="set-del-confirm"]');
+        if (db && db.dataset.busy === '1') break;
+        if (db) { db.dataset.busy = '1'; db.textContent = t2('بنحذف الحساب…', 'Deleting your account…'); }
+        try {
+          await api('delete_account', { p_token: S.token });
+          try { localStorage.removeItem('wa_token'); } catch (e) { }
+          S.token = null; S.me = null; S.screen = null; S.screenVal = null; S.chats = null; S.chat = null;
+          stopPolls(); render();
+          toast(t2('اتحذف حسابك', 'Your account was deleted'));
+        } catch (e) {
+          if (db) { db.dataset.busy = '0'; db.textContent = t2('احذف حسابي نهائيًا', 'Delete my account for good'); }
+          toast(t2('مش قادر أحذف الحساب دلوقتي، جرب تاني', 'Could not delete the account now, try again'));
+        }
+        break;
+      }
       case 'set-invite-copy': {
         try { await navigator.clipboard.writeText('https://whatsappi-app.github.io/whatsappi/'); toast('اتنسخ'); } catch (e) { toast('مش قادر أنسخ، اختار اللينك بصباعك'); }
         break;
@@ -7442,6 +7479,11 @@ var qrcode = function() {
     'الحساب':'Account','رقم الموبايل':'Phone number','كلمة السر':'Password',
     'متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.':'Stored hashed on the server. Changing it from here is not available yet.',
     'تسجيل الخروج':'Log out','تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.':'Logging out clears the session on this device and returns you to the sign-in screen.',
+    'حذف حسابي':'Delete my account','حذف الحساب بيمسح حسابك وكل حاجة فيه نهائي. مش زي تسجيل الخروج.':'Deleting your account erases it and everything in it for good. It is not the same as logging out.',
+    'ده مش هينفع ترجع فيه.':'This cannot be undone.','لو رجعت سجلت تاني بنفس الرقم، هتبدأ من الصفر: مفيش رسايل ولا صور ولا حالة.':'If you sign up again with the same number you start from scratch: no messages, no photos, no status.',
+    'اللي هيتحذف':'What gets deleted','اسمك وصورتك والنبذة بتاعتك، وكل رسايلك وصورك وفيديوهاتك في أي محادثة، وحالتك وردودك وتفاعلاتك، والأجهزة اللي داخلة على حسابك، والمجتمعات اللي انت مالكها ومفيهاش حد تاني.':'Your name, photo and about, every message, photo and video you sent in any chat, your status and your replies and reactions, the devices signed in to your account, and any community you own that has no other member.',
+    'اللي هيفضل':'What stays','الرسايل اللي الناس بعتتها لك هتفضل عندهم، والرسايل اللي انت بعتها هتختفي من عندهم كمان. اسمك هيختفي من عندهم.':'Messages other people sent you stay with them, and the messages you sent disappear from their side too. Your name disappears from their side.',
+    'احذف حسابي نهائيًا':'Delete my account for good','بنحذف الحساب…':'Deleting your account…','اتحذف حسابك':'Your account was deleted','مش قادر أحذف الحساب دلوقتي، جرب تاني':'Could not delete the account now, try again',
     'المظهر':'Appearance','الوضع الغامق':'Dark mode','مشغل':'On','مقفول':'Off','الوضع الغامق بيتحفظ على الجهاز.':'Dark mode is saved on this device.',
     'لغة التطبيق':'App language','العربية':'العربية','English':'English','حسب الجهاز':'Follow device','مختارة':'Selected',
     'لغة التطبيق دلوقتي':'App language now',
