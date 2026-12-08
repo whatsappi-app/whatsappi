@@ -1231,7 +1231,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-106"
+  version: "whatsappi-107"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -5427,7 +5427,16 @@ var qrcode = function() {
   }
   function callPc() {
     if (CALL.pc) return CALL.pc;
-    var pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] });
+    var WA_ICE = [
+      { urls: 'stun:stun.relay.metered.ca:80' },
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'turn:global.relay.metered.ca:80', username: 'e5141e1ad3dcf96a1d24f1fc', credential: 'me/YuJWL3K17GXuG' },
+      { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: 'e5141e1ad3dcf96a1d24f1fc', credential: 'me/YuJWL3K17GXuG' },
+      { urls: 'turn:global.relay.metered.ca:443', username: 'e5141e1ad3dcf96a1d24f1fc', credential: 'me/YuJWL3K17GXuG' },
+      { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: 'e5141e1ad3dcf96a1d24f1fc', credential: 'me/YuJWL3K17GXuG' }
+    ];
+    var WA_ICE_POLICY = /[?&]ice=relay/.test(location.search) ? 'relay' : 'all';
+    var pc = new RTCPeerConnection({ iceServers: WA_ICE, iceTransportPolicy: WA_ICE_POLICY });
     pc.onicecandidate = function (e) { if (e.candidate && CALL.remoteId) callSend(CALL.remoteId, 'ice', { from: CALL.myId, c: e.candidate }); };
     pc.ontrack = function (e) {
       var st = e.streams && e.streams[0];
