@@ -1235,7 +1235,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-109"
+  version: "whatsappi-110"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3727,6 +3727,34 @@ var qrcode = function() {
     t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2600);
   }
 
+  function notifPrefs() { try { return JSON.parse(localStorage.getItem('wa_notif') || '{}') || {}; } catch (e) { return {}; } }
+  function notifOn(k) { return notifPrefs()[k] !== false; }
+  function notifSet(k, v) { var p = notifPrefs(); p[k] = v; try { localStorage.setItem('wa_notif', JSON.stringify(p)); } catch (e) { } }
+  function notifBeep() {
+    if (!notifOn('sound')) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!window.__waAC) window.__waAC = new AC();
+      var ac = window.__waAC;
+      if (ac.state === 'suspended') { ac.resume().catch(function () { }); }
+      var t0 = ac.currentTime;
+      [[880, 0, 0.09], [1180, 0.10, 0.10]].forEach(function (n) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.16, t0 + n[1] + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2]);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + 0.03);
+      });
+    } catch (e) { }
+  }
+  function notifAlert(name, text) {
+    notifBeep();
+    var body = String(text || '').trim();
+    if (notifOn('preview') && body) toast(name ? (name + ': ' + body) : body);
+    else toast(t2('رسالة جديدة', 'New message') + (name ? (' · ' + name) : ''));
+  }
   var SIGNED = {};
   function mediaKey(u) { var x = String(u || ''); var j = x.indexOf('/wamedia/'); return j >= 0 ? x.slice(j + 9) : x; }
   function murl(u) { if (!u) return u; var k = mediaKey(u); var v = SIGNED[k]; return (v && v.exp > Date.now() + 30000) ? v.url : u; }
@@ -4231,8 +4259,15 @@ var qrcode = function() {
   /* ---------- data ---------- */
   async function loadChats() {
     if (!S.token) return;
+    var hadLoad = !!S.chatsLoaded;
+    var prevUnread = (S.chats || []).reduce(function (n, c) { return n + (Number(c.unread) || 0); }, 0);
     try { var cl = await api('my_chats', { p_token: S.token }); S.chats = Array.isArray(cl) ? cl : (Array.isArray(cl && cl.chats) ? cl.chats : []); } catch (e) { S.chats = []; }
     await signMedia(S.chats);
+    var nowUnread = (S.chats || []).reduce(function (n, c) { return n + (Number(c.unread) || 0); }, 0);
+    if (hadLoad && nowUnread > prevUnread && !S.chat && !S.demo) {
+      var top = (S.chats || []).filter(function (c) { return Number(c.unread) > 0; })[0];
+      if (top) notifAlert(top.other_name || '', top.last_kind && top.last_kind !== 'text' ? '' : (top.last_body || ''));
+    }
     S.chatsLoaded = true;
     if (!S.chat) {
       if (isDesk() && !S.deskAuto && S.chats.length && !S.screen) { S.deskAuto = true; openChat(S.chats[0]); return; }
@@ -4262,7 +4297,11 @@ var qrcode = function() {
         if (more && more.length) {
           var seen0 = {}; S.msgs.forEach(function (m0) { seen0[String(m0.id)] = 1; });
           var fresh = more.filter(function (m0) { return !seen0[String(m0.id)]; });
-          if (fresh.length) { await signMedia(fresh); S.msgs = S.msgs.concat(fresh); S.lastAt = fresh[fresh.length - 1].created_at; renderMsgs(); }
+          if (fresh.length) {
+            var inc = fresh.filter(function (m0) { return m0.sender_id !== (S.me && S.me.id); });
+            if (inc.length) { notifAlert((S.chat && S.chat.other_name) || '', msgSnip(inc[inc.length - 1])); }
+            await signMedia(fresh); S.msgs = S.msgs.concat(fresh); S.lastAt = fresh[fresh.length - 1].created_at; renderMsgs();
+          }
         }
       } catch (e) { }
       refreshTicks();
@@ -4643,7 +4682,6 @@ var qrcode = function() {
     backup: [['المحادثات', 'هنا نسخة احتياطية للمحادثات. محادثاتك محفوظة على السيرفر وبتظهر لما تسجل دخول، والنسخة الاحتياطية جاية في تحديث.'], ['Chats', 'This is where chat backup will live. Your chats are stored on the server and appear when you sign in; backup arrives in an update.']],
     broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
     events: [['الأحداث', 'هنا تعمل حدث وتشوف مين جاي. جاي في تحديث.'], ['Events', 'This is where you will create an event and see who is coming. It arrives in an update.']],
-    notifications: [['الإشعارات', 'هنا تتحكم في إشعارات الرسائل والمكالمات. جاية في تحديث.'], ['Notifications', 'This is where message and call notifications will be controlled. It arrives in an update.']],
     storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
     help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
@@ -4662,6 +4700,20 @@ var qrcode = function() {
     var row = SOON[key] || [['قريب', 'الشاشة دي جاية في تحديث.'], ['Soon', 'This screen arrives in an update.']];
     var ar = currentLang() === 'en' ? row[1] : row[0];
     return '<div class="soon-card">' + svg(IC.palette, 'icon ln') + '<b>' + esc(ar[0]) + '</b><p>' + esc(ar[1]) + '</p></div>';
+  }
+  function notifScreen() {
+    var sound = notifOn('sound'), preview = notifOn('preview');
+    function sw(act, on, title, sub) {
+      return '<button class="set-item" data-act="' + act + '"><span class="si-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') +
+        '</span><span class="set-sw' + (on ? ' on' : '') + '"><i></i></span></button>';
+    }
+    return subScreen(t2('الإشعارات', 'Notifications'),
+      '<div class="set-list card">' +
+      sw('notif-sound', sound, t2('صوت الرسايل', 'Message sound'), t2('نغمة قصيرة لما توصلك رسالة والتطبيق مفتوح.', 'A short tone when a message arrives while the app is open.')) +
+      sw('notif-preview', preview, t2('معاينة الرسالة', 'Message preview'), t2('تظهر أول كلمة من الرسالة في التنبيه.', 'Shows the first words of the message in the alert.')) +
+      '</div>' +
+      '<button class="btn" data-act="notif-test">' + t2('جرّب الصوت', 'Test the sound') + '</button>' +
+      '<div class="fine">' + t2('التنبيهات بتوصل والتطبيق مفتوح بس. إشعارات الموبايل والتطبيق مقفول جاية في تحديث.', 'Alerts arrive while the app is open only. Phone notifications with the app closed arrive in an update.') + '</div>');
   }
   function a11yGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function accessScreen() {
@@ -4692,7 +4744,7 @@ var qrcode = function() {
     rows += setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance');
     if (FEATURES.broadcasts) rows += setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'broadcasts');
     if (FEATURES.events) rows += setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'events');
-    if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'إشعارات الرسائل والمكالمات', 'set-soon', 'notifications');
+    if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'الصوت ومعاينة الرسالة', 'set-notif');
     if (FEATURES.storage) rows += setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'storage');
     if (FEATURES.accessibility) rows += setRow('access', 'إمكانية الوصول', 'حجم الخط وتباين أعلى', 'set-access');
     rows += setRow('globe', 'لغة التطبيق', langLabel(), 'set-lang-open');
@@ -4798,6 +4850,7 @@ var qrcode = function() {
       case 'lang': return langScreen();
       case 'help': return helpScreen();
       case 'access': return accessScreen();
+      case 'notif': return notifScreen();
       case 'invite': return inviteScreen();
       case 'updates': return updatesScreen();
       case 'devices': return devicesScreen();
@@ -6777,6 +6830,10 @@ var qrcode = function() {
       case 'set-qr': openScreen('qr'); break;
       case 'set-soon': openScreen('soon', val); break;
       case 'set-access': openScreen('access'); break;
+      case 'set-notif': openScreen('notif'); break;
+      case 'notif-sound': notifSet('sound', !notifOn('sound')); if (notifOn('sound')) notifBeep(); render(); break;
+      case 'notif-preview': notifSet('preview', !notifOn('preview')); render(); break;
+      case 'notif-test': notifBeep(); toast(t2('كده هيبان الصوت', 'That is the sound')); break;
       case 'a11y-size': {
         try { localStorage.setItem('wa_a11y', val); } catch (e) { }
         if (val === 'md') { document.documentElement.removeAttribute('data-a11y'); }
