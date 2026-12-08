@@ -3712,7 +3712,8 @@ var qrcode = function() {
       r.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#F2F6F3;font-family:inherit">' +
         '<div style="width:64px;height:64px;border-radius:20px;background:#E4F3E9;display:grid;place-items:center;margin-bottom:16px;font-size:26px">!</div>' +
         '<b style="font-size:18px;color:#0B1F1A;margin-bottom:8px">حصلت مشكلة في التحميل</b>' +
-        '<div style="font-size:13px;color:#5C7268;line-height:1.6;margin-bottom:18px;max-width:320px;word-break:break-word">' + esc(String(msg || 'خطأ غير معروف')).slice(0, 300) + '</div>' +
+        '<div style="font-size:13px;color:#5C7268;line-height:1.6;margin-bottom:6px;max-width:320px;word-break:break-word">' + esc(String(msg || 'خطأ غير معروف')).slice(0, 300) + '</div>' +
+        '<div style="font-size:11px;color:#8AA096;margin-bottom:16px">build ' + esc(String(BUILD_ID || '').replace('whatsappi-', '') || '?') + ' · ' + esc(String((navigator.userAgent || '').slice(0, 60))) + '</div>' +
         '<button onclick="location.reload()" style="background:#128C7E;color:#fff;border:0;border-radius:16px;padding:14px 28px;font:inherit;font-weight:700">جرب تاني</button>' +
         '<button onclick="try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(\'wa_\')===0)localStorage.removeItem(k);}for(var j=sessionStorage.length-1;j>=0;j--){var q=sessionStorage.key(j);if(q&&q.indexOf(\'wa_\')===0)sessionStorage.removeItem(q);}}catch(e){}location.replace(location.pathname+\'?v=\'+Date.now())" style="background:none;color:#5C7268;border:0;margin-top:10px;font:inherit;font-size:13px;text-decoration:underline">مسح البيانات وإعادة الفتح</button></div>';
     } catch (e) { }
