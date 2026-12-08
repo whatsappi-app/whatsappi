@@ -1242,7 +1242,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-114"
+  version: "whatsappi-115"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3556,7 +3556,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.32 (build 114) · الويب';
+  var APP_VER = '3.33 (build 115) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4387,6 +4387,36 @@ var qrcode = function() {
       S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); }); loadChats(); toast('اتبعتت');
     } catch (e) { toast('الملف ماراحش، جرب تاني'); }
   }
+  function fmtSize(n) {
+    n = +n || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return Math.round(n / 1024) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  async function sendDoc(file) {
+    if (!S.chat) return;
+    if (file.size > 25 * 1024 * 1024) { toast(t2('الملف أكبر من 25 ميجا، جرب ملف أصغر', 'That file is over 25 MB, try a smaller one')); return; }
+    toast(t2('جاري رفع الملف…', 'Uploading the file…'));
+    try {
+      var url = await uploadMedia(file);
+      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'document', p_body: null, p_media: url,
+        p_meta: { n: file.name || 'file', s: file.size || 0, m: file.type || '' } });
+      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs();
+      signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); });
+      loadChats(); toast(t2('اتبعث الملف', 'File sent'));
+    } catch (e) { toast(t2('الملف ماراحش، جرب تاني', 'The file did not send, try again')); }
+  }
+  function docHtml(m) {
+    var n = (m.meta && m.meta.n) || t2('مستند', 'Document');
+    var sz = (m.meta && m.meta.s) ? fmtSize(m.meta.s) : '';
+    var u = murl(m.media_path);
+    return '<a class="mdoc" href="' + esc(u) + '" target="_blank" rel="noopener" download="' + esc(n) + '"' +
+      ' style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;min-width:190px;max-width:240px">' +
+      '<span style="flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center">' + svg(IC.clip, 'icon sm') + '</span>' +
+      '<span style="display:flex;flex-direction:column;min-width:0;flex:1">' +
+      '<b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n) + '</b>' +
+      '<small dir="ltr" style="color:#667781;font-size:12px;text-align:right">' + esc(sz) + '</small></span></a>';
+  }
   async function sendMsg() {
     var inp = $('#m-input'); if (!inp || !S.chat) return;
     var body = inp.value.trim(); if (!body) return;
@@ -4693,7 +4723,6 @@ var qrcode = function() {
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
     ctvanish: [['الرسائل ذاتية الاختفاء', 'هنا تخلي الرسايل تختفي لوحدها بعد مدة تختارها. جاي في تحديث.'], ['Disappearing messages', 'This is where messages will disappear on their own after a time you pick. It arrives in an update.']],
     ctmore: [['المزيد', 'هنا خيارات زيادة للمحادثة زي مسح المحادثة والأرشفة. جاية في تحديث.'], ['More', 'This is where the rest of the chat options will live, like clear chat and archive. It arrives in an update.']],
-    atdocument: [['مستند', 'هنا تختار ملف من جهازك وتبعته في المحادثة. إرسال المستندات جاي في تحديث.'], ['Document', 'This is where you pick a file from your device and send it in the chat. Sending documents arrives in an update.']],
     atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
     atai: [['صور الذكاء الاصطناعي', 'هنا تعمل صور بالذكاء الاصطناعي وتبعتها في المحادثة. جاي في تحديث.'], ['AI images', 'This is where you create AI images and send them in the chat. It arrives in an update.']],
     camvideo: [['فيديو', 'هنا تصور فيديو وتبعته في المحادثة. جاي في تحديث.'], ['Video', 'This is where you record a video and send it in the chat. It arrives in an update.']],
@@ -4719,7 +4748,7 @@ var qrcode = function() {
       '<div class="fine">' + t2('التنبيهات بتوصل والتطبيق مفتوح بس. إشعارات الموبايل والتطبيق مقفول جاية في تحديث.', 'Alerts arrive while the app is open only. Phone notifications with the app closed arrive in an update.') + '</div>');
   }
   function mediaScreen() {
-    var imgs = [], links = [];
+    var imgs = [], links = [], docs = [];
     var needsSign = (S.msgs || []).some(function (m) {
       if (!m || !m.media_path) return false;
       var k = mediaKey(m.media_path);
@@ -4735,6 +4764,7 @@ var qrcode = function() {
       var body = String(m.body || '');
       var mm = body.match(/https?:\/\/[^\s]+/g);
       if (mm) mm.forEach(function (u) { links.push({ u: u, at: m.created_at }); });
+      if (m.kind === 'document' && m.media_path) docs.push({ u: murl(m.media_path), n: (m.meta && m.meta.n) || t2('مستند', 'Document'), s: (m.meta && m.meta.s) || 0 });
     });
     var grid = imgs.length ? '<div class="mg-grid">' + imgs.slice().reverse().map(function (it) {
       return '<button class="mg-cell" data-act="' + (it.v ? 'mg-noop' : 'open-img') + '" data-v="' + esc(it.u) + '">' +
@@ -4744,10 +4774,13 @@ var qrcode = function() {
     var linkHtml = links.length ? '<div class="mg-sec">' + t2('اللينكات', 'Links') + '</div><div class="mg-links">' + links.slice().reverse().map(function (l) {
       return '<a class="mg-link" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + svg(IC.globe, 'icon sm') + '<span>' + esc(l.u) + '</span></a>';
     }).join('') + '</div>' : '';
-    var empty = (!imgs.length && !links.length) ? '<div class="empty"><b>' + t2('مفيش وسائط لسه', 'No media yet') + '</b>' +
+    var docHtml2 = docs.length ? '<div class="mg-sec">' + t2('المستندات', 'Documents') + '</div><div class="mg-links">' + docs.slice().reverse().map(function (d) {
+      return '<a class="mg-link" href="' + esc(d.u) + '" target="_blank" rel="noopener" download="' + esc(d.n) + '">' + svg(IC.clip, 'icon sm') + '<span>' + esc(d.n) + ' · ' + esc(fmtSize(d.s)) + '</span></a>';
+    }).join('') + '</div>' : '';
+    var empty = (!imgs.length && !links.length && !docs.length) ? '<div class="empty"><b>' + t2('مفيش وسائط لسه', 'No media yet') + '</b>' +
       t2('الصور والفيديوهات واللينكات اللي تتبعت في المحادثة دي هتظهر هنا.', 'Photos, videos and links shared in this chat will appear here.') + '</div>' : '';
     return subScreen(t2('وسائط وروابط ومستندات', 'Media, links and docs'),
-      (imgs.length ? '<div class="mg-sec">' + t2('الصور والفيديو', 'Photos and video') + '</div>' : '') + grid + linkHtml + empty);
+      (imgs.length ? '<div class="mg-sec">' + t2('الصور والفيديو', 'Photos and video') + '</div>' : '') + grid + docHtml2 + linkHtml + empty);
   }
   function a11yGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function accessScreen() {
@@ -5322,6 +5355,7 @@ var qrcode = function() {
       '<button class="send mic" data-act="mic" id="send-btn" aria-label="تسجيل صوتي">' + svg(IC.mic) + '</button>' +
       '<input type="file" id="media-in" accept="image/*,video/*" hidden>' +
       '<input type="file" id="cam-in" accept="image/*" capture="environment" hidden>' +
+      '<input type="file" id="doc-in" hidden>' +
       '</div></div>';
   }
   function barHeights(id) {
@@ -5925,6 +5959,7 @@ var qrcode = function() {
         if (m.kind === 'image') media = '<div class="mimg"><img src="' + esc(murl(m.media_path)) + '" alt="" data-act="open-img" data-v="' + esc(murl(m.media_path)) + '"></div>';
         else if (m.kind === 'video') media = '<div class="mvid"><video src="' + esc(murl(m.media_path)) + '" controls playsinline preload="metadata"></video></div>';
         else if (m.kind === 'voice') media = voiceHtml(m);
+        else if (m.kind === 'document') media = docHtml(m);
       }
       var cls = 'bub ' + (mine ? 'out' : 'in') + (tail ? ' tail' : '') + (hasMedia ? ' media' : '');
       var foot = '<div class="foot">' + (isStar(m.id) ? '<span class="starm">★</span>' : '') + (m.edited_at ? '<span class="ed">تم التعديل</span>' : '') +
@@ -5961,6 +5996,8 @@ var qrcode = function() {
     if (fi) fi.addEventListener('change', function () { if (fi.files && fi.files[0]) sendMedia(fi.files[0]); fi.value = ''; });
     var ci = $('#cam-in');
     if (ci) ci.addEventListener('change', function () { if (ci.files && ci.files[0]) sendMedia(ci.files[0]); ci.value = ''; });
+    var di = $('#doc-in');
+    if (di) di.addEventListener('change', function () { if (di.files && di.files[0]) sendDoc(di.files[0]); di.value = ''; });
     var inp = $('#m-input'); if (!inp) return;
     var sb = $('#send-btn');
     var mb = $('#mic-btn');
@@ -6579,7 +6616,7 @@ var qrcode = function() {
     if (k === 'gallery') { closeSheets(); pickFromInput('media-in'); return; }
     if (k === 'location') { closeSheets(); setTimeout(shareLocation, 80); return; }
     if (k === 'contact') { closeSheets(); setTimeout(shareContactSheet, 80); return; }
-    if (k === 'document') { closeSheets(); setTimeout(function () { openScreen('soon', 'atdocument'); }, 70); return; }
+    if (k === 'document') { closeSheets(); pickFromInput('doc-in'); return; }
     var key = { location: 'atlocation', contact: 'atcontact', poll: 'atpoll', ai: 'atai' }[k] || 'ctmore';
     closeSheets(); setTimeout(function () { openScreen('soon', key); }, 70);
   }
@@ -7479,6 +7516,7 @@ var qrcode = function() {
     'الحساب':'Account','رقم الموبايل':'Phone number','كلمة السر':'Password',
     'متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.':'Stored hashed on the server. Changing it from here is not available yet.',
     'تسجيل الخروج':'Log out','تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.':'Logging out clears the session on this device and returns you to the sign-in screen.',
+    'مستند':'Document','جاري رفع الملف…':'Uploading the file…','اتبعث الملف':'File sent','الملف أكبر من 25 ميجا، جرب ملف أصغر':'That file is over 25 MB, try a smaller one',
     'حذف حسابي':'Delete my account','حذف الحساب بيمسح حسابك وكل حاجة فيه نهائي. مش زي تسجيل الخروج.':'Deleting your account erases it and everything in it for good. It is not the same as logging out.',
     'ده مش هينفع ترجع فيه.':'This cannot be undone.','لو رجعت سجلت تاني بنفس الرقم، هتبدأ من الصفر: مفيش رسايل ولا صور ولا حالة.':'If you sign up again with the same number you start from scratch: no messages, no photos, no status.',
     'اللي هيتحذف':'What gets deleted','اسمك وصورتك والنبذة بتاعتك، وكل رسايلك وصورك وفيديوهاتك في أي محادثة، وحالتك وردودك وتفاعلاتك، والأجهزة اللي داخلة على حسابك، والمجتمعات اللي انت مالكها ومفيهاش حد تاني.':'Your name, photo and about, every message, photo and video you sent in any chat, your status and your replies and reactions, the devices signed in to your account, and any community you own that has no other member.',
