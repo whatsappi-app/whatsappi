@@ -1274,7 +1274,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-121"
+  version: "whatsappi-122"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3588,7 +3588,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.39 (build 121) · الويب';
+  var APP_VER = '3.40 (build 122) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4753,7 +4753,7 @@ var qrcode = function() {
   }
   /* A row or tab only ships when it does something real. Flip to true as each one is built. */
   var FEATURES = {
-    lists: false, devices: true, backup: true, broadcasts: true, events: true,
+    lists: false, devices: true, backup: true, broadcasts: false, events: true,
     notifications: true, storage: true, accessibility: true, help: true, qr: true,
     communities: true, calls: true
   };
@@ -4853,7 +4853,7 @@ var qrcode = function() {
     rows += setRow('lists', 'القوائم', 'نظّم المحادثات في قوائم', 'set-lists');
     if (FEATURES.backup) rows += setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'backup');
     rows += setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance');
-    if (FEATURES.broadcasts) rows += setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'broadcasts');
+    rows += setRow('cast', 'البث', 'ابعت رسالة واحدة لمجموعة من الناس', 'set-cast');
     if (FEATURES.events) rows += setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'events');
     if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'الصوت ومعاينة الرسالة', 'set-notif');
     if (FEATURES.storage) rows += setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'storage');
@@ -5480,6 +5480,7 @@ var qrcode = function() {
   /* ---------- message actions: reply, copy, forward, star, delete for me, info ---------- */
   function prefAll(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function prefSet(k, id, on) { var a = prefAll(k); if (on) a[String(id)] = 1; else delete a[String(id)]; try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { } }
+  function nChats(n0) { var k = Number(n0) || 0; if (k === 1) return t2('محادثة واحدة', '1 chat'); if (k === 2) return t2('محادثتين', '2 chats'); if (k >= 3 && k <= 10) return k + ' ' + t2('محادثات', 'chats'); return k + ' ' + t2('محادثة', 'chats'); }
   function cname(c) { return (c && c.other_name) ? c.other_name : ((c && c.other_phone) ? ('+' + c.other_phone) : t2('بدون اسم', 'No name')); }
   function isStar(id) { return !!prefAll('wa_star')[String(id)]; }
   function isPin(id) { return !!prefAll('wa_pin')[String(id)]; }
@@ -6936,6 +6937,25 @@ var qrcode = function() {
     } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الفيديو ماراحش، جرب تاني', 'The video did not send, try again')); }
   }
 
+  /* ---------- broadcasts ---------- */
+  var BC = { on: {} };
+  function broadcastSheet() {
+    var chats = (S.chats || []).filter(function (c) { return !isDelChat(c) && c.kind !== 'group'; });
+    var rows = chats.length ? chats.map(function (c) {
+      var on = !!BC.on[String(c.chat_id)];
+      return '<button class="chat-row gpick' + (on ? ' on' : '') + '" data-act="bc-tgl" data-v="' + esc(String(c.chat_id)) + '">' +
+        av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(cname(c)) + '</div></div>' +
+        '<div class="l2"><div class="last">' + (c.other_phone ? '+' + esc(c.other_phone) : '') + '</div></div></div>' +
+        '<i class="gchk">' + svg(IC.tick1, 'icon xs') + '</i></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش حد تختاره', 'No one to pick') + '</b>' + t2('البث بيتبعت لمحادثات فردية عندك.', 'A broadcast goes to your one-to-one chats.') + '</div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('البث', 'Broadcast') + '</h2><div class="spacer"></div></div>' +
+      '<div class="gnew-top"><input id="bc-txt" placeholder="' + esc(t2('اكتب رسالة البث', 'Type the broadcast message')) + '" autocomplete="off" maxlength="500"></div>' +
+      '<div class="lst-lbl">' + t2('المستلمون', 'Recipients') + '</div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>' +
+      '<div class="gnew-foot"><button class="gnew-go" data-act="bc-send">' + t2('إرسال البث', 'Send broadcast') + '</button></div>', 'sheet-cast');
+  }
+
   /* ---------- chat lists ---------- */
   var LSEL = { id: null, chats: {}, del: 0 };
   function listsAll() { try { var a = JSON.parse(localStorage.getItem('wa_lists') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -6947,7 +6967,7 @@ var qrcode = function() {
       return '<button class="chat-row" data-act="list-edit" data-v="' + esc(l.id) + '">' +
         '<span class="lst-ic">' + svg(IC.lists, 'icon sm') + '</span>' +
         '<div class="meta"><div class="l1"><div class="name">' + esc(l.name) + '</div></div>' +
-        '<div class="l2"><div class="last">' + l.chats.length + ' ' + t2('محادثة', 'chats') + '</div></div></div></button>';
+        '<div class="l2"><div class="last">' + nChats(l.chats.length) + '</div></div></div></button>';
     }).join('') : '<div class="empty"><b>' + t2('مفيش قوائم لسه', 'No lists yet') + '</b>' + t2('اعمل قائمة ونظّم فيها المحادثات اللي بتتابعها.', 'Make a list and group the chats you follow.') + '</div>';
     sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('القوائم', 'Lists') + '</h2><div class="spacer"></div></div>' +
       '<div class="sheet-body" style="padding:0">' + rows + '</div>' +
@@ -7252,6 +7272,26 @@ var qrcode = function() {
       case 'set-invite': openScreen('invite'); break;
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
+      case 'set-cast': broadcastSheet(); break;
+      case 'bc-tgl': {
+        var bcid = String(val);
+        if (BC.on[bcid]) delete BC.on[bcid]; else BC.on[bcid] = 1;
+        t.classList.toggle('on');
+        break;
+      }
+      case 'bc-send': {
+        var btxt = ((document.getElementById('bc-txt') || {}).value || '').trim();
+        var bids = Object.keys(BC.on);
+        if (!btxt) { toast(t2('اكتب رسالة البث', 'Type the broadcast message')); break; }
+        if (!bids.length) { toast(t2('اختار مستلم واحد على الأقل', 'Pick at least one recipient')); break; }
+        var bok = 0, bbad = 0;
+        for (var bi = 0; bi < bids.length; bi++) {
+          try { await api('send', { p_token: S.token, p_chat: bids[bi], p_kind: 'text', p_body: btxt }); bok++; } catch (eb) { bbad++; }
+        }
+        BC = { on: {} }; closeSheets(); loadChats(); render();
+        toast(bbad ? t2('اتبعت لـ ' + bok + ' وفشل ' + bbad, 'Sent to ' + bok + ', failed ' + bbad) : t2('اتبعت لـ ' + bok, 'Sent to ' + bok));
+        break;
+      }
       case 'set-lists': listsSheet(); break;
       case 'list-new': listEditSheet(null); break;
       case 'list-edit': listEditSheet(val); break;
@@ -7845,6 +7885,16 @@ var qrcode = function() {
 
   /* ---------- language ---------- */
   var EN = {
+    'ابعت رسالة واحدة لمجموعة من الناس':'Send one message to several people',
+    'اكتب رسالة البث':'Type the broadcast message',
+    'المستلمون':'Recipients',
+    'إرسال البث':'Send broadcast',
+    'مفيش حد تختاره':'No one to pick',
+    'البث بيتبعت لمحادثات فردية عندك.':'A broadcast goes to your one-to-one chats.',
+    'اختار مستلم واحد على الأقل':'Pick at least one recipient',
+    'محادثة واحدة':'1 chat',
+    'محادثتين':'2 chats',
+    'محادثات':'chats',
     'بدون اسم':'No name',
     'نظّم المحادثات في قوائم':'Group chats into lists',
     'مفيش قوائم لسه':'No lists yet',
