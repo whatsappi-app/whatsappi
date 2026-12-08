@@ -1096,6 +1096,19 @@ html[data-contrast="high"] .soon-card p,html[data-contrast="high"] .soon-card b{
 .chips .chip{flex:0 0 auto}
 .lst-ic{width:40px;height:40px;border-radius:50%;background:#EAF6EF;color:#128C4A;display:grid;place-items:center;flex:0 0 auto;margin-inline-end:10px}
 html[data-theme="dark"] .lst-ic{background:#16262E;color:#5FD08C}
+.ev-card{width:250px;background:#fff;border-radius:12px;padding:10px 12px}
+.ev-hd{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}
+.ev-hd b{font-weight:700}
+.ev-when{font-size:12.5px;color:#128C4A;font-weight:600;margin-bottom:4px}
+.ev-loc{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#5A6B62;margin-bottom:4px}
+.ev-desc{font-size:12.5px;color:#5A6B62;line-height:1.45;margin-bottom:6px}
+.ev-row{display:flex;gap:6px;margin-top:8px}
+.ev-b{flex:1;border:1.4px solid #DDE6E1;background:#fff;border-radius:10px;padding:7px 4px;font:inherit;font-size:12px;font-weight:700;color:#3C554B;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.ev-b b{font-size:12px;color:#128C4A}
+.ev-b.on{background:#EAF6EF;border-color:#1FA855;color:#128C4A}
+html[data-theme="dark"] .ev-card{background:#16262E}
+html[data-theme="dark"] .ev-b{background:#0F1E25;border-color:#20323B;color:#C9DAD2}
+html[data-theme="dark"] .ev-b.on{background:#16301F;border-color:#5FD08C;color:#5FD08C}
 .lst-card{width:250px;background:#fff;border-radius:12px;padding:10px 12px}
 .lst-hd{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}
 .lst-hd b{font-weight:700}
@@ -1274,7 +1287,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-122"
+  version: "whatsappi-123"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3588,7 +3601,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.40 (build 122) · الويب';
+  var APP_VER = '3.41 (build 123) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4753,7 +4766,7 @@ var qrcode = function() {
   }
   /* A row or tab only ships when it does something real. Flip to true as each one is built. */
   var FEATURES = {
-    lists: false, devices: true, backup: true, broadcasts: false, events: true,
+    lists: false, devices: true, backup: true, broadcasts: false, events: false,
     notifications: true, storage: true, accessibility: true, help: true, qr: true,
     communities: true, calls: true
   };
@@ -4765,7 +4778,6 @@ var qrcode = function() {
     lists: [['القوائم', 'هنا تنظّم الناس في قوائم وتبعتلهم مرة واحدة. محتاجة المجموعات الأول، وجاية في تحديث.'], ['Lists', 'This is where you will group people into lists and message them at once. It needs groups first and arrives in an update.']],
     backup: [['المحادثات', 'هنا نسخة احتياطية للمحادثات. محادثاتك محفوظة على السيرفر وبتظهر لما تسجل دخول، والنسخة الاحتياطية جاية في تحديث.'], ['Chats', 'This is where chat backup will live. Your chats are stored on the server and appear when you sign in; backup arrives in an update.']],
     broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
-    events: [['الأحداث', 'هنا تعمل حدث وتشوف مين جاي. جاي في تحديث.'], ['Events', 'This is where you will create an event and see who is coming. It arrives in an update.']],
     storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
     help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
@@ -4854,7 +4866,7 @@ var qrcode = function() {
     if (FEATURES.backup) rows += setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'backup');
     rows += setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance');
     rows += setRow('cast', 'البث', 'ابعت رسالة واحدة لمجموعة من الناس', 'set-cast');
-    if (FEATURES.events) rows += setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'events');
+    rows += setRow('cal', 'الأحداث', 'اعمل حدث في مجموعة', 'set-events');
     if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'الصوت ومعاينة الرسالة', 'set-notif');
     if (FEATURES.storage) rows += setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'storage');
     if (FEATURES.accessibility) rows += setRow('access', 'إمكانية الوصول', 'حجم الخط وتباين أعلى', 'set-access');
@@ -5994,10 +6006,12 @@ var qrcode = function() {
     return !!(c && m && m.created_at && new Date(m.created_at).getTime() <= c);
   }
   function openChatMore(id) {
+    var isGrpNow = !!(S.chat && String(S.chat.chat_id) === String(id) && S.chat.kind === 'group');
     sheet('<div class="sheet-head"><h2>' + t2('المزيد', 'More') + '</h2><div class="spacer"></div></div>' +
       '<div class="sheet-body" style="padding-top:0">' +
       '<button class="set-row" data-act="chat-clear" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('مسح المحادثة', 'Clear chat') + '</b></span></button>' +
       '<button class="set-row" data-act="chat-arc" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('أرشفة المحادثة', 'Archive chat') + '</b></span></button>' +
+      (isGrpNow ? '<button class="set-row" data-act="event-new" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('إنشاء حدث', 'Create event') + '</b></span></button>' : '') +
       '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button>' +
       '</div><div class="sheet-body" style="padding:0 16px 12px"><div class="fine">' +
       t2('المسح بيشيل الرسايل من عندك انت على الجهاز ده، وبتفضل عند الطرف التاني.', 'Clearing removes the messages for you on this device; the other side keeps theirs.') +
@@ -6042,7 +6056,9 @@ var qrcode = function() {
         esc(t2('المحادثة دي رسايلها بتختفي بعد ', 'Messages in this chat disappear after ') + ttlLabel(ttl)) + '</div>';
       return;
     }
+    var EVST = evState();
     list.forEach(function (m, idx) {
+      if (m.kind === 'event_rsvp') return;
       var d = new Date(m.created_at), dl = d.toDateString();
       var newDay = dl !== lastDay;
       if (dl !== lastDay) { html += '<div class="daysep"><span>' + dayLabel(d) + '</span></div>'; lastDay = dl; prevMine = null; }
@@ -6067,6 +6083,7 @@ var qrcode = function() {
         else if (m.kind === 'videonote') media = '<div class="vnote" data-act="vnote" style="width:190px;height:190px;border-radius:50%;overflow:hidden;background:#000"><video src="' + esc(murl(m.media_path)) + '" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video><span class="vnm">🔇</span></div>';
       }
       if (!m.deleted_at && m.kind === 'list') { hasMedia = true; media = listHtml(m); txt = ''; }
+      if (!m.deleted_at && m.kind === 'event') { hasMedia = true; media = eventHtml(m, EVST); txt = ''; }
       var cls = 'bub ' + (mine ? 'out' : 'in') + (tail ? ' tail' : '') + (hasMedia ? ' media' : '');
       var foot = '<div class="foot">' + (isStar(m.id) ? '<span class="starm">★</span>' : '') + (m.edited_at ? '<span class="ed">تم التعديل</span>' : '') +
         '<span class="tm">' + timeShort(d) + '</span>' +
@@ -6499,6 +6516,7 @@ var qrcode = function() {
       ['chat-theme', null, 'سمة الدردشة'],
       ['chat-more-open', (S.chat && S.chat.chat_id) || '', 'المزيد']
     ];
+    if (S.chat && S.chat.kind === 'group') items.splice(2, 0, ['event-new', S.chat.chat_id, t2('إنشاء حدث', 'Create event')]);
     var h = '';
     items.forEach(function (it) {
       h += '<button class="ctm-row" data-act="' + it[0] + '"' + (it[1] ? ' data-v="' + it[1] + '"' : '') + '>' + esc(it[2]) + '</button>';
@@ -6937,6 +6955,75 @@ var qrcode = function() {
     } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الفيديو ماراحش، جرب تاني', 'The video did not send, try again')); }
   }
 
+  /* ---------- events ---------- */
+  function evDate(ts) {
+    try {
+      var d = new Date(ts), en = currentLang() === 'en';
+      var day = d.toLocaleDateString(en ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+      var tm = d.toLocaleTimeString(en ? 'en-GB' : 'ar-EG', { hour: 'numeric', minute: '2-digit' });
+      return day + ' · ' + tm;
+    } catch (e) { return String(ts || ''); }
+  }
+  function evState() {
+    var map = {};
+    (S.msgs || []).forEach(function (m) {
+      if (m.kind !== 'event_rsvp' || !m.meta || !m.meta.eid) return;
+      var k = String(m.meta.eid), e = map[k] || (map[k] = { mine: null, yes: {}, no: {}, maybe: {} });
+      var who = String(m.sender_id);
+      delete e.yes[who]; delete e.no[who]; delete e.maybe[who];
+      var a = m.meta.a;
+      if (a === 'yes' || a === 'no' || a === 'maybe') e[a][who] = 1;
+      if (S.me && who === String(S.me.id)) e.mine = a;
+    });
+    return map;
+  }
+  function eventHtml(m, st) {
+    var mt = m.meta || {}, e = st[String(mt.eid)] || { mine: null, yes: {}, no: {}, maybe: {} };
+    function cnt(o) { return Object.keys(o).length; }
+    function btn(a, label) {
+      return '<button class="ev-b' + (e.mine === a ? ' on' : '') + '" data-act="ev-rsvp" data-v="' + esc(String(mt.eid)) + '|' + a + '">' +
+        '<span>' + label + '</span><b>' + cnt(e[a]) + '</b></button>';
+    }
+    return '<div class="ev-card"><div class="ev-hd">' + svg(IC.cal, 'icon xs') + '<b>' + esc(mt.title || m.body || '') + '</b></div>' +
+      '<div class="ev-when">' + esc(evDate(mt.at)) + '</div>' +
+      (mt.loc ? '<div class="ev-loc">' + svg(IC.pin, 'icon xs') + '<span>' + esc(mt.loc) + '</span></div>' : '') +
+      (mt.desc ? '<div class="ev-desc">' + esc(mt.desc) + '</div>' : '') +
+      '<div class="ev-row">' + btn('yes', t2('هحضر', 'Going')) + btn('maybe', t2('يمكن', 'Maybe')) + btn('no', t2('مش هحضر', "Can't")) + '</div></div>';
+  }
+  function eventNewSheet(chatId) {
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('إنشاء حدث', 'Create event') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body">' +
+      '<div class="gnew-top"><input id="ev-title" placeholder="' + esc(t2('اسم الحدث', 'Event name')) + '" autocomplete="off" maxlength="60"></div>' +
+      '<div class="lst-lbl">' + t2('التاريخ', 'Date') + '</div>' +
+      '<div class="gnew-top"><input id="ev-date" type="date"></div>' +
+      '<div class="lst-lbl">' + t2('الوقت', 'Time') + '</div>' +
+      '<div class="gnew-top"><input id="ev-time" type="time"></div>' +
+      '<div class="gnew-top"><input id="ev-loc" placeholder="' + esc(t2('المكان (اختياري)', 'Place (optional)')) + '" autocomplete="off" maxlength="80"></div>' +
+      '<div class="gnew-top"><input id="ev-desc" placeholder="' + esc(t2('وصف (اختياري)', 'Description (optional)')) + '" autocomplete="off" maxlength="200"></div>' +
+      '</div>' +
+      '<div class="gnew-foot"><button class="gnew-go" data-act="event-save" data-v="' + esc(String(chatId)) + '">' + t2('إنشاء الحدث', 'Create event') + '</button></div>', 'sheet-eventnew');
+    setTimeout(function () {
+      var dd = document.getElementById('ev-date'), tt = document.getElementById('ev-time');
+      try {
+        var now = new Date(), pad = function (x) { return (x < 10 ? '0' : '') + x; };
+        if (dd && !dd.value) dd.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+        if (tt && !tt.value) tt.value = '20:00';
+      } catch (e) { }
+    }, 150);
+  }
+  function eventsSheet() {
+    var groups = (S.chats || []).filter(function (c) { return c.kind === 'group' && !isDelChat(c); });
+    var rows = groups.length ? groups.map(function (c) {
+      return '<button class="chat-row" data-act="event-new" data-v="' + esc(String(c.chat_id)) + '">' +
+        av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(cname(c)) + '</div></div>' +
+        '<div class="l2"><div class="last">' + t2('مجموعة', 'Group') + '</div></div></div></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش مجموعات', 'No groups') + '</b>' + t2('الأحداث بتتعمل جوّه المجموعات.', 'Events live inside groups.') + '</div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('الأحداث', 'Events') + '</h2><div class="spacer"></div></div>' +
+      '<div class="lst-lbl" style="padding:12px 16px 6px">' + t2('اختار مجموعة تعمل فيها الحدث', 'Pick a group for the event') + '</div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>', 'sheet-events');
+  }
+
   /* ---------- broadcasts ---------- */
   var BC = { on: {} };
   function broadcastSheet() {
@@ -7272,6 +7359,37 @@ var qrcode = function() {
       case 'set-invite': openScreen('invite'); break;
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
+      case 'set-events': eventsSheet(); break;
+      case 'event-new': S.ctMenuOpen = false; closeSheets(); render(); setTimeout(function () { eventNewSheet(val); }, 140); break;
+      case 'event-save': {
+        var etitle = ((document.getElementById('ev-title') || {}).value || '').trim();
+        var edate = ((document.getElementById('ev-date') || {}).value || '').trim();
+        var etime = ((document.getElementById('ev-time') || {}).value || '').trim();
+        var eloc = ((document.getElementById('ev-loc') || {}).value || '').trim();
+        var edesc = ((document.getElementById('ev-desc') || {}).value || '').trim();
+        if (!etitle) { toast(t2('اكتب اسم الحدث', 'Enter the event name')); break; }
+        if (!edate || !etime) { toast(t2('اختار التاريخ والوقت', 'Pick the date and time')); break; }
+        var ewhen = new Date(edate + 'T' + etime + ':00');
+        if (isNaN(ewhen.getTime())) { toast(t2('التاريخ أو الوقت مش صح', 'That date or time is not valid')); break; }
+        var emt = { eid: 'e' + Date.now().toString(36), title: etitle, at: ewhen.toISOString(), loc: eloc, desc: edesc };
+        closeSheets();
+        try {
+          var em = await api('send', { p_token: S.token, p_chat: val, p_kind: 'event', p_body: etitle, p_meta: emt });
+          if (String(S.chat && S.chat.chat_id) === String(val)) { S.msgs.push(em); S.lastAt = em.created_at; renderMsgs(); }
+          loadChats(); toast(t2('الحدث اتعمل', 'Event created'));
+        } catch (e5) { toast(t2('الحدث ماراحش، جرب تاني', 'The event did not send, try again')); }
+        break;
+      }
+      case 'ev-rsvp': {
+        var pp2 = String(val).split('|'), eid = pp2[0], ans = pp2[1];
+        if (!eid || !ans || !S.chat) break;
+        try {
+          var rm = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'event_rsvp', p_body: null, p_meta: { eid: eid, a: ans } });
+          S.msgs.push(rm); renderMsgs(); loadChats();
+          toast(ans === 'yes' ? t2('تمام، هنشوفك', 'See you there') : ans === 'no' ? t2('اتسجل اعتذارك', "You're marked as not going") : t2('اتسجل يمكن', 'Marked as maybe'));
+        } catch (e6) { toast(t2('ماراحش، جرب تاني', 'It did not send, try again')); }
+        break;
+      }
       case 'set-cast': broadcastSheet(); break;
       case 'bc-tgl': {
         var bcid = String(val);
@@ -7885,6 +8003,28 @@ var qrcode = function() {
 
   /* ---------- language ---------- */
   var EN = {
+    'إنشاء حدث':'Create event',
+    'اسم الحدث':'Event name',
+    'المكان (اختياري)':'Place (optional)',
+    'وصف (اختياري)':'Description (optional)',
+    'التاريخ':'Date',
+    'الوقت':'Time',
+    'إنشاء الحدث':'Create event',
+    'هحضر':'Going',
+    'مش هحضر':'Can\'t',
+    'يمكن':'Maybe',
+    'اكتب اسم الحدث':'Enter the event name',
+    'اختار التاريخ والوقت':'Pick the date and time',
+    'التاريخ أو الوقت مش صح':'That date or time is not valid',
+    'الحدث اتعمل':'Event created',
+    'الحدث ماراحش، جرب تاني':'The event did not send, try again',
+    'تمام، هنشوفك':'See you there',
+    'اتسجل اعتذارك':'You\'re marked as not going',
+    'اتسجل يمكن':'Marked as maybe',
+    'اعمل حدث في مجموعة':'Create an event in a group',
+    'مفيش مجموعات':'No groups',
+    'الأحداث بتتعمل جوّه المجموعات.':'Events live inside groups.',
+    'اختار مجموعة تعمل فيها الحدث':'Pick a group for the event',
     'ابعت رسالة واحدة لمجموعة من الناس':'Send one message to several people',
     'اكتب رسالة البث':'Type the broadcast message',
     'المستلمون':'Recipients',
