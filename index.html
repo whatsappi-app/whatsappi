@@ -1242,7 +1242,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-111"
+  version: "whatsappi-112"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -4693,9 +4693,7 @@ var qrcode = function() {
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
     ctvanish: [['الرسائل ذاتية الاختفاء', 'هنا تخلي الرسايل تختفي لوحدها بعد مدة تختارها. جاي في تحديث.'], ['Disappearing messages', 'This is where messages will disappear on their own after a time you pick. It arrives in an update.']],
     ctmore: [['المزيد', 'هنا خيارات زيادة للمحادثة زي مسح المحادثة والأرشفة. جاية في تحديث.'], ['More', 'This is where the rest of the chat options will live, like clear chat and archive. It arrives in an update.']],
-    atcontact: [['جهة اتصال', 'هنا تختار جهة اتصال من أرقامك وتبعتها في المحادثة. بنجهزها وهتوصلك في تحديث.'], ['Contact', 'This is where you pick a contact to share in the chat. It is being built and arrives in an update.']],
     atdocument: [['مستند', 'هنا تختار ملف من جهازك وتبعته في المحادثة. إرسال المستندات جاي في تحديث.'], ['Document', 'This is where you pick a file from your device and send it in the chat. Sending documents arrives in an update.']],
-    atlocation: [['الموقع', 'هنا تبعت موقعك الحالي على الخريطة. جاي في تحديث.'], ['Location', 'This is where you share your location on a map. It arrives in an update.']],
     atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
     atai: [['صور الذكاء الاصطناعي', 'هنا تعمل صور بالذكاء الاصطناعي وتبعتها في المحادثة. جاي في تحديث.'], ['AI images', 'This is where you create AI images and send them in the chat. It arrives in an update.']],
     camvideo: [['فيديو', 'هنا تصور فيديو وتبعته في المحادثة. جاي في تحديث.'], ['Video', 'This is where you record a video and send it in the chat. It arrives in an update.']],
@@ -6520,9 +6518,39 @@ var qrcode = function() {
   function pickFromInput(id) {
     setTimeout(function () { var f = document.getElementById(id); if (f) { f.value = ''; f.click(); } }, 140);
   }
+  async function sendQuick(body) {
+    if (!S.chat || !body) return;
+    try {
+      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'text', p_body: body });
+      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats();
+    } catch (e) { toast(t2('مابعتتش، جرب تاني', 'Did not send, try again')); }
+  }
+  function shareLocation() {
+    if (!S.chat) return;
+    if (!navigator.geolocation) { toast(t2('جهازك مش بيدعم الموقع', 'This device does not share location')); return; }
+    toast(t2('بجيب موقعك...', 'Getting your location...'));
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = Number(pos.coords.latitude).toFixed(6), lo = Number(pos.coords.longitude).toFixed(6);
+      sendQuick('📍 ' + t2('موقعي الحالي', 'My current location') + ': https://maps.google.com/?q=' + la + ',' + lo);
+    }, function () {
+      toast(t2('مش قادر أجيب موقعك، اتأكد من إذن الموقع', 'Could not get your location. Check the location permission.'));
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  }
+  function shareContactSheet() {
+    var rows = (S.chats || []).filter(function (c) { return c.kind !== 'group' && c.other_id; }).map(function (c) {
+      return '<button class="chat-row" data-act="share-contact-go" data-v="' + esc(String(c.chat_id || '')) + '">' +
+        av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name || '') + '</div></div>' +
+        '<div class="l2">' + (c.other_phone ? ('+' + esc(c.other_phone)) : '') + '</div></div></button>';
+    }).join('');
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('جهة اتصال', 'Contact') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' + (rows || '<div class="empty"><b>' + t2('مفيش جهات اتصال', 'No contacts') + '</b></div>') + '</div>', 'sheet-sharect');
+  }
   function atTile(k) {
     if (k === 'camera') { closeSheets(); setTimeout(camOpen, 80); return; }
     if (k === 'gallery') { closeSheets(); pickFromInput('media-in'); return; }
+    if (k === 'location') { closeSheets(); setTimeout(shareLocation, 80); return; }
+    if (k === 'contact') { closeSheets(); setTimeout(shareContactSheet, 80); return; }
     if (k === 'document') { closeSheets(); setTimeout(function () { openScreen('soon', 'atdocument'); }, 70); return; }
     var key = { location: 'atlocation', contact: 'atcontact', poll: 'atpoll', ai: 'atai' }[k] || 'ctmore';
     closeSheets(); setTimeout(function () { openScreen('soon', key); }, 70);
@@ -7187,6 +7215,23 @@ var qrcode = function() {
       case 'ct-reset': ctPick(null); break;
       case 'attach': attachSheet(); break;
       case 'at': atTile(val); break;
+      case 'share-contact-go': {
+        var sc = null; (S.chats || []).forEach(function (c) { if (String(c.chat_id) === String(val)) sc = c; });
+        closeSheets();
+        if (sc) {
+          (async function () {
+            var ph = sc.other_phone;
+            if (!ph && sc.other_id) {
+              try {
+                var pl = (await api('people', { p_token: S.token })) || [];
+                for (var i = 0; i < pl.length; i++) { if (String(pl[i].id) === String(sc.other_id)) { ph = pl[i].phone; break; } }
+              } catch (e) { }
+            }
+            sendQuick('👤 ' + (sc.other_name || '') + (ph ? ('\n+' + ph) : ''));
+          })();
+        }
+        break;
+      }
       case 'at-media': closeSheets(); setTimeout(function () { openLightbox(val); }, 90); break;
       case 'cam': camOpen(); break;
       case 'cam-close': camClose(); break;
