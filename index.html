@@ -3545,7 +3545,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.23 (build 98) · الويب';
+  var APP_VER = '3.24 (build 99) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4214,7 +4214,7 @@ var qrcode = function() {
     if (!S.chat && !S.demo) render();
   }
   async function openChat(row) {
-    S.chat = row; S.contactRow = null; S.photoView = null; S.msgs = []; S.lastAt = null; S.chatSearch = null; S.ctMenuOpen = false; render();
+    S.chat = row; S.contactRow = null; S.photoView = null; S.msgs = []; S.lastAt = null; S.chatSearch = null; S.ctMenuOpen = false; S.screen = null; S.screenVal = null; typStop(); typStart(row && row.chat_id); render();
     if (row && row.demo) { loadMsgs(); return; }
     await loadMsgs();
     if (S.chat) api('mark_read', { p_token: S.token, p_chat: row.chat_id }).catch(function () { });
@@ -4447,7 +4447,11 @@ var qrcode = function() {
     } else if (!S.chats.length) {
       rows = '<div class="empty"><b>مفيش محادثات لسه</b>اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.</div>';
     } else {
-      rows = S.chats.map(function (c) {
+      var allC = (S.chats || []).filter(function (c) { return !isDelChat(c); });
+      var pinC = allC.filter(function (c) { return isPin(c.chat_id) && !isArc(c.chat_id); });
+      var normC = allC.filter(function (c) { return !isPin(c.chat_id) && !isArc(c.chat_id); });
+      var arcC = allC.filter(function (c) { return isArc(c.chat_id); });
+      rows = pinC.concat(normC).map(function (c) {
         var when = c.last_at ? timeShort(new Date(c.last_at)) : '';
         var un = Number(c.unread) || 0;
         var mine = c.last_sender && c.last_sender === (S.me && S.me.id);
@@ -4461,7 +4465,7 @@ var qrcode = function() {
         return '<div class="chat-row' + onCls + '" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
           av({ name: c.other_name, hue: ghue, avatar_path: c.other_avatar }, 'md', ' data-act="photo-view" data-v="' + esc(c.chat_id) + '"') +
           '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div>' +
-          '<div class="time' + (un ? ' un' : '') + '">' + when + '</div></div>' +
+          '<div class="time' + (un ? ' un' : '') + '">' + (isPin(c.chat_id) ? '<span class="pinm">' + svg(IC.pin, 'icon xs') + '</span>' : '') + when + '</div></div>' +
           '<div class="l2"><div class="last">' + ticks + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
       }).join('');
     }
@@ -4469,12 +4473,37 @@ var qrcode = function() {
       '<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-act="home-filter" data-v="all">الكل</button>' +
       '<button class="chip' + (filter === 'unread' ? ' on' : '') + '" data-act="home-filter" data-v="unread">غير مقروء' + (realUnread ? ' <b>' + realUnread + '</b>' : '') + '</button>' +
       '<button class="chip plus" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus, 'icon xs') + '</button></div>';
+    var arcRow = arcC.length ? '<button class="arc-row" data-act="open-archive"><span class="arc-ic">' + svg(IC.lists, 'icon sm') + '</span>' +
+      '<span class="arc-tx">' + t2('المؤرشفة', 'Archived') + '</span><span class="arc-n">' + arcC.length + '</span></button>' : '';
     return '<div class="home"><div class="home-search">' + svg(IC.search, 'icon sm') +
-      '<input id="home-q" placeholder="ابحث" value="' + esc(S.q || '') + '" autocomplete="off"></div>' + chips +
+      '<input id="home-q" placeholder="ابحث" value="' + esc(S.q || '') + '" autocomplete="off"></div>' + chips + arcRow +
       '<div class="chat-list" id="chat-list">' + rows + '</div></div>' + photoViewHtml();
   }
   function wireLongPress() { return; }
+  function wireChatRows() {
+    var list = document.getElementById('chat-list'); if (!list) return;
+    var lp = null, sx = 0, sy = 0;
+    function clr() { if (lp) { clearTimeout(lp); lp = null; } }
+    list.addEventListener('pointerdown', function (e) {
+      var r = e.target.closest ? e.target.closest('.chat-row[data-act="open-chat"]') : null;
+      if (!r || e.button > 0) return;
+      sx = e.clientX; sy = e.clientY; clr();
+      lp = setTimeout(function () { lp = null; try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) { } openChatSheet(r.getAttribute('data-v')); }, 460);
+    });
+    list.addEventListener('pointermove', function (e) {
+      if (!lp) return;
+      if (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12) clr();
+    });
+    list.addEventListener('pointerup', clr);
+    list.addEventListener('pointercancel', clr);
+    list.addEventListener('contextmenu', function (e) {
+      var r = e.target.closest ? e.target.closest('.chat-row[data-act="open-chat"]') : null;
+      if (!r) return;
+      e.preventDefault(); clr(); openChatSheet(r.getAttribute('data-v'));
+    });
+  }
   function wireHome() {
+    wireChatRows();
     var inp = document.getElementById('home-q');
     if (!inp) return;
     inp.addEventListener('input', function () {
@@ -4715,6 +4744,7 @@ var qrcode = function() {
       case 'updates': return updatesScreen();
       case 'devices': return devicesScreen();
       case 'contact': return contactScreen();
+      case 'archive': return archiveScreen();
       case 'linkdev': return scanLinkScreen();
       case 'qr': return qrScreen();
       case 'soon': return soonScreen(S.screenVal);
@@ -5144,6 +5174,10 @@ var qrcode = function() {
   function prefAll(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function prefSet(k, id, on) { var a = prefAll(k); if (on) a[String(id)] = 1; else delete a[String(id)]; try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { } }
   function isStar(id) { return !!prefAll('wa_star')[String(id)]; }
+  function isPin(id) { return !!prefAll('wa_pin')[String(id)]; }
+  function isArc(id) { return !!prefAll('wa_arc')[String(id)]; }
+  function isDelChat(c) { var d = prefAll('wa_del'); return d[String(c.chat_id)] !== undefined && d[String(c.chat_id)] === (c.last_at || ''); }
+  var LPBLOCK = 0;
   function isHid(id) { return !!prefAll('wa_hid')[String(id)]; }
   function msgById(id) { var l = S.msgs || []; for (var i = 0; i < l.length; i++) { if (String(l[i].id) === String(id)) return l[i]; } return null; }
   function msgSnip(m) {
@@ -5201,6 +5235,90 @@ var qrcode = function() {
     sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('إعادة توجيه إلى', 'Forward to') + '</h2><div class="spacer"></div></div>' +
       '<div class="sheet-body" style="padding:0">' + rows + '</div>', 'sheet-fwd');
   }
+  /* ---------- typing indicator over Supabase Realtime broadcast ---------- */
+  var TYP = { ws: null, chat: null, t: 0, hideT: null, offT: null };
+  function typTopic() { return 'realtime:wa-typ-' + (S.chat ? S.chat.chat_id : ''); }
+  function typJoin() {
+    if (!TYP.ws || TYP.ws.readyState !== 1 || !S.chat) return;
+    TYP.chat = S.chat.chat_id;
+    TYP.ws.send(JSON.stringify({ topic: typTopic(), event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: (S.me && S.me.id) || 'me' } } }, ref: 'j' + Date.now() }));
+  }
+  function typStart(chatId) {
+    if (!chatId || !S.token) return;
+    if (!TYP.ws) {
+      var u = API.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(ANON) + '&vsn=1.0.0';
+      try { TYP.ws = new WebSocket(u); } catch (e) { TYP.ws = null; return; }
+      TYP.ws.onopen = function () { typJoin(); };
+      TYP.ws.onmessage = function (m) {
+        var d = null; try { d = JSON.parse(m.data); } catch (e) { return; }
+        if (d.event !== 'broadcast' || !d.payload || d.payload.event !== 'typing') return;
+        var q = d.payload.payload || {};
+        if (!q || q.who === (S.me && S.me.id)) return;
+        typShow(!!q.on);
+      };
+      TYP.ws.onclose = function () { TYP.ws = null; };
+      TYP.ws.onerror = function () { };
+    } else if (TYP.ws.readyState === 1) { typJoin(); }
+  }
+  function typStop() {
+    if (TYP.ws) { try { TYP.ws.close(); } catch (e) { } TYP.ws = null; }
+    TYP.chat = null;
+    if (TYP.hideT) { clearTimeout(TYP.hideT); TYP.hideT = null; }
+    if (TYP.offT) { clearTimeout(TYP.offT); TYP.offT = null; }
+  }
+  function typSend(on) {
+    if (!TYP.ws || TYP.ws.readyState !== 1 || !S.chat || TYP.chat !== S.chat.chat_id) return;
+    TYP.ws.send(JSON.stringify({ topic: typTopic(), event: 'broadcast', payload: { type: 'broadcast', event: 'typing', payload: { who: (S.me && S.me.id) || 'me', on: !!on } }, ref: 'b' + Date.now() }));
+  }
+  function typPing() {
+    if (!S.chat || S.chat.kind === 'group' || !S.token) return;
+    var now = Date.now();
+    if (now - TYP.t > 1200) { TYP.t = now; typSend(true); }
+    if (TYP.offT) clearTimeout(TYP.offT);
+    TYP.offT = setTimeout(function () { typSend(false); }, 3200);
+  }
+  function typHeadDefault() {
+    if (!S.chat) return '';
+    return S.chat.kind === 'group' ? ((Number(S.chat.member_count) || 1) + t2(' مشاركين', ' participants')) : lastSeen(S.chat.other_last_seen);
+  }
+  function typShow(on) {
+    if (!S.chat) return;
+    var el = document.querySelector('.chat-head .who .st');
+    if (!el) return;
+    if (TYP.hideT) { clearTimeout(TYP.hideT); TYP.hideT = null; }
+    if (on) {
+      el.textContent = t2('يكتب…', 'typing…');
+      el.classList.add('is-typing');
+      TYP.hideT = setTimeout(function () { typShow(false); }, 6000);
+    } else {
+      el.classList.remove('is-typing');
+      el.textContent = typHeadDefault();
+    }
+  }
+
+  /* ---------- chat row actions: archive, pin, mark read, delete here ---------- */
+  function openChatSheet(id) {
+    LPBLOCK = Date.now();
+    var c = null;
+    (S.chats || []).forEach(function (x) { if (String(x.chat_id) === String(id)) c = x; });
+    if (!c) return;
+    var rows = '';
+    rows += '<button class="set-row" data-act="chat-arc" data-v="' + esc(id) + '"><span class="tx"><b>' + (isArc(id) ? t2('إلغاء الأرشفة', 'Unarchive') : t2('أرشفة', 'Archive')) + '</b></span></button>';
+    rows += '<button class="set-row" data-act="chat-pin" data-v="' + esc(id) + '"><span class="tx"><b>' + (isPin(id) ? t2('إلغاء التثبيت', 'Unpin') : t2('تثبيت', 'Pin')) + '</b></span></button>';
+    if (Number(c.unread) > 0) rows += '<button class="set-row" data-act="chat-read" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('تمييز كمقروء', 'Mark as read') + '</b></span></button>';
+    rows += '<button class="set-row" data-act="chat-del" data-v="' + esc(id) + '"><span class="tx"><b>' + t2('حذف المحادثة', 'Delete chat') + '</b></span></button>';
+    rows += '<button class="set-row" data-act="sheet-close"><span class="tx"><b>' + t2('إلغاء', 'Cancel') + '</b></span></button>';
+    sheet('<div class="sheet-body" style="padding-top:8px">' + rows + '</div>', 'sheet-chat');
+  }
+  function archiveScreen() {
+    var list = (S.chats || []).filter(function (c) { return isArc(c.chat_id) && !isDelChat(c); });
+    var rows = list.length ? list.map(function (c) {
+      return '<div class="chat-row" data-act="open-chat" data-v="' + esc(c.chat_id) + '">' + av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div></div><div class="l2"><div class="last">' + esc(c.last_body || t2('ابدأ المحادثة', 'Start the chat')) + '</div></div></div></div>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش محادثات مؤرشفة', 'No archived chats') + '</b>' + t2('المحادثات اللي تأرشفها هتظهر هنا.', 'Chats you archive show up here.') + '</div>';
+    return subScreen(t2('المؤرشفة', 'Archived'), rows);
+  }
+
   async function loadContactPhone(row) {
     if (!row || row.other_phone || !S.token || !row.other_id) return;
     try {
@@ -5280,6 +5398,7 @@ var qrcode = function() {
       setCircleMic(inp.value.trim().length === 0);
     }
     inp.addEventListener('input', syncSend);
+    inp.addEventListener('input', typPing);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendMsg(); } });
     wireMic();
     syncSend();
@@ -6304,7 +6423,34 @@ var qrcode = function() {
         break;
       }
       case 'go-settings-old': closeSheets(); S.tab = 'me'; render(); break;
-      case 'open-chat': { var row = S.chats.filter(function (c) { return c.chat_id === val; })[0]; if (row) openChat(row); break; }
+      case 'open-chat': {
+        if (Date.now() - LPBLOCK < 700) { LPBLOCK = 0; break; }
+        var row = S.chats.filter(function (c) { return c.chat_id === val; })[0]; if (row) openChat(row); break;
+      }
+      case 'open-archive': openScreen('archive'); break;
+      case 'chat-arc': {
+        prefSet('wa_arc', val, !isArc(val)); closeSheets(); render();
+        toast(isArc(val) ? t2('اتأرشفت', 'Archived') : t2('رجع من المؤرشفة', 'Unarchived'));
+        break;
+      }
+      case 'chat-pin': {
+        prefSet('wa_pin', val, !isPin(val)); closeSheets(); render();
+        toast(isPin(val) ? t2('اتثبتت فوق', 'Pinned') : t2('اتشال التثبيت', 'Unpinned'));
+        break;
+      }
+      case 'chat-read': {
+        try { await api('mark_read', { p_token: S.token, p_chat: val }); } catch (e) { }
+        closeSheets(); loadChats(); toast(t2('اتقريت', 'Marked as read'));
+        break;
+      }
+      case 'chat-del': {
+        var cd = null;
+        (S.chats || []).forEach(function (x) { if (String(x.chat_id) === String(val)) cd = x; });
+        var dl = prefAll('wa_del'); dl[String(val)] = cd ? (cd.last_at || '') : '';
+        try { localStorage.setItem('wa_del', JSON.stringify(dl)); } catch (e) { }
+        closeSheets(); render(); toast(t2('اتشالت من عندك', 'Deleted from this device'));
+        break;
+      }
       case 'start-chat': {
         closeSheets();
         try { var r = await api('chat_with', { p_token: S.token, p_other: val }); await loadChats(); var c2 = S.chats.filter(function (c) { return c.chat_id === r; })[0]; if (c2) openChat(c2); }
@@ -6319,7 +6465,7 @@ var qrcode = function() {
         break;
       }
       case 'close-demo': uiBack(); break;
-      case 'close-chat': uiBack(); break;
+      case 'close-chat': typStop(); uiBack(); break;
       case 'send': sendMsg(); break;
       case 'mic': break;
       case 'chat-menu': S.ctMenuOpen = !S.ctMenuOpen; render(); break;
@@ -6644,7 +6790,7 @@ var qrcode = function() {
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '34';
+      var KEY = 'wa_reset_v', CUR = '35';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
@@ -6855,6 +7001,14 @@ if ("serviceWorker" in navigator) {
 html[data-theme="dark"] .bub .qte{background:rgba(255,255,255,.09)}
 .bub .foot .starm{color:#E5A50A;font-size:11.5px;margin-inline-end:4px}
 .composer{flex-wrap:wrap}
+.arc-row{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff;border:0;border-bottom:1px solid #F2F7F3;width:100%;font:inherit;text-align:start;cursor:pointer}
+.arc-row .arc-ic{color:var(--g2);display:flex}
+.arc-row .arc-tx{flex:1;font-weight:600;font-size:15px;color:var(--ink)}
+.arc-row .arc-n{font-size:12.5px;color:var(--g2);font-weight:700}
+html[data-theme="dark"] .arc-row{background:#09131A;border-bottom-color:#152229}
+html[data-theme="dark"] .arc-row .arc-tx{color:#E8F2EC}
+.chat-row .time .pinm{display:inline-block;vertical-align:-3px;margin-inline-end:3px;opacity:.75}
+.chat-head .who .st.is-typing{color:var(--g2);font-weight:600}
 #reply-slot{flex:0 0 100%;order:-1}
 .av[data-act]{cursor:pointer}
 </style>
