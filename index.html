@@ -1079,6 +1079,13 @@ html[data-a11y="lg"] body{zoom:1.12}
 html[data-a11y="sm"] body{zoom:0.94}
 html[data-contrast="high"] .fine,html[data-contrast="high"] .set-fine,html[data-contrast="high"] small,html[data-contrast="high"] .ci-tx small,html[data-contrast="high"] .st,html[data-contrast="high"] .ci-val{color:#1F2E27 !important;font-weight:600}
 html[data-contrast="high"] .soon-card p,html[data-contrast="high"] .soon-card b{color:#12201A}
+.mg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:2px}
+.mg-cell{position:relative;aspect-ratio:1;overflow:hidden;border:0;padding:0;border-radius:9px;background:#DDE7E1;cursor:pointer}
+.mg-cell img,.mg-cell video{width:100%;height:100%;object-fit:cover;display:block}
+.mg-cell .mg-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.mg-links{padding:6px 2px}
+.mg-link{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;background:#fff;margin-bottom:8px;text-decoration:none;color:#0B3A2E;font-size:14px;word-break:break-all}
+.mg-sec{font-size:13px;color:#5E7268;padding:14px 4px 8px;font-weight:600}
 </style>
 
 <style id="desk-css">
@@ -1235,7 +1242,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-110"
+  version: "whatsappi-111"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -4676,7 +4683,6 @@ var qrcode = function() {
   function t2(ar, en) { return currentLang() === 'en' ? en : ar; }
   var SOON = {
     videocall: [['مكالمات الفيديو', 'مكالمات الفيديو مش متاحة لسه. المكالمات الصوتية شغالة بين أي جهازين في التطبيق. الفيديو جاي في تحديث.'], ['Video calls', 'Video calls are not available yet. Voice calls work between any two devices in the app. Video arrives in an update.']],
-    chatmedia: [['وسائط وروابط ومستندات', 'هنا هتلاقي كل الصور والفيديوهات واللينكات والمستندات اللي اتبادلت في المحادثة دي. بنجهزها.'], ['Media, links and docs', 'This is where every photo, video, link and document shared in this chat will live. It is being built.']],
     mediavis: [['إمكانية رؤية الوسائط', 'هنا تختار إذا كانت وسائط المحادثة تتحفظ في معرض الموبايل. بنجهزها.'], ['Media visibility', 'This is where you choose whether this chat saves media to your phone gallery. It is being built.']],
     lists: [['القوائم', 'هنا تنظّم الناس في قوائم وتبعتلهم مرة واحدة. محتاجة المجموعات الأول، وجاية في تحديث.'], ['Lists', 'This is where you will group people into lists and message them at once. It needs groups first and arrives in an update.']],
     backup: [['المحادثات', 'هنا نسخة احتياطية للمحادثات. محادثاتك محفوظة على السيرفر وبتظهر لما تسجل دخول، والنسخة الاحتياطية جاية في تحديث.'], ['Chats', 'This is where chat backup will live. Your chats are stored on the server and appear when you sign in; backup arrives in an update.']],
@@ -4685,7 +4691,6 @@ var qrcode = function() {
     storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
     help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
-    ctmedia: [['وسائط وروابط ومستندات', 'هنا هتلاقي كل الصور والفيديوهات والروابط والمستندات اللي اتبعتت في المحادثة دي. بنجهزها وهتوصلك في تحديث.'], ['Media, links and docs', 'This is where every photo, video, link and document shared in this chat will live. It is being built and arrives in an update.']],
     ctvanish: [['الرسائل ذاتية الاختفاء', 'هنا تخلي الرسايل تختفي لوحدها بعد مدة تختارها. جاي في تحديث.'], ['Disappearing messages', 'This is where messages will disappear on their own after a time you pick. It arrives in an update.']],
     ctmore: [['المزيد', 'هنا خيارات زيادة للمحادثة زي مسح المحادثة والأرشفة. جاية في تحديث.'], ['More', 'This is where the rest of the chat options will live, like clear chat and archive. It arrives in an update.']],
     atcontact: [['جهة اتصال', 'هنا تختار جهة اتصال من أرقامك وتبعتها في المحادثة. بنجهزها وهتوصلك في تحديث.'], ['Contact', 'This is where you pick a contact to share in the chat. It is being built and arrives in an update.']],
@@ -4714,6 +4719,28 @@ var qrcode = function() {
       '</div>' +
       '<button class="btn" data-act="notif-test">' + t2('جرّب الصوت', 'Test the sound') + '</button>' +
       '<div class="fine">' + t2('التنبيهات بتوصل والتطبيق مفتوح بس. إشعارات الموبايل والتطبيق مقفول جاية في تحديث.', 'Alerts arrive while the app is open only. Phone notifications with the app closed arrive in an update.') + '</div>');
+  }
+  function mediaScreen() {
+    var imgs = [], links = [];
+    (S.msgs || []).forEach(function (m) {
+      if (!m || m.deleted_at) return;
+      if ((m.kind === 'image' || m.kind === 'video') && m.media_path) imgs.push({ u: murl(m.media_path), v: m.kind === 'video' });
+      var body = String(m.body || '');
+      var mm = body.match(/https?:\/\/[^\s]+/g);
+      if (mm) mm.forEach(function (u) { links.push({ u: u, at: m.created_at }); });
+    });
+    var grid = imgs.length ? '<div class="mg-grid">' + imgs.slice().reverse().map(function (it) {
+      return '<button class="mg-cell" data-act="' + (it.v ? 'mg-noop' : 'open-img') + '" data-v="' + esc(it.u) + '">' +
+        (it.v ? '<video src="' + esc(it.u) + '" muted playsinline preload="metadata"></video><span class="mg-play">▶</span>' : '<img src="' + esc(it.u) + '" alt="">') +
+        '</button>';
+    }).join('') + '</div>' : '';
+    var linkHtml = links.length ? '<div class="mg-sec">' + t2('اللينكات', 'Links') + '</div><div class="mg-links">' + links.slice().reverse().map(function (l) {
+      return '<a class="mg-link" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + svg(IC.globe, 'icon sm') + '<span>' + esc(l.u) + '</span></a>';
+    }).join('') + '</div>' : '';
+    var empty = (!imgs.length && !links.length) ? '<div class="empty"><b>' + t2('مفيش وسائط لسه', 'No media yet') + '</b>' +
+      t2('الصور والفيديوهات واللينكات اللي تتبعت في المحادثة دي هتظهر هنا.', 'Photos, videos and links shared in this chat will appear here.') + '</div>' : '';
+    return subScreen(t2('وسائط وروابط ومستندات', 'Media, links and docs'),
+      (imgs.length ? '<div class="mg-sec">' + t2('الصور والفيديو', 'Photos and video') + '</div>' : '') + grid + linkHtml + empty);
   }
   function a11yGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function accessScreen() {
@@ -4851,6 +4878,7 @@ var qrcode = function() {
       case 'help': return helpScreen();
       case 'access': return accessScreen();
       case 'notif': return notifScreen();
+      case 'media': return mediaScreen();
       case 'invite': return inviteScreen();
       case 'updates': return updatesScreen();
       case 'devices': return devicesScreen();
@@ -6831,6 +6859,7 @@ var qrcode = function() {
       case 'set-soon': openScreen('soon', val); break;
       case 'set-access': openScreen('access'); break;
       case 'set-notif': openScreen('notif'); break;
+      case 'mg-noop': break;
       case 'notif-sound': notifSet('sound', !notifOn('sound')); if (notifOn('sound')) notifBeep(); render(); break;
       case 'notif-preview': notifSet('preview', !notifOn('preview')); render(); break;
       case 'notif-test': notifBeep(); toast(t2('كده هيبان الصوت', 'That is the sound')); break;
@@ -6900,7 +6929,7 @@ var qrcode = function() {
         var cur = ctpGet(cid); var k = val; var patch = {}; patch[k] = !cur[k];
         ctpSet(cid, patch); render(); break;
       }
-      case 'ctp-row': openScreen('soon', val); break;
+      case 'ctp-row': if (val === 'chatmedia') { openScreen('media'); break; } openScreen('soon', val); break;
       case 'contact-crypto': toast(t2('الرسائل والمكالمات في WhatsAppi مشفرة بين الطرفين.', 'Messages and calls in WhatsAppi are encrypted between the two sides.')); break;
       case 'dev-link-open': openScreen('linkdev'); break;
       case 'link-wait-start': startWaitLink(); break;
