@@ -1242,7 +1242,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-115"
+  version: "whatsappi-116"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3556,7 +3556,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.33 (build 115) · الويب';
+  var APP_VER = '3.34 (build 116) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4373,7 +4373,14 @@ var qrcode = function() {
       headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' },
       body: file
     }).then(function (r) {
-      if (!r.ok) throw new Error('upload');
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          var e = new Error('upload');
+          e.status = r.status;
+          try { var d = JSON.parse(t); if (d && (d.error === 'invalid_mime_type' || d.code === 'InvalidMimeType')) e.mime = true; } catch (x) { }
+          throw e;
+        });
+      }
       return API + '/storage/v1/object/public/wamedia/' + path;
     });
   }
@@ -4385,7 +4392,7 @@ var qrcode = function() {
       var url = await uploadMedia(file);
       var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: kind, p_body: null, p_media: url });
       S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); }); loadChats(); toast('اتبعتت');
-    } catch (e) { toast('الملف ماراحش، جرب تاني'); }
+    } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : 'الملف ماراحش، جرب تاني'); }
   }
   function fmtSize(n) {
     n = +n || 0;
@@ -4404,7 +4411,7 @@ var qrcode = function() {
       S.msgs.push(m); S.lastAt = m.created_at; renderMsgs();
       signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); });
       loadChats(); toast(t2('اتبعث الملف', 'File sent'));
-    } catch (e) { toast(t2('الملف ماراحش، جرب تاني', 'The file did not send, try again')); }
+    } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الملف ماراحش، جرب تاني', 'The file did not send, try again')); }
   }
   function docHtml(m) {
     var n = (m.meta && m.meta.n) || t2('مستند', 'Document');
@@ -4768,7 +4775,7 @@ var qrcode = function() {
     });
     var grid = imgs.length ? '<div class="mg-grid">' + imgs.slice().reverse().map(function (it) {
       return '<button class="mg-cell" data-act="' + (it.v ? 'mg-noop' : 'open-img') + '" data-v="' + esc(it.u) + '">' +
-        (it.v ? '<video src="' + esc(it.u) + '" muted playsinline preload="metadata"></video><span class="mg-play">▶</span>' : '<img src="' + esc(it.u) + '" alt="">') +
+        (it.v ? '<video src="' + esc(it.u) + '" muted playsinline preload="metadata"></video><span class="mg-play">▶</span>' : '<img src="' + esc(it.u) + '" alt="" onerror="this.parentNode.remove()">') +
         '</button>';
     }).join('') + '</div>' : '';
     var linkHtml = links.length ? '<div class="mg-sec">' + t2('اللينكات', 'Links') + '</div><div class="mg-links">' + links.slice().reverse().map(function (l) {
@@ -5956,7 +5963,7 @@ var qrcode = function() {
       var media = '', hasMedia = false;
       if (!m.deleted_at && m.media_path) {
         hasMedia = true;
-        if (m.kind === 'image') media = '<div class="mimg"><img src="' + esc(murl(m.media_path)) + '" alt="" data-act="open-img" data-v="' + esc(murl(m.media_path)) + '"></div>';
+        if (m.kind === 'image') media = '<div class="mimg"><img src="' + esc(murl(m.media_path)) + '" alt="" onerror="this.remove()" data-act="open-img" data-v="' + esc(murl(m.media_path)) + '"></div>';
         else if (m.kind === 'video') media = '<div class="mvid"><video src="' + esc(murl(m.media_path)) + '" controls playsinline preload="metadata"></video></div>';
         else if (m.kind === 'voice') media = voiceHtml(m);
         else if (m.kind === 'document') media = docHtml(m);
@@ -7516,6 +7523,7 @@ var qrcode = function() {
     'الحساب':'Account','رقم الموبايل':'Phone number','كلمة السر':'Password',
     'متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.':'Stored hashed on the server. Changing it from here is not available yet.',
     'تسجيل الخروج':'Log out','تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.':'Logging out clears the session on this device and returns you to the sign-in screen.',
+    'نوع الملف ده مش مسموح في WhatsAppi':'This file type is not allowed in WhatsAppi',
     'مستند':'Document','جاري رفع الملف…':'Uploading the file…','اتبعث الملف':'File sent','الملف أكبر من 25 ميجا، جرب ملف أصغر':'That file is over 25 MB, try a smaller one',
     'حذف حسابي':'Delete my account','حذف الحساب بيمسح حسابك وكل حاجة فيه نهائي. مش زي تسجيل الخروج.':'Deleting your account erases it and everything in it for good. It is not the same as logging out.',
     'ده مش هينفع ترجع فيه.':'This cannot be undone.','لو رجعت سجلت تاني بنفس الرقم، هتبدأ من الصفر: مفيش رسايل ولا صور ولا حالة.':'If you sign up again with the same number you start from scratch: no messages, no photos, no status.',
