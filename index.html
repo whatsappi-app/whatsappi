@@ -1091,6 +1091,11 @@ html[data-contrast="high"] .soon-card p,html[data-contrast="high"] .soon-card b{
 <style>
 #cam-screen .cam-shutter.rec i{background:#e53935;border-radius:7px;width:28px;height:28px}
 .vnote{position:relative;cursor:pointer}
+.chips{overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips .chip{flex:0 0 auto}
+.lst-ic{width:40px;height:40px;border-radius:50%;background:#EAF6EF;color:#128C4A;display:grid;place-items:center;flex:0 0 auto;margin-inline-end:10px}
+html[data-theme="dark"] .lst-ic{background:#16262E;color:#5FD08C}
 .lst-card{width:250px;background:#fff;border-radius:12px;padding:10px 12px}
 .lst-hd{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}
 .lst-hd b{font-weight:700}
@@ -1269,7 +1274,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-120"
+  version: "whatsappi-121"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3583,7 +3588,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.38 (build 120) · الويب';
+  var APP_VER = '3.39 (build 121) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4604,6 +4609,11 @@ var qrcode = function() {
       rows = '<div class="empty"><b>مفيش محادثات لسه</b>اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.</div>';
     } else {
       var allC = (S.chats || []).filter(function (c) { return !isDelChat(c); });
+      if (String(filter || '').indexOf('L:') === 0) {
+        var lsel0 = listById(String(filter).slice(2)), lset = {};
+        if (lsel0) lsel0.chats.forEach(function (c0) { lset[String(c0)] = 1; });
+        allC = allC.filter(function (c) { return !!lset[String(c.chat_id)]; });
+      }
       var pinC = allC.filter(function (c) { return isPin(c.chat_id) && !isArc(c.chat_id); });
       var normC = allC.filter(function (c) { return !isPin(c.chat_id) && !isArc(c.chat_id); });
       var arcC = allC.filter(function (c) { return isArc(c.chat_id); });
@@ -4618,9 +4628,9 @@ var qrcode = function() {
         if (isG && !mine && c.last_sender_name) last = c.last_sender_name + ': ' + last;
         var ghue = isG ? ((String(c.chat_id).charCodeAt(0) * 7 + String(c.chat_id).charCodeAt(1)) % 360) : c.other_hue;
         var onCls = (S.chat && String(S.chat.chat_id) === String(c.chat_id)) ? ' on' : '';
-        return '<div class="chat-row' + onCls + '" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
+        return '<div class="chat-row' + onCls + '" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((cname(c) + ' ' + last).toLowerCase()) + '">' +
           av({ name: c.other_name, hue: ghue, avatar_path: c.other_avatar }, 'md', ' data-act="photo-view" data-v="' + esc(c.chat_id) + '"') +
-          '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div>' +
+          '<div class="meta"><div class="l1"><div class="name">' + esc(cname(c)) + '</div>' +
           '<div class="time' + (un ? ' un' : '') + '">' + (isMuted(c.chat_id) ? '<span class="pinm">' + svg(IC.mute, 'icon xs') + '</span>' : '') + (isPin(c.chat_id) ? '<span class="pinm">' + svg(IC.pin, 'icon xs') + '</span>' : '') + when + '</div></div>' +
           '<div class="l2"><div class="last">' + ticks + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
       }).join('');
@@ -4628,6 +4638,9 @@ var qrcode = function() {
     var chips = '<div class="chips">' +
       '<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-act="home-filter" data-v="all">الكل</button>' +
       '<button class="chip' + (filter === 'unread' ? ' on' : '') + '" data-act="home-filter" data-v="unread">غير مقروء' + (realUnread ? ' <b>' + realUnread + '</b>' : '') + '</button>' +
+      listsAll().map(function (l) {
+        return '<button class="chip' + (filter === 'L:' + l.id ? ' on' : '') + '" data-act="home-filter" data-v="L:' + esc(l.id) + '">' + esc(l.name) + '</button>';
+      }).join('') +
       '<button class="chip plus" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus, 'icon xs') + '</button></div>';
     var arcRow = (arcC && arcC.length) ? '<button class="arc-row" data-act="open-archive"><span class="arc-ic">' + svg(IC.lists, 'icon sm') + '</span>' +
       '<span class="arc-tx">' + t2('المؤرشفة', 'Archived') + '</span><span class="arc-n">' + arcC.length + '</span></button>' : '';
@@ -4669,7 +4682,7 @@ var qrcode = function() {
         var hay = r.getAttribute('data-s') || '';
         var unread = r.getAttribute('data-unread') === '1';
         var okQ = !q || hay.indexOf(q) !== -1;
-        var okF = (S.filter || 'all') === 'all' || unread;
+        var f0 = S.filter || 'all'; var okF = f0 === 'unread' ? unread : true;
         r.style.display = (okQ && okF) ? '' : 'none';
       });
     });
@@ -4740,7 +4753,7 @@ var qrcode = function() {
   }
   /* A row or tab only ships when it does something real. Flip to true as each one is built. */
   var FEATURES = {
-    lists: true, devices: true, backup: true, broadcasts: true, events: true,
+    lists: false, devices: true, backup: true, broadcasts: true, events: true,
     notifications: true, storage: true, accessibility: true, help: true, qr: true,
     communities: true, calls: true
   };
@@ -4837,7 +4850,7 @@ var qrcode = function() {
     if (FEATURES.devices) rows += setRow('device', 'الأجهزة المرتبطة', 'استخدم WhatsAppi على أجهزة تانية', 'set-devices');
     rows += setRow('key', 'الحساب', 'رقمك، تسجيل الخروج', 'set-account');
     rows += setRow('lock', 'الخصوصية', 'آخر ظهور، صورة البروفايل، النبذة، الحالة', 'set-privacy');
-    if (FEATURES.lists) rows += setRow('lists', 'القوائم', 'نظّم الناس والمجموعات', 'set-soon', 'lists');
+    rows += setRow('lists', 'القوائم', 'نظّم المحادثات في قوائم', 'set-lists');
     if (FEATURES.backup) rows += setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'backup');
     rows += setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance');
     if (FEATURES.broadcasts) rows += setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'broadcasts');
@@ -5467,6 +5480,7 @@ var qrcode = function() {
   /* ---------- message actions: reply, copy, forward, star, delete for me, info ---------- */
   function prefAll(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function prefSet(k, id, on) { var a = prefAll(k); if (on) a[String(id)] = 1; else delete a[String(id)]; try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { } }
+  function cname(c) { return (c && c.other_name) ? c.other_name : ((c && c.other_phone) ? ('+' + c.other_phone) : t2('بدون اسم', 'No name')); }
   function isStar(id) { return !!prefAll('wa_star')[String(id)]; }
   function isPin(id) { return !!prefAll('wa_pin')[String(id)]; }
   function isArc(id) { return !!prefAll('wa_arc')[String(id)]; }
@@ -6922,6 +6936,44 @@ var qrcode = function() {
     } catch (e) { toast(e && e.mime ? t2('نوع الملف ده مش مسموح في WhatsAppi', 'This file type is not allowed in WhatsAppi') : t2('الفيديو ماراحش، جرب تاني', 'The video did not send, try again')); }
   }
 
+  /* ---------- chat lists ---------- */
+  var LSEL = { id: null, chats: {}, del: 0 };
+  function listsAll() { try { var a = JSON.parse(localStorage.getItem('wa_lists') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function listsSave(a) { try { localStorage.setItem('wa_lists', JSON.stringify(a)); } catch (e) { } }
+  function listById(id) { var a = listsAll(); for (var i = 0; i < a.length; i++) { if (a[i].id === id) return a[i]; } return null; }
+  function listsSheet() {
+    var a = listsAll();
+    var rows = a.length ? a.map(function (l) {
+      return '<button class="chat-row" data-act="list-edit" data-v="' + esc(l.id) + '">' +
+        '<span class="lst-ic">' + svg(IC.lists, 'icon sm') + '</span>' +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(l.name) + '</div></div>' +
+        '<div class="l2"><div class="last">' + l.chats.length + ' ' + t2('محادثة', 'chats') + '</div></div></div></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش قوائم لسه', 'No lists yet') + '</b>' + t2('اعمل قائمة ونظّم فيها المحادثات اللي بتتابعها.', 'Make a list and group the chats you follow.') + '</div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + t2('القوائم', 'Lists') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>' +
+      '<div class="gnew-foot"><button class="gnew-go" data-act="list-new">' + t2('قائمة جديدة', 'New list') + '</button></div>', 'sheet-lists');
+  }
+  function listEditSheet(id) {
+    var l = id ? listById(id) : null;
+    LSEL = { id: l ? l.id : null, chats: {}, del: 0 };
+    if (l) l.chats.forEach(function (c) { LSEL.chats[String(c)] = 1; });
+    var chats = (S.chats || []).filter(function (c) { return !isDelChat(c); });
+    var rows = chats.length ? chats.map(function (c) {
+      var on = !!LSEL.chats[String(c.chat_id)];
+      return '<button class="chat-row gpick' + (on ? ' on' : '') + '" data-act="list-tgl" data-v="' + esc(String(c.chat_id)) + '">' +
+        av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+        '<div class="meta"><div class="l1"><div class="name">' + esc(cname(c)) + '</div></div>' +
+        '<div class="l2"><div class="last">' + (c.kind === 'group' ? t2('مجموعة', 'Group') : '') + '</div></div></div>' +
+        '<i class="gchk">' + svg(IC.tick1, 'icon xs') + '</i></button>';
+    }).join('') : '<div class="empty"><b>' + t2('مفيش محادثات', 'No chats') + '</b></div>';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="set-lists" aria-label="' + esc(t2('رجوع', 'Back')) + '">' + svg(IC.back, 'icon sm') + '</button><h2>' + (l ? t2('تعديل القائمة', 'Edit list') : t2('قائمة جديدة', 'New list')) + '</h2><div class="spacer"></div></div>' +
+      '<div class="gnew-top"><input id="lst-name" placeholder="' + esc(t2('اسم القائمة', 'List name')) + '" autocomplete="off" maxlength="40" value="' + esc(l ? l.name : '') + '"></div>' +
+      '<div class="lst-lbl">' + t2('المحادثات', 'Chats') + '</div>' +
+      '<div class="sheet-body" style="padding:0">' + rows + '</div>' +
+      (l ? '<div class="gnew-foot"><button class="gnew-go" data-act="list-del" style="background:#E53935">' + t2('حذف القائمة', 'Delete list') + '</button></div>' : '') +
+      '<div class="gnew-foot"><button class="gnew-go" data-act="list-save">' + t2('حفظ', 'Save') + '</button></div>', 'sheet-listedit');
+  }
+
   /* ---------- lists ---------- */
   function listHtml(m) {
     var mt = m.meta || {}, items = mt.items || [];
@@ -7200,6 +7252,37 @@ var qrcode = function() {
       case 'set-invite': openScreen('invite'); break;
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
+      case 'set-lists': listsSheet(); break;
+      case 'list-new': listEditSheet(null); break;
+      case 'list-edit': listEditSheet(val); break;
+      case 'list-tgl': {
+        var cid0 = String(val);
+        if (LSEL.chats[cid0]) delete LSEL.chats[cid0]; else LSEL.chats[cid0] = 1;
+        t.classList.toggle('on');
+        break;
+      }
+      case 'list-save': {
+        var nm0 = ((document.getElementById('lst-name') || {}).value || '').trim();
+        if (!nm0) { toast(t2('اكتب اسم القائمة', 'Enter a list name')); break; }
+        var ids0 = Object.keys(LSEL.chats);
+        if (!ids0.length) { toast(t2('اختر محادثة واحدة على الأقل', 'Pick at least one chat')); break; }
+        var arr0 = listsAll();
+        if (LSEL.id) { var ex0 = null; arr0.forEach(function (x) { if (x.id === LSEL.id) ex0 = x; }); if (ex0) { ex0.name = nm0; ex0.chats = ids0; } }
+        else { arr0.push({ id: 'l' + Date.now().toString(36), name: nm0, chats: ids0 }); }
+        listsSave(arr0); LSEL.id = null; closeSheets(); render();
+        toast(t2('القائمة اتحفظت', 'List saved'));
+        break;
+      }
+      case 'list-del': {
+        if (!LSEL.id) break;
+        if (!LSEL.del) { LSEL.del = 1; t.textContent = t2('متأكد؟ اضغط تاني', 'Sure? Tap again'); break; }
+        var dead = LSEL.id;
+        listsSave(listsAll().filter(function (x) { return x.id !== dead; }));
+        if (String(S.filter || '').indexOf('L:' + dead) === 0) S.filter = 'all';
+        LSEL.id = null; closeSheets(); render();
+        toast(t2('القائمة اتحذفت', 'List deleted'));
+        break;
+      }
       case 'set-soon': openScreen('soon', val); break;
       case 'set-access': openScreen('access'); break;
       case 'set-notif': openScreen('notif'); break;
@@ -7762,6 +7845,19 @@ var qrcode = function() {
 
   /* ---------- language ---------- */
   var EN = {
+    'بدون اسم':'No name',
+    'نظّم المحادثات في قوائم':'Group chats into lists',
+    'مفيش قوائم لسه':'No lists yet',
+    'اعمل قائمة ونظّم فيها المحادثات اللي بتتابعها.':'Make a list and group the chats you follow.',
+    'محادثة':'chat',
+    'حذف القائمة':'Delete list',
+    'متأكد؟ اضغط تاني':'Sure? Tap again',
+    'القائمة اتحفظت':'List saved',
+    'القائمة اتحذفت':'List deleted',
+    'اختر محادثة واحدة على الأقل':'Pick at least one chat',
+    'تعديل القائمة':'Edit list',
+    'مجموعة':'Group',
+    'مفيش محادثات':'No chats',
     'قائمة':'List',
     'قائمة جديدة':'New list',
     'اسم القائمة':'List name',
