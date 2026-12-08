@@ -1242,7 +1242,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-112"
+  version: "whatsappi-113"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -4384,7 +4384,7 @@ var qrcode = function() {
     try {
       var url = await uploadMedia(file);
       var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: kind, p_body: null, p_media: url });
-      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعتت');
+      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); }); loadChats(); toast('اتبعتت');
     } catch (e) { toast('الملف ماراحش، جرب تاني'); }
   }
   async function sendMsg() {
@@ -4397,7 +4397,7 @@ var qrcode = function() {
       var m = await api('send', sendArgs);
       S.reply = null;
       var slot = document.getElementById('reply-slot'); if (slot) slot.innerHTML = '';
-      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats();
+      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); }); loadChats();
     } catch (e) { toast('الرسالة مابعتتش، جرب تاني'); inp.value = body; }
   }
 
@@ -4720,6 +4720,15 @@ var qrcode = function() {
   }
   function mediaScreen() {
     var imgs = [], links = [];
+    var needsSign = (S.msgs || []).some(function (m) {
+      if (!m || !m.media_path) return false;
+      var k = mediaKey(m.media_path);
+      return k && k.indexOf('http') !== 0 && !(SIGNED[k] && SIGNED[k].exp > Date.now() + 30000);
+    });
+    if (needsSign && !S.mediaSigning) {
+      S.mediaSigning = true;
+      signMedia(S.msgs).then(function () { S.mediaSigning = false; if (S.screen === 'media') render(); });
+    }
     (S.msgs || []).forEach(function (m) {
       if (!m || m.deleted_at) return;
       if ((m.kind === 'image' || m.kind === 'video') && m.media_path) imgs.push({ u: murl(m.media_path), v: m.kind === 'video' });
@@ -6097,7 +6106,7 @@ var qrcode = function() {
     try {
       var url = await uploadMedia(new File([blob], 'voice.m4a', { type: 'audio/mp4' }));
       var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'voice', p_body: null, p_media: url, p_meta: { dur: Math.round(dur) } });
-      VDUR[m.id] = dur; S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعت');
+      VDUR[m.id] = dur; S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); }); loadChats(); toast('اتبعت');
     } catch (e) { toast('التسجيل ماراحش، جرب تاني'); }
   }
   async function peakOf(blob) {
@@ -6131,7 +6140,7 @@ var qrcode = function() {
     try {
       var url = await uploadMedia(file);
       var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'voice', p_body: null, p_media: url, p_meta: { dur: Math.round(dur) } });
-      VDUR[m.id] = dur; S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعت');
+      VDUR[m.id] = dur; S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); }); loadChats(); toast('اتبعت');
     } catch (e) { toast('التسجيل ماراحش، جرب تاني'); }
   }
 
@@ -6522,7 +6531,7 @@ var qrcode = function() {
     if (!S.chat || !body) return;
     try {
       var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: 'text', p_body: body });
-      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats();
+      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); signMedia([m]).then(function () { renderMsgs(); if (S.screen === 'media') render(); }); loadChats();
     } catch (e) { toast(t2('مابعتتش، جرب تاني', 'Did not send, try again')); }
   }
   function shareLocation() {
