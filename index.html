@@ -1289,7 +1289,7 @@ html[data-theme="dark"].desk .chat-row.on{background:#12301F}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-125"
+  version: "whatsappi-126"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -3603,7 +3603,7 @@ var qrcode = function() {
   /* the wrapper logs through this; without it every native message vanished */
   window.__waLog = window.__waLog || function (m) { try { console.log('[wa] ' + m); } catch (e) { } };
   var CFG = window.WHATSAPPI_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '3.43 (build 125) · الويب';
+  var APP_VER = '3.44 (build 126) · الويب';
   var DESK_MIN = 1000;
   function isDesk() { return window.innerWidth >= DESK_MIN; }
   function syncDesk() {
@@ -4769,7 +4769,7 @@ var qrcode = function() {
   /* A row or tab only ships when it does something real. Flip to true as each one is built. */
   var FEATURES = {
     lists: false, devices: true, backup: false, broadcasts: false, events: false,
-    notifications: true, storage: false, accessibility: true, help: true, qr: true,
+    notifications: true, storage: false, accessibility: true, help: false, qr: true,
     communities: true, calls: true
   };
   /* status copy for screens that are not built yet: says what it will do, in one line */
@@ -4779,7 +4779,6 @@ var qrcode = function() {
     mediavis: [['إمكانية رؤية الوسائط', 'هنا تختار إذا كانت وسائط المحادثة تتحفظ في معرض الموبايل. بنجهزها.'], ['Media visibility', 'This is where you choose whether this chat saves media to your phone gallery. It is being built.']],
 
     broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
-    help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
     ctcontact: [['عرض جهة الاتصال', 'هنا هتلاقي بيانات جهة الاتصال: رقمها وصورتها واسمك المحفوظ عندها. الشاشة دي جاية في تحديث.'], ['View contact', 'This is where the contact card will live: their number, photo and the name you saved. It arrives in an update.']],
     atpoll: [['استطلاع رأي', 'هنا تعمل استطلاع رأي وتشوف الأصوات. جاي في تحديث.'], ['Poll', 'This is where you create a poll and see the votes. It arrives in an update.']],
     atai: [['صور الذكاء الاصطناعي', 'هنا تعمل صور بالذكاء الاصطناعي وتبعتها في المحادثة. جاي في تحديث.'], ['AI images', 'This is where you create AI images and send them in the chat. It arrives in an update.']],
@@ -4871,7 +4870,7 @@ var qrcode = function() {
     rows += setRow('db', 'الحفظ والبيانات', 'التحميل التلقائي وبيانات التطبيق', 'set-storage');
     if (FEATURES.accessibility) rows += setRow('access', 'إمكانية الوصول', 'حجم الخط وتباين أعلى', 'set-access');
     rows += setRow('globe', 'لغة التطبيق', langLabel(), 'set-lang-open');
-    if (FEATURES.help) rows += setRow('help', 'المساعدة والدعم', 'تواصل معانا', 'set-help');
+    rows += setRow('help', 'المساعدة والدعم', 'الإصدار والتواصل', 'set-help');
     rows += setRow('invite', 'ادعُ صديقًا', 'ابعتلهم لينك WhatsAppi', 'set-invite');
     rows += setRow('update', 'تحديثات التطبيق', 'النسخة الحالية', 'set-updates');
     return '<div class="set-screen">' +
@@ -4962,7 +4961,19 @@ var qrcode = function() {
       '</div><div class="fine">الاختيار بيتطبق على طول وبيتحفظ على الجهاز وعلى حسابك.</div>');
   }
   function helpScreen() {
-    return subScreen('المساعدة والدعم', soonCard('help'));
+    var ph = (S.me && S.me.phone) ? ('+' + S.me.phone) : '';
+    var body = t2('اكتب مشكلتك هنا:', 'Describe the problem here:') + '\n\n---\n' + t2('الإصدار:', 'Version:') + ' ' + APP_VER + '\n' + t2('الرقم:', 'Number:') + ' ' + ph;
+    var href = 'mailto:za9757810@gmail.com?subject=' + encodeURIComponent('WhatsAppi support') + '&body=' + encodeURIComponent(body);
+    return subScreen(t2('المساعدة والدعم', 'Help and support'),
+      '<div class="set-list card">' +
+      '<div class="set-item static"><span class="si-tx"><b>' + t2('الإصدار', 'Version') + '</b><small>' + esc(APP_VER) + '</small></span></div>' +
+      '<div class="set-item static"><span class="si-tx"><b>' + t2('رقمك', 'Your number') + '</b><small>' + esc(ph) + '</small></span></div>' +
+      '</div>' +
+      '<a class="btn" style="display:block;text-align:center;text-decoration:none" href="' + esc(href) + '">' + t2('كلّمنا على الإيميل', 'Email us') + '</a>' +
+      '<button class="btn ghost" data-act="help-copy">' + t2('انسخ بيانات الإصدار', 'Copy the version details') + '</button>' +
+      '<div class="fine"><b>' + t2('المكالمات', 'Calls') + ':</b> ' + t2('المكالمات الصوتية شغالة بين أي جهازين في التطبيق، والطرف التاني لازم يكون فاتح التطبيق. مفيش مكالمات فيديو.', 'Voice calls work between any two devices in the app, and the other person has to have the app open. There are no video calls.') + '</div>' +
+      '<div class="fine"><b>' + t2('الرسايل', 'Messages') + ':</b> ' + t2('رسايلك محفوظة على السيرفر، وبتظهر لما تسجل دخول من أي جهاز.', 'Your messages are kept on the server and appear when you sign in on any device.') + '</div>' +
+      '<div class="fine"><b>' + t2('الحساب', 'Account') + ':</b> ' + t2('تقدر تحذف حسابك من الإعدادات، الحساب، حذف حسابي.', 'You can delete your account from Settings, Account, Delete my account.') + '</div>');
   }
   function inviteScreen() {
     return subScreen('ادعُ صديقًا',
@@ -7431,6 +7442,11 @@ var qrcode = function() {
       case 'set-invite': openScreen('invite'); break;
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
+      case 'help-copy': {
+        var htxt = ((typeof APP_VER === 'string') ? APP_VER : '') + ' / ' + ((S.me && S.me.phone) ? ('+' + S.me.phone) : '');
+        try { await navigator.clipboard.writeText(htxt); toast(t2('اتنسخ', 'Copied')); } catch (e) { toast(htxt); }
+        break;
+      }
       case 'set-storage': storageSheet(); break;
       case 'dl-tgl': {
         var dk = String(val);
@@ -8093,6 +8109,19 @@ var qrcode = function() {
 
   /* ---------- language ---------- */
   var EN = {
+    'الإصدار والتواصل':'Version and contact',
+    'الإصدار':'Version',
+    'رقمك':'Your number',
+    'كلّمنا على الإيميل':'Email us',
+    'انسخ بيانات الإصدار':'Copy the version details',
+    'أسئلة سريعة':'Quick answers',
+    'المكالمات الصوتية شغالة بين أي جهازين في التطبيق، والطرف التاني لازم يكون فاتح التطبيق. مفيش مكالمات فيديو.':'Voice calls work between any two devices in the app, and the other person has to have the app open. There are no video calls.',
+    'الرسايل':'Messages',
+    'رسايلك محفوظة على السيرفر، وبتظهر لما تسجل دخول من أي جهاز.':'Your messages are kept on the server and appear when you sign in on any device.',
+    'تقدر تحذف حسابك من الإعدادات، الحساب، حذف حسابي.':'You can delete your account from Settings, Account, Delete my account.',
+    'اتنسخ':'Copied',
+    'اكتب مشكلتك هنا:':'Describe the problem here:',
+    'الرقم:':'Number:',
     'التحميل التلقائي وبيانات التطبيق':'Auto-download and app data',
     'التحميل التلقائي':'Auto-download',
     'الصور':'Photos',
